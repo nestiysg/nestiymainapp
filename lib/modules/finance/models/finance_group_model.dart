@@ -73,6 +73,11 @@ class FinanceGroupModel {
   final double limitAmount;
   final BudgetResetFrequency resetFrequency;
   final String? iconId; // FinanceCategory.id
+  // User-chosen position on the Finance tab (drag to reorder). Null for
+  // groups never reordered — those sort after ordered ones, by name.
+  // Written only by FinanceController.reorderGroups, never by toMap(),
+  // so editing a group keeps its place.
+  final int? sortOrder;
   final bool isActive;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -86,6 +91,7 @@ class FinanceGroupModel {
     required this.limitAmount,
     required this.resetFrequency,
     this.iconId,
+    this.sortOrder,
     this.isActive = true,
     required this.createdAt,
     required this.updatedAt,
@@ -117,6 +123,7 @@ class FinanceGroupModel {
           map['resetFrequency'] as String?,
         ),
         iconId: map['iconId'] as String?,
+        sortOrder: (map['sortOrder'] as num?)?.toInt(),
         isActive: map['isActive'] as bool? ?? true,
         createdAt: (map['createdAt'] as Timestamp).toDate(),
         updatedAt: (map['updatedAt'] as Timestamp).toDate(),

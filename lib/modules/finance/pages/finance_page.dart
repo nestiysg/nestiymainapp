@@ -101,6 +101,7 @@ class FinancePage extends GetView<FinanceController> {
                   return FinanceGroupsSection(
                     summaries: controller.groupSummaries,
                     onDeleteGroup: controller.deleteGroup,
+                    onReorder: controller.reorderGroups,
                   );
                 }),
 

@@ -402,7 +402,8 @@ class FinanceController extends GetxController {
 
       final groups = snapshot.docs
           .map((doc) => FinanceGroupModel.fromMap(doc.id, doc.data()))
-          .toList();
+          .toList()
+        ..sort(_compareGroupOrder);
 
       if (groups.isEmpty) {
         groupSummaries.clear();
@@ -451,6 +452,50 @@ class FinanceController extends GetxController {
       );
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  // User-chosen order first (see reorderGroups); groups never
+  // reordered fall after those, by name — the order they had before
+  // reordering existed.
+  static int _compareGroupOrder(FinanceGroupModel a, FinanceGroupModel b) {
+    final aOrder = a.sortOrder;
+    final bOrder = b.sortOrder;
+    if (aOrder != null && bOrder != null && aOrder != bOrder) {
+      return aOrder.compareTo(bOrder);
+    }
+    if (aOrder != null && bOrder == null) return -1;
+    if (aOrder == null && bOrder != null) return 1;
+    return a.name.compareTo(b.name);
+  }
+
+  /// Moves a group card on the Finance tab (long-press and drag) and
+  /// saves the new order as each group's `sortOrder`. The list updates
+  /// immediately; if the save fails it snaps back.
+  Future<void> reorderGroups(int oldIndex, int newIndex) async {
+    if (_uid == null) return;
+    // ReorderableListView reports newIndex as if the item were still in
+    // its old slot, so moving down overshoots by one.
+    if (newIndex > oldIndex) newIndex -= 1;
+    if (newIndex == oldIndex) return;
+
+    final previous = [...groupSummaries];
+    final reordered = [...groupSummaries];
+    reordered.insert(newIndex, reordered.removeAt(oldIndex));
+    groupSummaries.assignAll(reordered);
+
+    try {
+      final batch = _firestore.batch();
+      for (var i = 0; i < reordered.length; i++) {
+        batch.update(_groupsRef.doc(reordered[i].group.id), {'sortOrder': i});
+      }
+      await batch.commit();
+    } catch (_) {
+      groupSummaries.assignAll(previous);
+      customSnackBar(
+        text: 'Failed to save group order. Please try again.',
+        type: SnackBarType.error,
+      );
     }
   }
 

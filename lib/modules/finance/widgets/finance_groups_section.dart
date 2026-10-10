@@ -19,16 +19,19 @@ String _moneyWhole(double amount, String currency) =>
     '$currency ${NumberFormat('#,##0').format(amount)}';
 
 /// "Groups" section — a card per finance group with a spend-vs-limit
-/// badge and progress bar for the currently-selected period.
+/// badge and progress bar for the currently-selected period. Cards can
+/// be long-pressed and dragged to reorder them.
 class FinanceGroupsSection extends StatelessWidget {
   const FinanceGroupsSection({
     super.key,
     required this.summaries,
     required this.onDeleteGroup,
+    required this.onReorder,
   });
 
   final List<FinanceGroupSummary> summaries;
   final Future<void> Function(FinanceGroupModel group) onDeleteGroup;
+  final void Function(int oldIndex, int newIndex) onReorder;
 
   Future<bool> _confirmDeleteGroup(
     BuildContext context,
@@ -70,24 +73,50 @@ class FinanceGroupsSection extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: const Text(
-            'Groups',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: Colors.black,
-            ),
+          child: Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Groups',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.black,
+                  ),
+                ),
+              ),
+              if (summaries.length > 1)
+                Text(
+                  'Hold & drag to reorder',
+                  style: TextStyle(fontSize: 12, color: AppTheme.greyColor),
+                ),
+            ],
           ),
         ),
-        ListView.builder(
+        ReorderableListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           itemCount: summaries.length,
+          // onReorderItem replaces this only from Flutter 3.41; keep
+          // onReorder so older SDKs allowed by pubspec still build.
+          // ignore: deprecated_member_use
+          onReorder: onReorder,
+          // Lift the dragged card with a slight scale instead of the
+          // default rectangular elevation, which would also shade the
+          // card's bottom margin.
+          proxyDecorator: (child, index, animation) => AnimatedBuilder(
+            animation: animation,
+            builder: (context, child) => Transform.scale(
+              scale: 1 + 0.03 * Curves.easeOut.transform(animation.value),
+              child: child,
+            ),
+            child: Material(type: MaterialType.transparency, child: child),
+          ),
           itemBuilder: (context, index) {
             final summary = summaries[index];
             return Dismissible(
-              key: Key(summary.group.id),
+              key: ValueKey(summary.group.id),
               direction: DismissDirection.endToStart,
               confirmDismiss: (_) =>
                   _confirmDeleteGroup(context, summary.group),
