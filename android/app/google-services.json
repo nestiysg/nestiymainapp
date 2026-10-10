@@ -1,0 +1,62 @@
+{
+  "project_info": {
+    "project_number": "482392428890",
+    "project_id": "nestiy-6a9d7",
+    "storage_bucket": "nestiy-6a9d7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:482392428890:android:e3f5839afd37a309f1a363",
+        "android_client_info": {
+          "package_name": "com.nestiy.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "482392428890-933lktgctlv42uvthc8cp6mie5m16f0r.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nestiy.app",
+            "certificate_hash": "5e80e076ee16753207480468923adfd3eeeab320"
+          }
+        },
+        {
+          "client_id": "482392428890-a34n828t7psej444m74jor0bnm5h3oku.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nestiy.app",
+            "certificate_hash": "f7a9887cf6affce9cf7cb5b277db200b7fa42ae9"
+          }
+        },
+        {
+          "client_id": "482392428890-n358j9emt3chvd4n9emi4vdmf3viubie.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNV3Ru_vM2IDPb_WJ4o0-lxzisUWDJAHY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "482392428890-n358j9emt3chvd4n9emi4vdmf3viubie.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "482392428890-h7l1sv5142km8bhmul0oomqrrg1nhgja.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.nestiy.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

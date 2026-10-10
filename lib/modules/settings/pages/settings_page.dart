@@ -1,0 +1,251 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
+
+import '../../../shared/constants/app_constants.dart';
+import '../../../shared/widgets/custom_button.dart';
+import '../../../theme/theme.dart';
+import '../controllers/settings_controller.dart';
+import '../widgets/settings_action_tile.dart';
+
+class SettingsPage extends GetView<SettingsController> {
+  const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppTheme.backgroundColor,
+      body: SafeArea(
+        child: Obx(
+          () => SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Center(
+                          child: SvgPicture.asset(
+                            'assets/images/logo.svg',
+                            height: 24,
+                            width: 24,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Text(
+                          'Settings',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppConstants.defaultPadding,
+                    0,
+                    AppConstants.defaultPadding,
+                    28,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const _SectionTitle(title: 'PERSONAL IDENTITY'),
+                      const SizedBox(height: 12),
+                      _PersonalIdentityCard(
+                        isLoading: controller.isLoadingProfile.value,
+                        name: controller.displayName.value,
+                        email: controller.email.value,
+                        onTap: controller.openPersonalIdentity,
+                      ),
+                      const SizedBox(height: 28),
+                      const _SectionTitle(title: 'INFORMATION & SUPPORT'),
+                      const SizedBox(height: 12),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppTheme.white,
+                          borderRadius: BorderRadius.circular(
+                            AppConstants.defaultBorderRadius,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.04),
+                              blurRadius: 6,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppConstants.defaultPadding,
+                        ),
+                        child: Column(
+                          children: [
+                            SettingsActionTile(
+                              title: 'Contact Support',
+                              icon: Icons.email_outlined,
+                              onTap: controller.openContactSupport,
+                            ),
+                            SettingsActionTile(
+                              title: 'About Us',
+                              icon: Icons.info_outline,
+                              onTap: controller.openAbout,
+                            ),
+                            SettingsActionTile(
+                              title: 'Privacy Policy',
+                              icon: Icons.gpp_good_outlined,
+                              onTap: controller.openPrivacyPolicy,
+                            ),
+                            SettingsActionTile(
+                              title: 'Delete Account',
+                              icon: Icons.delete_outlined,
+                              onTap: controller.confirmDeleteAccount,
+                              showDivider: false,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 36),
+                      CustomButton(
+                        onPressed: controller.isSigningOut.value
+                            ? null
+                            : controller.signOut,
+                        isLoading: controller.isSigningOut.value,
+                        isDisabled: controller.isSigningOut.value,
+                        label: 'Sign Out',
+                        prefixIcon: const Icon(Icons.logout_rounded, size: 22),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: const TextStyle(
+        color: AppTheme.greyColor,
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 2,
+      ),
+    );
+  }
+}
+
+class _PersonalIdentityCard extends StatelessWidget {
+  const _PersonalIdentityCard({
+    required this.isLoading,
+    required this.name,
+    required this.email,
+    required this.onTap,
+  });
+
+  final bool isLoading;
+  final String name;
+  final String email;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppTheme.white,
+      borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
+        onTap: onTap,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(AppConstants.defaultPadding),
+          decoration: BoxDecoration(
+            color: AppTheme.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: isLoading
+                    ? const SizedBox(
+                        height: 52,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            email,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: AppTheme.greyColor,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+              const SizedBox(width: 12),
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(26),
+                ),
+                child: const Icon(
+                  Icons.edit_rounded,
+                  size: 24,
+                  color: AppTheme.primaryColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
