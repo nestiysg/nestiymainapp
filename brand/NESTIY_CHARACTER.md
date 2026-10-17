@@ -12,15 +12,18 @@ follow Nestiy.
 
 Keep these the same in every picture:
 
-- **Body:** a small, round, soft body shaped like a dumpling or teardrop. It is cream / butter-yellow
-  and **glows warmly from inside**, as if lit like a lantern.
-- **Roof hat:** a wide, cone-shaped **house roof** in terracotta / coral sits on its head. It is
-  the "nest" (home) in the name.
+- **Body:** a soft, plump body like a mochi or gumdrop: a little narrower under the roof, sides that
+  bulge gently, and a **flat bottom with big rounded corners**, so it looks a bit square at the bottom,
+  not like a ball. It is cream / butter-yellow and **glows warmly from inside**, like a lantern.
+- **Roof hat:** a wide, soft, cone-shaped **house roof** in terracotta / coral, with a rounded tip
+  and a thick rounded brim. It is the "nest" (home) in the name. The roof is **matte with a soft
+  warm glow**, never shiny: no gloss highlights or reflections.
 - **Chimney:** a small sage-green chimney sticks up from the left side of the roof.
 - **Face:** two small dark-brown dot eyes, a small happy curved smile, and soft peach-pink blush
   cheeks. The face sits low on the body. There is no nose and no mouth detail beyond the smile.
 - **Arms and feet:** tiny stubby arms (one often raised in a wave) and two small rounded feet.
-- **Wings:** two small, translucent, pale wings on its back, like a fairy's. It can float or hover.
+- **Wings:** translucent, pale fairy wings on **both sides** of its back (a bigger upper and a
+  smaller lower wing on each side). It can float or hover.
 - **Style:** soft 3D "clay toy" render with rounded shapes, gentle lighting and a warm glow.
   It is cute, calm and friendly; never sharp, scary or sarcastic.
 

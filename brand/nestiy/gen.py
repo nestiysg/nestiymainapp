@@ -25,14 +25,14 @@ DEFS = """
     <stop offset="0.7" stop-color="#F8DCA0"/>
     <stop offset="1" stop-color="#EBBF7A"/>
   </radialGradient>
-  <linearGradient id="roof" x1="0.15" y1="0.1" x2="0.85" y2="0.95">
-    <stop offset="0" stop-color="#EFA48C"/>
-    <stop offset="0.5" stop-color="#DB8670"/>
-    <stop offset="1" stop-color="#C46A55"/>
-  </linearGradient>
+  <radialGradient id="roof" cx="0.45" cy="0.75" r="0.75">
+    <stop offset="0" stop-color="#E9987E"/>
+    <stop offset="0.6" stop-color="#DD8A71"/>
+    <stop offset="1" stop-color="#CF7C64"/>
+  </radialGradient>
   <linearGradient id="brim" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#C9705A"/>
-    <stop offset="1" stop-color="#A9533F"/>
+    <stop offset="0" stop-color="#D07B62"/>
+    <stop offset="1" stop-color="#C46E57"/>
   </linearGradient>
   <linearGradient id="chimney" x1="0" y1="0" x2="1" y2="0">
     <stop offset="0" stop-color="#9CC3B2"/>
@@ -75,7 +75,7 @@ def arm(px, py, angle, side, length=62, front=False):
             f'</g>')
 
 
-EYE_Y = 632
+EYE_Y = 648
 EYE_X = (438, 586)
 
 
@@ -100,7 +100,7 @@ def eyes(kind, look=(0, 0), dx=0):
     raise ValueError(kind)
 
 
-MOUTH_Y = 684
+MOUTH_Y = 700
 
 
 def mouth(kind, dx=0):
@@ -133,11 +133,19 @@ def brows(kind, dx=0):
     return ''
 
 
-def wings(flap=0):
-    return (f'<g>'
-            f'<ellipse cx="800" cy="500" rx="138" ry="84" transform="rotate({-30 - flap} 720 580)" fill="url(#wing)" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="4"/>'
-            f'<ellipse cx="790" cy="668" rx="96" ry="60" transform="rotate({24 + flap * 0.6} 720 640)" fill="url(#wing)" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="4"/>'
-            f'</g>')
+def _wing_pair(flap):
+    return (f'<ellipse cx="846" cy="492" rx="140" ry="86" transform="rotate({-30 - flap} 760 580)" fill="url(#wing)" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="4"/>'
+            f'<ellipse cx="836" cy="672" rx="98" ry="62" transform="rotate({24 + flap * 0.6} 760 640)" fill="url(#wing)" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="4"/>')
+
+
+def wings(flap=0, turn=0):
+    """Wings on both sides of the back. When Nestiy turns (turn = face shift, < 0 = facing left),
+    the wings on the side it turns away from show a little more, the other side a little less."""
+    t = max(-60, min(60, turn)) / 60
+    r_scale = 1 - 0.28 * max(0, t) + 0.06 * max(0, -t)   # right-hand wings
+    l_scale = (1 - 0.28 * max(0, -t) + 0.06 * max(0, t)) * 0.92  # left-hand wings sit a bit further back
+    return (f'<g transform="translate(512 600) scale({r_scale}) translate(-512 -600)">{_wing_pair(flap)}</g>'
+            f'<g transform="translate(512 600) scale({-l_scale} {l_scale}) translate(-512 -600)">{_wing_pair(flap)}</g>')
 
 
 def roof(tilt=0, apex_dx=0):
@@ -152,17 +160,17 @@ def roof(tilt=0, apex_dx=0):
             f'<g transform="rotate(-12 360 270)">'
             f'<rect x="326" y="208" width="68" height="126" rx="14" fill="url(#chimney)"/>'
             f'<rect x="310" y="190" width="100" height="40" rx="18" fill="#A3CABA"/>'
-            f'<rect x="322" y="195" width="58" height="12" rx="6" fill="#D9EEE5" opacity="0.85"/>'
             f'</g>'
-            f'<path d="{cone}" fill="url(#roof)" filter="url(#drop)"/>'
-            f'<path d="{brim}" fill="url(#brim)" opacity="0.85"/>'
-            f'<path d="M{ax - 60} 236 Q{ax - 170} 310 296 398" fill="none" stroke="#FFD8C8" stroke-width="30" stroke-linecap="round" opacity="0.32" filter="url(#soft)"/>'
-            f'<ellipse cx="{ax - 4}" cy="206" rx="34" ry="14" fill="#FFE1D4" opacity="0.45" filter="url(#soft)"/>'
+            f'<path d="{cone}" fill="#FFB892" opacity="0.55" filter="url(#blur18)"/>'
+            f'<path d="{cone}" fill="url(#roof)"/>'
+            f'<path d="{brim}" fill="url(#brim)" opacity="0.9"/>'
+            f'<path d="{brim}" fill="none" stroke="#FFD2B4" stroke-width="8" opacity="0.35" filter="url(#soft)"/>'
             f'</g>')
 
 
-BODY = ('M512 396 C662 396 748 486 750 610 C754 754 650 834 512 834 '
-        'C374 834 270 754 274 610 C276 486 362 396 512 396 Z')
+BODY = ('M512 396 C658 396 756 468 774 580 C788 662 799 742 774 792 '
+        'C752 838 655 852 512 852 C369 852 272 838 250 792 '
+        'C225 742 236 662 250 580 C268 468 366 396 512 396 Z')
 
 
 def character(p):
@@ -170,31 +178,31 @@ def character(p):
     dx = p.get('face_dx', 0)
     parts = ['<ellipse cx="500" cy="640" rx="440" ry="420" fill="url(#glow)" filter="url(#blur18)"/>',
              '<ellipse cx="505" cy="640" rx="300" ry="270" fill="#FFE29A" opacity="0.45" filter="url(#blur18)"/>',
-             wings(p.get('flap', 0)),
-             '<ellipse cx="456" cy="840" rx="44" ry="34" fill="url(#limb)"/>'
-             '<ellipse cx="572" cy="840" rx="44" ry="34" fill="url(#limb)"/>']
+             wings(p.get('flap', 0), p.get('face_dx', 0)),
+             '<ellipse cx="428" cy="852" rx="46" ry="32" fill="url(#limb)"/>'
+             '<ellipse cx="596" cy="852" rx="46" ry="32" fill="url(#limb)"/>']
     la, ra = p.get('arms', (-28, None))
     raised = []  # raised arms are drawn in front of the body so the hand shows
     for ang, side, px, key in ((la, 'L', 300, 'l_len'), (ra, 'R', 724, 'r_len')):
         if ang in (None, 'none'):
             continue
         if ang > 20:
-            raised.append(arm(px + (-6 if side == 'L' else 6), 640, ang, side, p.get(key, 74)))
+            raised.append(arm(px + (-34 if side == 'L' else 34), 640, ang, side, p.get(key, 74)))
         else:
-            parts.append(arm(px, 668, ang, side, p.get(key, 62)))
+            parts.append(arm(px + (-30 if side == 'L' else 30), 668, ang, side, p.get(key, 62)))
     parts += [f'<path d="{BODY}" fill="url(#body)"/>',
               f'<path d="{BODY}" fill="url(#shade)"/>',
               f'<path d="{BODY}" fill="none" stroke="#FFF3C4" stroke-width="10" opacity="0.55" filter="url(#soft)"/>',
               '<ellipse cx="420" cy="540" rx="80" ry="44" fill="#FFFFFF" opacity="0.4" filter="url(#soft)"/>',
-              f'<ellipse cx="{392 + dx}" cy="692" rx="46" ry="28" fill="url(#cheek)"/>'
-              f'<ellipse cx="{632 + dx}" cy="692" rx="46" ry="28" fill="url(#cheek)"/>',
+              f'<ellipse cx="{380 + dx}" cy="708" rx="46" ry="28" fill="url(#cheek)"/>'
+              f'<ellipse cx="{644 + dx}" cy="708" rx="46" ry="28" fill="url(#cheek)"/>',
               brows(p.get('brows', ''), dx),
               eyes(p.get('eyes', 'open'), p.get('look', (0, 0)), dx),
               mouth(p.get('mouth', 'smile'), dx)]
     parts += raised
     if ra is None:  # resting right arm, in front of the body edge (as in the reference)
-        parts.append('<g transform="rotate(-8 718 700)"><ellipse cx="718" cy="712" rx="30" ry="58" fill="url(#limb)"/>'
-                     '<ellipse cx="712" cy="690" rx="12" ry="26" fill="#FFFDF0" opacity="0.6" filter="url(#soft)"/></g>')
+        parts.append('<g transform="rotate(-8 750 700)"><ellipse cx="750" cy="712" rx="30" ry="58" fill="url(#limb)"/>'
+                     '<ellipse cx="744" cy="690" rx="12" ry="26" fill="#FFFDF0" opacity="0.6" filter="url(#soft)"/></g>')
     parts.append(roof(p.get('roof_tilt', 0), p.get('apex_dx', 0)))
     parts += p.get('front', [])
     body = ''.join(parts)
@@ -287,7 +295,7 @@ def wave_marks():
 
 
 def chin_hand():
-    return '<ellipse cx="588" cy="736" rx="34" ry="28" fill="url(#limb)"/><ellipse cx="580" cy="726" rx="14" ry="8" fill="#FFFDF0" opacity="0.7" filter="url(#soft)"/>'
+    return '<ellipse cx="592" cy="752" rx="34" ry="28" fill="url(#limb)"/><ellipse cx="584" cy="742" rx="14" ry="8" fill="#FFFDF0" opacity="0.7" filter="url(#soft)"/>'
 
 
 TILT = lambda deg: f'rotate({deg} 512 620)'
