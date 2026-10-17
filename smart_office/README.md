@@ -39,7 +39,9 @@ build with `--dart-define=WEB_UPGRADE_LINK=true` to show "Open website" / "Manag
 A light "fairy sky" theme built around **Nestiy**, the Nestiy character (`../brand/`):
 a soft blue-to-lavender sky with a few sparkles, white frosted cards, coral pill buttons (Nestiy's
 roof), blue and lavender accents (chimney and wings), and rounded Nunito headings.
-Nestiy is the in-app assistant: it waves on the sign-in screen, greets people on My Offices,
+The app icon, splash screen and sign-in header use the **official Nestiy logo**, unchanged (the
+same files as the Nestiy app in the folder above); the character never replaces it.
+Nestiy is the in-app assistant: it greets people on the sign-in screen, greets people on My Offices,
 appears in empty states (sleeping, working), on errors and plan limits (oops) and while loading
 (thinking). The pose images in `assets/nestiy/` are renders of `../brand/nestiy/`; re-export
 them from there if the character changes. Document pages stay white paper, like the website.

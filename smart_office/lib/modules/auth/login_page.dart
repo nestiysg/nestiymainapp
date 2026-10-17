@@ -85,19 +85,19 @@ class _LoginPageState extends State<LoginPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Center(child: Nestiy(NestiyPose.hello, size: 178)),
+                      // The official Nestiy logo stays the brand mark; Nestiy the character is the assistant.
+                      Center(child: SvgPicture.asset('assets/images/logo.svg', height: 72)),
+                      const SizedBox(height: 14),
                       Text(
                         'Smart Office',
                         textAlign: TextAlign.center,
                         style: heading(32, weight: FontWeight.w900),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        _register
+                      const SizedBox(height: 18),
+                      NestiyBubble(
+                        text: _register
                             ? 'Hi, I’m Nestiy! Create your account. It works here and on the Smart Office website.'
                             : 'Hi, I’m Nestiy! Sign in with the same Nestiy account you use on the website.',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: AppColors.muted, fontSize: 15, height: 1.45),
                       ),
                       const SizedBox(height: 24),
                       GlassCard(

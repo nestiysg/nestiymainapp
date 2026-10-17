@@ -52,7 +52,11 @@ where the glow stands out, as well as on the product colours.
   finance. Keep the body, roof, chimney, face and wings unchanged.
 - **Moods:** happy (default), waving hello, thinking (for loading), sleepy (for empty states),
   cheering (for success), and gently worried with a small sweat drop (for errors). Never angry.
-- **App icons:** use Nestiy's face and roof large and centred, on a plain background.
+- **The official Nestiy logo stays.** The logo (the green house with the leaf: `assets/logo*.png`
+  in the Nestiy app, `assets/img/nestiy-logo.svg` on the website) is the brand mark. Use it,
+  unchanged, wherever the logo belongs: app icons, splash screens, the website header and favicon,
+  sign-in screens, store listings. **Never replace the logo with the character.** Nestiy the
+  character appears *alongside* it, as the assistant, mascot and illustrations.
 - Don't stretch it, recolour the roof or body, add a mouth with teeth, remove the wings or
   chimney, or draw it in a flat or sharp-cornered style.
 

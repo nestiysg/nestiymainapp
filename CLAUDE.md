@@ -7,6 +7,10 @@ matte salmon-coral house-roof hat with a blue chimney pipe, with dot eyes, a smi
 small arm nubs, stubby legs and iridescent butterfly wings on both sides. The official design is
 `brand/nestiy-turnaround.jpg`.
 
+**Never replace the official Nestiy logo** (the green house with the leaf) with the character.
+App icons, splash screens, headers and other places for the logo keep the official logo as it is;
+the character goes alongside it.
+
 **Whenever you create or change graphics for any product** (icons, splash screens, illustrations,
 empty states, onboarding, emails, marketing, store artwork), read `brand/NESTIY_CHARACTER.md` and
 look at `brand/nestiy-turnaround.jpg` first, and use Nestiy as described there.
