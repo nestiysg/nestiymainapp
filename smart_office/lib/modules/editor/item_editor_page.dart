@@ -14,6 +14,7 @@ import '../../office/page_layout.dart';
 import '../../office/page_painter.dart';
 import '../../office/photo_cache.dart';
 import '../../widgets/dialogs.dart';
+import '../../widgets/fairy.dart';
 import '../office/office_session.dart';
 import '../office/save_status.dart';
 import 'edit_sheets.dart';
@@ -396,7 +397,6 @@ class _ItemEditorPageState extends State<ItemEditorPage> {
       final pages = itemPages(it);
       _active = math.min(_active, pages.length - 1);
       return Scaffold(
-        backgroundColor: const Color(0xFFE9F0EC),
         appBar: AppBar(
           title: Text(strOf(it['name']), overflow: TextOverflow.ellipsis),
           actions: [
@@ -410,39 +410,47 @@ class _ItemEditorPageState extends State<ItemEditorPage> {
             ),
           ],
         ),
-        body: LayoutBuilder(
-          builder: (context, box) {
-            _viewport = box.biggest;
-            return InteractiveViewer(
-              transformationController: _zoom,
-              constrained: false,
-              minScale: 1,
-              maxScale: 4,
-              boundaryMargin: EdgeInsets.zero,
-              child: SizedBox(
-                width: box.maxWidth,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: _pagePad),
-                  child: Column(children: [for (var i = 0; i < pages.length; i++) _pageBlock(it, pages, i, rev)]),
+        body: FairyBackdrop(
+          sparkles: false,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              _viewport = box.biggest;
+              return InteractiveViewer(
+                transformationController: _zoom,
+                constrained: false,
+                minScale: 1,
+                maxScale: 4,
+                boundaryMargin: EdgeInsets.zero,
+                child: SizedBox(
+                  width: box.maxWidth,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: _pagePad),
+                    child: Column(children: [for (var i = 0; i < pages.length; i++) _pageBlock(it, pages, i, rev)]),
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
-        bottomNavigationBar: SafeArea(
-          child: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border(top: BorderSide(color: Color(0xFFDCEBE2))),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            child: Row(
-              children: [
-                _ToolButton(icon: Icons.text_fields, label: 'Text', onTap: _addText),
-                _ToolButton(icon: Icons.add_a_photo_outlined, label: 'Photo', onTap: _addPhoto),
-                _ToolButton(icon: Icons.note_add_outlined, label: 'Page', onTap: _addPage),
-                _ToolButton(icon: Icons.ios_share, label: 'PDF', onTap: () => sharePdf(it)),
-              ],
+        bottomNavigationBar: Container(
+          color: AppColors.skyBottom,
+          child: SafeArea(
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(28),
+                boxShadow: [BoxShadow(color: const Color(0xFF8D8FC8).withValues(alpha: 0.2), blurRadius: 20, offset: const Offset(0, 6))],
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              child: Row(
+                children: [
+                  _ToolButton(icon: Icons.text_fields, label: 'Text', onTap: _addText),
+                  _ToolButton(icon: Icons.add_a_photo_outlined, label: 'Photo', onTap: _addPhoto),
+                  _ToolButton(icon: Icons.note_add_outlined, label: 'Page', onTap: _addPage),
+                  _ToolButton(icon: Icons.ios_share, label: 'PDF', onTap: () => sharePdf(it)),
+                ],
+              ),
             ),
           ),
         ),
@@ -465,7 +473,7 @@ class _ItemEditorPageState extends State<ItemEditorPage> {
               children: [
                 Text(
                   'Page ${i + 1} of ${pages.length}',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: active ? AppColors.green : AppColors.muted),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: active ? AppColors.primary : AppColors.muted),
                 ),
                 if (meeting.isNotEmpty) ...[
                   const SizedBox(width: 8),
@@ -517,8 +525,9 @@ class _ItemEditorPageState extends State<ItemEditorPage> {
               height: _pageH,
               decoration: BoxDecoration(
                 color: Colors.white,
-                border: Border.all(color: active ? AppColors.green : const Color(0xFFD5E3DB), width: active ? 1.5 : 1),
-                boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2))],
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: active ? AppColors.lavender : Colors.white, width: active ? 2 : 1),
+                boxShadow: [BoxShadow(color: const Color(0xFF8D8FC8).withValues(alpha: 0.22), blurRadius: 18, offset: const Offset(0, 6))],
               ),
               child: CustomPaint(
                 painter: PagePainter(
@@ -547,16 +556,16 @@ class _ToolButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: AppColors.deep),
+              Icon(icon, color: AppColors.primaryDeep),
               const SizedBox(height: 2),
-              Text(label, style: const TextStyle(fontSize: 12, color: AppColors.deep)),
+              Text(label, style: heading(12.5, weight: FontWeight.w700)),
             ],
           ),
         ),

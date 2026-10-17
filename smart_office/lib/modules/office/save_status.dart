@@ -13,7 +13,7 @@ class SaveStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       final (IconData icon, String label, Color color) = switch (session.saveState.value) {
-        SaveState.saved => (Icons.cloud_done_outlined, 'Saved', AppColors.green),
+        SaveState.saved => (Icons.cloud_done_rounded, 'Saved', AppColors.success),
         SaveState.pending => (Icons.cloud_queue, 'Editing', AppColors.muted),
         SaveState.saving => (Icons.cloud_upload_outlined, 'Saving…', AppColors.muted),
         SaveState.error => (Icons.error_outline, 'Not saved', AppColors.danger),
@@ -24,6 +24,7 @@ class SaveStatus extends StatelessWidget {
         onTap: session.saveMessage.value.isEmpty
             ? null
             : () => Get.dialog(
+                barrierColor: kDialogBarrier,
                 AlertDialog(
                   title: Text(label),
                   content: Text(session.saveMessage.value),

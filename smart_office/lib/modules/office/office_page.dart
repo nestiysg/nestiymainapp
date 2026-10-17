@@ -12,6 +12,7 @@ import '../../office/office_doc.dart';
 import '../../services/auth_service.dart';
 import '../../services/office_api.dart';
 import '../../widgets/dialogs.dart';
+import '../../widgets/fairy.dart';
 import '../editor/item_editor_page.dart';
 import '../editor/pdf_export.dart';
 import 'new_minutes_sheet.dart';
@@ -58,6 +59,7 @@ class _OfficePageState extends State<OfficePage> {
       await showPlanLimit(e.message, _auth.user.value!.plan);
     } else if (e.isConflict) {
       final keep = await Get.dialog<bool>(
+        barrierColor: kDialogBarrier,
         AlertDialog(
           icon: const Icon(Icons.sync_problem, color: AppColors.amber, size: 32),
           title: const Text('Changed on another device'),
@@ -135,12 +137,9 @@ class _OfficePageState extends State<OfficePage> {
 
   void _showCreateSheet() {
     optionSheet([
-      const Padding(
-        padding: EdgeInsets.all(8),
-        child: Text(
-          'Create',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.deep),
-        ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+        child: Text('What shall we make?', style: heading(19)),
       ),
       for (final kind in ItemKind.values)
         ListTile(
@@ -204,78 +203,76 @@ class _OfficePageState extends State<OfficePage> {
           ],
         ),
         floatingActionButton: FloatingActionButton.extended(onPressed: _showCreateSheet, icon: const Icon(Icons.add), label: const Text('New')),
-        body: Obx(() {
-          session.revision.value;
-          final items = session.items..sort((a, b) => numOr(b['updatedAt'], 0).compareTo(numOr(a['updatedAt'], 0)));
-          if (items.isEmpty) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(32),
-                child: Text(
-                  'Nothing here yet. Tap New to start a note, a design or meeting minutes.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.muted, height: 1.4),
-                ),
-              ),
-            );
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 10),
-            itemBuilder: (_, i) {
-              final item = items[i];
-              final kind = ItemKind.fromId(item['kind'] as String?);
-              final updated = DateTime.fromMillisecondsSinceEpoch(numOr(item['updatedAt'], 0).toInt());
-              return Card(
-                child: ListTile(
-                  contentPadding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
-                  leading: KindIcon(kind: kind),
-                  title: Text(
-                    strOf(item['name']),
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text('${itemSubtitle(item)} · ${DateFormat.yMMMd().format(updated)}'),
-                  onTap: () => _open(item),
-                  trailing: PopupMenuButton<String>(
-                    onSelected: (v) => _itemMenu(item, v),
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'rename', child: Text('Rename')),
-                      PopupMenuItem(value: 'pdf', child: Text('Share as PDF')),
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Text('Delete', style: TextStyle(color: AppColors.danger)),
-                      ),
-                    ],
+        body: FairyBackdrop(
+          child: Obx(() {
+            session.revision.value;
+            final items = session.items..sort((a, b) => numOr(b['updatedAt'], 0).compareTo(numOr(a['updatedAt'], 0)));
+            if (items.isEmpty) {
+              return const Center(
+                child: SingleChildScrollView(
+                  child: NestiyMessage(
+                    pose: NestiyPose.working,
+                    title: 'Ready when you are',
+                    message: 'Tap New to start a note, a design or meeting minutes. I’ll keep it saved and in sync with the website.',
                   ),
                 ),
               );
-            },
-          );
-        }),
+            }
+            return ListView.separated(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
+              itemCount: items.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (_, i) {
+                final item = items[i];
+                final kind = ItemKind.fromId(item['kind'] as String?);
+                final updated = DateTime.fromMillisecondsSinceEpoch(numOr(item['updatedAt'], 0).toInt());
+                return GlassCard(
+                  padding: EdgeInsets.zero,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+                    leading: KindIcon(kind: kind),
+                    title: Text(
+                      strOf(item['name']),
+                      style: heading(16.5, weight: FontWeight.w800),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text('${itemSubtitle(item)} · ${DateFormat.yMMMd().format(updated)}'),
+                    onTap: () => _open(item),
+                    trailing: PopupMenuButton<String>(
+                      onSelected: (v) => _itemMenu(item, v),
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(value: 'rename', child: Text('Rename')),
+                        PopupMenuItem(value: 'pdf', child: Text('Share as PDF')),
+                        PopupMenuItem(
+                          value: 'delete',
+                          child: Text('Delete', style: TextStyle(color: AppColors.danger)),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          }),
+        ),
       ),
     );
   }
 }
 
 class KindIcon extends StatelessWidget {
-  const KindIcon({super.key, required this.kind});
+  const KindIcon({super.key, required this.kind, this.size = 48});
   final ItemKind kind;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    final (IconData icon, Color bg, Color fg) = switch (kind) {
-      ItemKind.note => (Icons.sticky_note_2_outlined, AppColors.mint, AppColors.green),
-      ItemKind.design => (Icons.grid_view, const Color(0xFFE8EEF9), const Color(0xFF3B5BA5)),
-      ItemKind.minutes => (Icons.assignment_outlined, const Color(0xFFFBF1DD), const Color(0xFF7A5A16)),
+    final (IconData icon, List<Color> colors) = switch (kind) {
+      ItemKind.note => (Icons.edit_note_rounded, const [Color(0xFF8CCBE6), AppColors.blue]),
+      ItemKind.design => (Icons.auto_awesome_mosaic_rounded, const [Color(0xFFD3C7F7), Color(0xFF9D8DE4)]),
+      ItemKind.minutes => (Icons.groups_rounded, const [Color(0xFFFCC9A4), Color(0xFFEE8D72)]),
     };
-    return Container(
-      width: 42,
-      height: 42,
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
-      child: Icon(icon, color: fg),
-    );
+    return ClayTile(icon: icon, colors: colors, size: size);
   }
 }

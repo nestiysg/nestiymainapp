@@ -8,6 +8,7 @@ import '../../office/office_doc.dart';
 import '../../services/auth_service.dart';
 import '../../services/office_api.dart';
 import '../../widgets/dialogs.dart';
+import '../../widgets/fairy.dart';
 import '../../widgets/plan_usage.dart';
 import '../account/account_page.dart';
 import '../office/office_page.dart';
@@ -87,6 +88,7 @@ class _OfficesPageState extends State<OfficesPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('My Offices'),
+        backgroundColor: AppColors.skyTop,
         actions: [
           IconButton(
             tooltip: 'Account',
@@ -99,113 +101,93 @@ class _OfficesPageState extends State<OfficesPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(onPressed: _create, icon: const Icon(Icons.add), label: const Text('New Office')),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-          children: [
-            Obx(() {
-              final u = _auth.user.value;
-              if (u == null) return const SizedBox.shrink();
-              return Column(
-                children: [
-                  if (u.mustChangePassword)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Card(
-                        color: const Color(0xFFFBF1DD),
-                        child: ListTile(
-                          leading: const Icon(Icons.lock_reset, color: Color(0xFF7A5A16)),
-                          title: const Text('Please choose a new password'),
-                          subtitle: const Text('Your password was reset by an administrator.'),
-                          onTap: () => Get.to(() => const AccountPage()),
+      body: FairyBackdrop(
+        child: RefreshIndicator(
+          onRefresh: _load,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
+            children: [
+              Obx(() {
+                final u = _auth.user.value;
+                if (u == null) return const SizedBox.shrink();
+                final first = u.name.trim().split(' ').first;
+                return Column(
+                  children: [
+                    NestiyBubble(
+                      text:
+                          '${first.isEmpty ? 'Hi there' : 'Hi $first'}! Pick an Office to keep working, or start a new one. Everything stays in sync with the website.',
+                    ),
+                    const SizedBox(height: 4),
+                    if (u.mustChangePassword)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Card(
+                          color: const Color(0xFFFFF4E4),
+                          child: ListTile(
+                            leading: const Icon(Icons.lock_reset, color: AppColors.amber),
+                            title: const Text('Please choose a new password'),
+                            subtitle: const Text('Your password was reset by an administrator.'),
+                            onTap: () => Get.to(() => const AccountPage()),
+                          ),
                         ),
                       ),
-                    ),
-                  PlanUsageCard(plan: u.plan, compact: true),
-                ],
-              );
-            }),
-            const SizedBox(height: 16),
-            if (_error != null)
-              _Notice(
-                icon: Icons.cloud_off_outlined,
-                text: _error!,
-                action: TextButton(onPressed: _load, child: const Text('Try again')),
-              )
-            else if (offices == null)
-              const Padding(
-                padding: EdgeInsets.only(top: 48),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (offices.isEmpty)
-              const _Notice(
-                icon: Icons.folder_open_outlined,
-                text:
-                    'No Offices yet. An Office holds your notes, designs and meeting minutes, '
-                    'and appears here and on the Smart Office website.',
-              )
-            else
-              ...offices.map(
-                (o) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Card(
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
-                      leading: Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(10)),
-                        child: const Icon(Icons.business_center_outlined, color: AppColors.green),
-                      ),
-                      title: Text(o.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: Text(
-                        '${o.itemCount} item${o.itemCount == 1 ? '' : 's'} · ${formatBytes(o.sizeBytes)} · ${DateFormat.yMMMd().format(o.updatedAt)}',
-                      ),
-                      onTap: () => _open(o.id),
-                      trailing: PopupMenuButton<String>(
-                        onSelected: (v) {
-                          if (v == 'delete') _delete(o);
-                        },
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(
-                            value: 'delete',
-                            child: Text('Delete Office', style: TextStyle(color: AppColors.danger)),
-                          ),
-                        ],
+                    PlanUsageCard(plan: u.plan, compact: true),
+                  ],
+                );
+              }),
+              const SizedBox(height: 16),
+              if (_error != null)
+                NestiyMessage(
+                  pose: NestiyPose.oops,
+                  title: 'I can’t reach your Offices',
+                  message: _error!,
+                  action: OutlinedButton(onPressed: _load, child: const Text('Try again')),
+                )
+              else if (offices == null)
+                const Padding(
+                  padding: EdgeInsets.only(top: 48),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (offices.isEmpty)
+                const NestiyMessage(
+                  pose: NestiyPose.sleeping,
+                  title: 'No Offices yet',
+                  message:
+                      'An Office holds your notes, designs and meeting minutes. '
+                      'Tap New Office to start one; it appears on the website too.',
+                )
+              else
+                ...offices.map(
+                  (o) => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: GlassCard(
+                      padding: EdgeInsets.zero,
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+                        leading: const ClayTile(icon: Icons.home_work_rounded, colors: [Color(0xFFF6A79C), AppColors.primaryDeep]),
+                        title: Text(o.name, style: heading(17, weight: FontWeight.w800)),
+                        subtitle: Text(
+                          '${o.itemCount} item${o.itemCount == 1 ? '' : 's'} · ${formatBytes(o.sizeBytes)} · ${DateFormat.yMMMd().format(o.updatedAt)}',
+                        ),
+                        onTap: () => _open(o.id),
+                        trailing: PopupMenuButton<String>(
+                          onSelected: (v) {
+                            if (v == 'delete') _delete(o);
+                          },
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(
+                              value: 'delete',
+                              child: Text('Delete Office', style: TextStyle(color: AppColors.danger)),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Notice extends StatelessWidget {
-  const _Notice({required this.icon, required this.text, this.action});
-  final IconData icon;
-  final String text;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 40),
-      child: Column(
-        children: [
-          Icon(icon, size: 48, color: AppColors.leaf),
-          const SizedBox(height: 12),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.muted, height: 1.4),
+            ],
           ),
-          ?action,
-        ],
+        ),
       ),
     );
   }

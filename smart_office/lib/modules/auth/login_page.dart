@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/config.dart';
 import '../../app/theme.dart';
 import '../../services/auth_service.dart';
+import '../../widgets/fairy.dart';
 
 /// Sign in or create an account. Accounts are the same as on the Smart Office website.
 class LoginPage extends StatefulWidget {
@@ -72,141 +73,150 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Form(
-                key: _form,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(child: SvgPicture.asset('assets/images/logo.svg', height: 64)),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Smart Office',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.deep),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      _register
-                          ? 'Create your Nestiy account. It works here and on the Smart Office website.'
-                          : 'Sign in with your Nestiy account, the same one you use on the website.',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.muted, fontSize: 15, height: 1.4),
-                    ),
-                    const SizedBox(height: 28),
-                    if (_register) ...[
-                      TextFormField(
-                        controller: _name,
-                        textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(labelText: 'Your name (optional)'),
-                        textInputAction: TextInputAction.next,
-                        maxLength: 40,
+      body: FairyBackdrop(
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Form(
+                  key: _form,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Center(child: Nestiy(NestiyPose.hello, size: 178)),
+                      Text(
+                        'Smart Office',
+                        textAlign: TextAlign.center,
+                        style: heading(32, weight: FontWeight.w900),
                       ),
-                      const SizedBox(height: 4),
-                    ],
-                    TextFormField(
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      autofillHints: const [AutofillHints.email],
-                      autocorrect: false,
-                      decoration: const InputDecoration(labelText: 'Email'),
-                      textInputAction: TextInputAction.next,
-                      validator: (v) => (v ?? '').contains('@') ? null : 'Please enter a valid email address.',
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _password,
-                      obscureText: _hidePassword,
-                      autofillHints: [_register ? AutofillHints.newPassword : AutofillHints.password],
-                      decoration: InputDecoration(
-                        labelText: 'Password',
-                        helperText: _register ? 'At least 6 characters.' : null,
-                        suffixIcon: IconButton(
-                          icon: Icon(_hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                          onPressed: () => setState(() => _hidePassword = !_hidePassword),
-                        ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _register
+                            ? 'Hi, I’m Nestiy! Create your account. It works here and on the Smart Office website.'
+                            : 'Hi, I’m Nestiy! Sign in with the same Nestiy account you use on the website.',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: AppColors.muted, fontSize: 15, height: 1.45),
                       ),
-                      onFieldSubmitted: (_) => _submit(),
-                      validator: (v) => (v ?? '').length < 6 ? 'Password must be at least 6 characters.' : null,
-                    ),
-                    if (!_register)
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(onPressed: _forgotPassword, child: const Text('Forgot password?')),
-                      )
-                    else
-                      const SizedBox(height: 16),
-                    if (_error != null)
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 14),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(color: const Color(0xFFFBEAE7), borderRadius: BorderRadius.circular(10)),
-                        child: Text(_error!, style: const TextStyle(color: AppColors.danger)),
-                      ),
-                    FilledButton(
-                      onPressed: _busy ? null : _submit,
-                      child: _busy
-                          ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                          : Text(_register ? 'Create account' : 'Sign in'),
-                    ),
-                    const SizedBox(height: 20),
-                    const Row(
-                      children: [
-                        Expanded(child: Divider()),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Text('or', style: TextStyle(color: AppColors.muted)),
-                        ),
-                        Expanded(child: Divider()),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    if (AppConfig.appleSignInAvailable) ...[
-                      SignInWithAppleButton(
-                        onPressed: _busy ? () {} : () => _run(() => _auth.signInWithApple()),
-                        height: 50,
-                        borderRadius: const BorderRadius.all(Radius.circular(12)),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    OutlinedButton.icon(
-                      onPressed: _busy ? null : () => _run(() => _auth.signInWithGoogle()),
-                      icon: SvgPicture.asset('assets/images/google.svg', width: 20, height: 20),
-                      label: const Text('Continue with Google'),
-                    ),
-                    const SizedBox(height: 24),
-                    Center(
-                      child: Text.rich(
-                        TextSpan(
-                          text: _register ? 'Already have an account? ' : 'New to Smart Office? ',
-                          style: const TextStyle(color: AppColors.muted),
+                      const SizedBox(height: 24),
+                      GlassCard(
+                        padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            TextSpan(
-                              text: _register ? 'Sign in' : 'Create an account',
-                              style: const TextStyle(color: AppColors.green, fontWeight: FontWeight.w600),
-                              recognizer: TapGestureRecognizer()
-                                ..onTap = () => setState(() {
-                                  _register = !_register;
-                                  _error = null;
-                                }),
+                            if (_register) ...[
+                              TextFormField(
+                                controller: _name,
+                                textCapitalization: TextCapitalization.words,
+                                decoration: const InputDecoration(labelText: 'Your name (optional)'),
+                                textInputAction: TextInputAction.next,
+                                maxLength: 40,
+                              ),
+                              const SizedBox(height: 4),
+                            ],
+                            TextFormField(
+                              controller: _email,
+                              keyboardType: TextInputType.emailAddress,
+                              autofillHints: const [AutofillHints.email],
+                              autocorrect: false,
+                              decoration: const InputDecoration(labelText: 'Email'),
+                              textInputAction: TextInputAction.next,
+                              validator: (v) => (v ?? '').contains('@') ? null : 'Please enter a valid email address.',
+                            ),
+                            const SizedBox(height: 14),
+                            TextFormField(
+                              controller: _password,
+                              obscureText: _hidePassword,
+                              autofillHints: [_register ? AutofillHints.newPassword : AutofillHints.password],
+                              decoration: InputDecoration(
+                                labelText: 'Password',
+                                helperText: _register ? 'At least 6 characters.' : null,
+                                suffixIcon: IconButton(
+                                  icon: Icon(_hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                                  onPressed: () => setState(() => _hidePassword = !_hidePassword),
+                                ),
+                              ),
+                              onFieldSubmitted: (_) => _submit(),
+                              validator: (v) => (v ?? '').length < 6 ? 'Password must be at least 6 characters.' : null,
+                            ),
+                            if (!_register)
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(onPressed: _forgotPassword, child: const Text('Forgot password?')),
+                              )
+                            else
+                              const SizedBox(height: 16),
+                            if (_error != null)
+                              Container(
+                                margin: const EdgeInsets.only(bottom: 14),
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(color: const Color(0xFFFDECEA), borderRadius: BorderRadius.circular(14)),
+                                child: Text(_error!, style: const TextStyle(color: AppColors.danger)),
+                              ),
+                            FilledButton(
+                              onPressed: _busy ? null : _submit,
+                              child: _busy
+                                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                                  : Text(_register ? 'Create account' : 'Sign in'),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    Center(
-                      child: TextButton(
-                        onPressed: () => launchUrl(Uri.parse(AppConfig.privacyUrl)),
-                        child: const Text('Privacy policy', style: TextStyle(color: AppColors.muted, fontSize: 13)),
+                      const SizedBox(height: 20),
+                      const Row(
+                        children: [
+                          Expanded(child: Divider()),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 12),
+                            child: Text('or', style: TextStyle(color: AppColors.muted)),
+                          ),
+                          Expanded(child: Divider()),
+                        ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 20),
+                      if (AppConfig.appleSignInAvailable) ...[
+                        SignInWithAppleButton(
+                          onPressed: _busy ? () {} : () => _run(() => _auth.signInWithApple()),
+                          height: 54,
+                          borderRadius: const BorderRadius.all(Radius.circular(27)),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      OutlinedButton.icon(
+                        onPressed: _busy ? null : () => _run(() => _auth.signInWithGoogle()),
+                        icon: SvgPicture.asset('assets/images/google.svg', width: 20, height: 20),
+                        label: const Text('Continue with Google'),
+                      ),
+                      const SizedBox(height: 24),
+                      Center(
+                        child: Text.rich(
+                          TextSpan(
+                            text: _register ? 'Already have an account? ' : 'New to Smart Office? ',
+                            style: const TextStyle(color: AppColors.muted),
+                            children: [
+                              TextSpan(
+                                text: _register ? 'Sign in' : 'Create an account',
+                                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
+                                recognizer: TapGestureRecognizer()
+                                  ..onTap = () => setState(() {
+                                    _register = !_register;
+                                    _error = null;
+                                  }),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Center(
+                        child: TextButton(
+                          onPressed: () => launchUrl(Uri.parse(AppConfig.privacyUrl)),
+                          child: const Text('Privacy policy', style: TextStyle(color: AppColors.muted, fontSize: 13)),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

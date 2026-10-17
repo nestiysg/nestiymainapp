@@ -69,10 +69,7 @@ class _NewMinutesSheetState extends State<_NewMinutesSheet> {
           controller: scroll,
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           children: [
-            const Text(
-              'New meeting minutes',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.deep),
-            ),
+            Text('New meeting minutes', style: heading(20)),
             const SizedBox(height: 16),
             TextField(
               controller: _name,

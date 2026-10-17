@@ -7,6 +7,7 @@ import '../../app/config.dart';
 import '../../app/theme.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/dialogs.dart';
+import '../../widgets/fairy.dart';
 import '../../widgets/plan_usage.dart';
 
 /// The account (shared with the website): name, plan and usage, password, sign out, delete.
@@ -28,6 +29,7 @@ class AccountPage extends StatelessWidget {
   Future<void> _changePassword() async {
     final current = TextEditingController(), next = TextEditingController();
     final ok = await Get.dialog<bool>(
+      barrierColor: kDialogBarrier,
       AlertDialog(
         title: const Text('Change password'),
         content: Column(
@@ -66,6 +68,7 @@ class AccountPage extends StatelessWidget {
   Future<void> _deleteAccount() async {
     final confirm = TextEditingController(), password = TextEditingController();
     final ok = await Get.dialog<bool>(
+      barrierColor: kDialogBarrier,
       AlertDialog(
         icon: const Icon(Icons.warning_amber_rounded, color: AppColors.danger, size: 32),
         title: const Text('Delete your account?'),
@@ -121,99 +124,111 @@ class AccountPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Account')),
-      body: Obx(() {
-        final u = _auth.user.value;
-        if (u == null) return const SizedBox.shrink();
-        return RefreshIndicator(
-          onRefresh: () => _auth.refresh().catchError((_) {}),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.person_outline),
-                      title: Text(u.name.isEmpty ? 'Add your name' : u.name),
-                      subtitle: Text(u.email),
-                      trailing: const Icon(Icons.edit_outlined, size: 20),
-                      onTap: _editName,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              PlanUsageCard(plan: u.plan),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
-                child: Text(
-                  AppConfig.showWebUpgradeLink
-                      ? 'Plans are managed in Smart Office on the Nestiy website. Your plan applies here too.'
-                      : 'Your plan comes with your account and applies here and on the website.',
-                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
-                ),
-              ),
-              if (AppConfig.showWebUpgradeLink)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: () => launchUrl(Uri.parse(AppConfig.webOfficeUrl), mode: LaunchMode.externalApplication),
-                    icon: const Icon(Icons.open_in_new, size: 18),
-                    label: const Text('Manage plan on the website'),
+      body: FairyBackdrop(
+        child: Obx(() {
+          final u = _auth.user.value;
+          if (u == null) return const SizedBox.shrink();
+          return RefreshIndicator(
+            onRefresh: () => _auth.refresh().catchError((_) {}),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+              children: [
+                const Center(child: Nestiy(NestiyPose.wink, size: 130)),
+                GestureDetector(
+                  onTap: _editName,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(u.name.isEmpty ? 'Add your name' : u.name, style: heading(24), overflow: TextOverflow.ellipsis),
+                      ),
+                      const SizedBox(width: 6),
+                      const Icon(Icons.edit_rounded, size: 18, color: AppColors.muted),
+                    ],
                   ),
                 ),
-              const SizedBox(height: 16),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(leading: const Icon(Icons.lock_outline), title: const Text('Change password'), onTap: _changePassword),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.privacy_tip_outlined),
-                      title: const Text('Privacy policy'),
-                      onTap: () => launchUrl(Uri.parse(AppConfig.privacyUrl)),
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.mail_outline),
-                      title: const Text('Contact support'),
-                      subtitle: const Text(AppConfig.supportEmail),
-                      onTap: () => launchUrl(Uri(scheme: 'mailto', path: AppConfig.supportEmail, queryParameters: {'subject': 'Smart Office app'})),
-                    ),
-                  ],
+                const SizedBox(height: 4),
+                Text(
+                  u.email,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.muted),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.logout),
-                      title: const Text('Sign out'),
-                      onTap: () async {
-                        if (await confirmDialog(
-                          'Sign out?',
-                          'You can sign in again with the same account at any time.',
-                          confirm: 'Sign out',
-                          danger: false,
-                        )) {
-                          await _auth.logout();
-                        }
-                      },
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.delete_forever_outlined, color: AppColors.danger),
-                      title: const Text('Delete account', style: TextStyle(color: AppColors.danger)),
-                      onTap: _deleteAccount,
-                    ),
-                  ],
+                const SizedBox(height: 20),
+                const SizedBox(height: 16),
+                PlanUsageCard(plan: u.plan),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+                  child: Text(
+                    AppConfig.showWebUpgradeLink
+                        ? 'Plans are managed in Smart Office on the Nestiy website. Your plan applies here too.'
+                        : 'Your plan comes with your account and applies here and on the website.',
+                    style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        );
-      }),
+                if (AppConfig.showWebUpgradeLink)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => launchUrl(Uri.parse(AppConfig.webOfficeUrl), mode: LaunchMode.externalApplication),
+                      icon: const Icon(Icons.open_in_new, size: 18),
+                      label: const Text('Manage plan on the website'),
+                    ),
+                  ),
+                const SizedBox(height: 16),
+                GlassCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      ListTile(leading: const Icon(Icons.lock_outline), title: const Text('Change password'), onTap: _changePassword),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.privacy_tip_outlined),
+                        title: const Text('Privacy policy'),
+                        onTap: () => launchUrl(Uri.parse(AppConfig.privacyUrl)),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.mail_outline),
+                        title: const Text('Contact support'),
+                        subtitle: const Text(AppConfig.supportEmail),
+                        onTap: () => launchUrl(Uri(scheme: 'mailto', path: AppConfig.supportEmail, queryParameters: {'subject': 'Smart Office app'})),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                GlassCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.logout),
+                        title: const Text('Sign out'),
+                        onTap: () async {
+                          if (await confirmDialog(
+                            'Sign out?',
+                            'You can sign in again with the same account at any time.',
+                            confirm: 'Sign out',
+                            danger: false,
+                          )) {
+                            await _auth.logout();
+                          }
+                        },
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.delete_forever_outlined, color: AppColors.danger),
+                        title: const Text('Delete account', style: TextStyle(color: AppColors.danger)),
+                        onTap: _deleteAccount,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
     );
   }
 }

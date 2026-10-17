@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../app/theme.dart';
 import '../models/user.dart';
 import '../office/office_doc.dart';
+import 'fairy.dart';
 
 /// Plan name and how much of each limit is used, like the website's plan strip.
 class PlanUsageCard extends StatelessWidget {
@@ -25,26 +26,21 @@ class PlanUsageCard extends StatelessWidget {
       _UsageBar(label: 'Storage', used: plan.usage['bytes'] ?? 0, limit: plan.storageLimitBytes, format: formatBytes),
     ];
     final expiry = plan.expiresAt;
-    return Card(
+    return GlassCard(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Icon(
-                  plan.paid ? Icons.workspace_premium : Icons.inventory_2_outlined,
-                  color: plan.paid ? AppColors.amber : AppColors.green,
+                  plan.paid ? Icons.workspace_premium_rounded : Icons.auto_awesome_rounded,
+                  color: plan.paid ? AppColors.amber : AppColors.lavender,
                   size: 20,
                 ),
                 const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '${plan.name} plan',
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep),
-                  ),
-                ),
+                Expanded(child: Text('${plan.name} plan', style: heading(16))),
                 if (expiry != null) Text('until ${DateFormat.yMMMd().format(expiry)}', style: const TextStyle(color: AppColors.muted, fontSize: 13)),
               ],
             ),
@@ -119,12 +115,12 @@ class _UsageBar extends StatelessWidget {
           child: LinearProgressIndicator(
             value: lim == null ? 0 : frac,
             minHeight: 6,
-            backgroundColor: AppColors.mint,
+            backgroundColor: AppColors.soft,
             color: full
                 ? AppColors.danger
                 : frac > 0.8
                 ? AppColors.amber
-                : AppColors.green,
+                : AppColors.blue,
           ),
         ),
       ],

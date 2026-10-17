@@ -68,7 +68,7 @@ class PagePainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
-          ..color = const Color(0xFF1E8E5A),
+          ..color = const Color(0xFF8E7FE0),
       );
     }
     canvas.restore();

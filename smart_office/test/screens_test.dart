@@ -16,6 +16,7 @@ import 'package:smart_office/office/minutes_templates.dart';
 import 'package:smart_office/office/office_doc.dart';
 import 'package:smart_office/services/auth_service.dart';
 import 'package:smart_office/services/office_api.dart';
+import 'package:smart_office/widgets/fairy.dart';
 
 /// Stands in for the server: keeps saves in memory.
 class FakeOfficeApi extends OfficeApi {
@@ -49,6 +50,11 @@ Future<void> loadFonts() async {
     inter.addFont(Future.value(ByteData.sublistView(File('assets/fonts/Inter-$w.ttf').readAsBytesSync())));
   }
   await inter.load();
+  final nunito = FontLoader('Nunito');
+  for (final w in ['700', '800', '900']) {
+    nunito.addFont(Future.value(ByteData.sublistView(File('assets/fonts/Nunito-$w.ttf').readAsBytesSync())));
+  }
+  await nunito.load();
   final icons = File(
     '${Platform.environment['FLUTTER_ROOT'] ?? '/home/user/sdk/flutter'}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
   );
@@ -61,6 +67,13 @@ const _shots = String.fromEnvironment('SCREENSHOTS');
 
 Future<void> shot(WidgetTester tester, String name) async {
   if (_shots.isEmpty) return;
+  // decode Nestiy's pictures before the capture
+  await tester.runAsync(() async {
+    for (final e in tester.allElements.where((e) => e.widget is Image).toList()) {
+      await precacheImage((e.widget as Image).image, e);
+    }
+  });
+  await tester.pump();
   await expectLater(find.byType(GetMaterialApp), matchesGoldenFile('$_shots/$name.png'));
 }
 
@@ -197,7 +210,7 @@ void main() {
     final office = newOffice('Head office');
     (office['items'] as List).add(newItem(ItemKind.design, 'Floor plan'));
     await pumpApp(tester, OfficePage(office: office, serverUpdatedAt: 5));
-    await tester.tap(find.descendant(of: find.byType(Card), matching: find.byType(PopupMenuButton<String>)));
+    await tester.tap(find.descendant(of: find.byType(GlassCard), matching: find.byType(PopupMenuButton<String>)));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
