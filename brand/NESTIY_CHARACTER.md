@@ -53,8 +53,37 @@ product colours (Nestiy green `#1E8E5A`, mint `#E2F2E8`).
 - Don't stretch it, recolour the roof or body, add a mouth with teeth, remove the wings or
   chimney, or draw it in a flat or sharp-cornered style.
 
+## Nestiy as the personal AI assistant
+
+Nestiy is the face of the **AI assistant features** in every product: each person's own helper.
+Use these poses for the assistant's states (files in `brand/nestiy/`):
+
+| Pose | File | Use it when |
+| --- | --- | --- |
+| Main | `nestiy-main` | The assistant's avatar, chat header, profile picture |
+| Hello | `nestiy-hello` | Opening the assistant, first-time welcome, onboarding |
+| Listening | `nestiy-listening` | The person is typing or speaking a request |
+| Thinking | `nestiy-thinking` | Working on an answer (loading) |
+| Talking | `nestiy-talking` | Showing an answer or a message from Nestiy |
+| Idea | `nestiy-idea` | Tips, suggestions, "did you know" |
+| Working | `nestiy-working` | Writing notes, minutes, summaries (Smart Office) |
+| Celebrate | `nestiy-celebrate` | Done, saved, goal reached |
+| Oops | `nestiy-oops` | Errors, no connection, limit reached (gently worried, never angry) |
+| Sleeping | `nestiy-sleeping` | Empty states, nothing here yet, quiet hours |
+| Pointing | `nestiy-pointing` | Highlighting a button or feature in a tour |
+| Wink | `nestiy-wink` | Friendly confirmations, small wins |
+| Flying | `nestiy-flying` | Moving between screens, "on my way", sync in progress |
+| Three-quarter left / right | `nestiy-three-quarter-*` | Placing Nestiy beside text so it faces the content |
+
+Character sheet: `brand/nestiy/nestiy-character-sheet.png`.
+
 ## Source files
 
-`nestiy-character.png` is the reference picture (290 × 284 px). It is too small for print or
-store artwork; ask the owner for the high-resolution original or a transparent PNG / vector
-before making final production assets.
+- `nestiy-character.png`: the original reference picture (290 × 284 px). This is the canon look.
+- `nestiy/svg/*.svg`: the vector character, redrawn from the reference. Sharp at any size; use
+  these for production artwork.
+- `nestiy/png/*.png`: transparent 2048 × 2048 renders of every pose (1024 px in the website and
+  marketing repos).
+- `nestiy/gen.py`: builds all poses from the same parts (body, roof, chimney, face, arms, wings,
+  props), so every pose stays on-model. To add a pose, add an entry to `POSES`, then run
+  `python3 gen.py && node render.js 2048`. The renderer needs Node and Playwright with Chromium.
