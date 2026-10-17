@@ -10,39 +10,39 @@ follow Nestiy.
 
 ## What Nestiy looks like
 
-Keep these the same in every picture:
+**The official design is `nestiy-turnaround.jpg`** (front, 3/4, side and back views). When in
+doubt, match that picture exactly. Keep these the same in every picture:
 
-- **Body:** a soft, plump body like a mochi or gumdrop: a little narrower under the roof, sides that
-  bulge gently, and a **flat bottom with big rounded corners**, so it looks a bit square at the bottom,
-  not like a ball. It is cream / butter-yellow and **glows warmly from inside**, like a lantern.
-- **Roof hat:** a wide, soft, cone-shaped **house roof** in terracotta / coral, with a rounded tip
-  and a thick rounded brim. It is the "nest" (home) in the name. The roof is **matte with a soft
-  warm glow**, never shiny: no gloss highlights or reflections.
-- **Chimney:** a small sage-green chimney sticks up from the left side of the roof.
-- **Face:** two small dark-brown dot eyes, a small happy curved smile, and soft peach-pink blush
-  cheeks. The face sits low on the body. There is no nose and no mouth detail beyond the smile.
-- **Arms and feet:** tiny stubby arms (one often raised in a wave) and two small rounded feet.
-- **Wings:** translucent, pale fairy wings on **both sides** of its back (a bigger upper and a
-  smaller lower wing on each side). It can float or hover.
-- **Style:** soft 3D "clay toy" render with rounded shapes, gentle lighting and a warm glow.
-  It is cute, calm and friendly; never sharp, scary or sarcastic.
+- **Body:** a plump, egg-shaped peach body, roundest in its lower half, that **glows softly from
+  inside** like a lantern (warm cream in the middle, peach at the edges).
+- **Roof hat:** a soft, salmon-coral cone **house roof** with a rounded tip and a thick rounded brim,
+  a little wider than the body. It is **matte with a gentle glow**: no shine or gloss highlights.
+  It is the "nest" (home) in the name.
+- **Chimney:** a short **blue chimney pipe** with a wider cap and an open top. It sits on the left
+  slope of the roof in the front view, and on the right in the back view.
+- **Face:** two dark-brown oval eyes with a tiny highlight, a small happy smile, and rosy cheeks.
+  The face sits in the middle of the body. No nose.
+- **Arms and legs:** small tapered arm nubs at the sides of the body, and two short stubby legs.
+- **Wings:** iridescent, glassy **butterfly wings on both sides of the back**: a big upper wing
+  and a smaller lower wing on each side, blue at the edges fading to lavender and pink, with a
+  thin inner outline. Nestiy floats or hovers.
+- **Style:** soft 3D "clay toy" look with rounded shapes and gentle lighting. Cute, calm and
+  friendly; never sharp, scary or sarcastic.
 
 ## Colours
 
-Approximate values, sampled from the reference picture:
-
 | Part | Colour |
 | --- | --- |
-| Body (glowing) | `#F7E2AB` butter cream |
-| Roof | `#D3836E` terracotta (shade `#C26A52`) |
-| Chimney | `#84A496` sage green |
-| Cheeks | `#E8B17B` → soft peach-pink |
-| Eyes | dark brown, near `#3A2418` |
-| Wings | translucent off-white, about 60% opacity |
-| Glow | warm yellow light around the body |
+| Body | `#FDECD2` centre → `#F8C9A8` → `#EFB494` edges |
+| Roof | `#F29E94` → `#E9877D` (matte), brim `#D96F68` |
+| Chimney | `#4C9DBF` blue, shade `#2F7395`, opening `#1F4F68` |
+| Wings | `#BFE0F6` blue → `#C8BDF2` lavender → `#F2C9E4` pink, edge `#A9CBEB`, about 60–75% opacity |
+| Eyes | `#5A3328` dark brown |
+| Cheeks | `#E3998A` rose |
+| Glow | warm cream `#FFF1DE` |
 
-Nestiy sits well on dark navy / plum backgrounds (`#4F4F70`), where the glow stands out, and on the
-product colours (Nestiy green `#1E8E5A`, mint `#E2F2E8`).
+Nestiy works on soft blue skies (the turnaround's background) and on dark night backgrounds,
+where the glow stands out, as well as on the product colours.
 
 ## How to use Nestiy
 
@@ -63,7 +63,8 @@ Use these poses for the assistant's states (files in `brand/nestiy/`):
 
 | Pose | File | Use it when |
 | --- | --- | --- |
-| Main | `nestiy-main` | The assistant's avatar, chat header, profile picture |
+| Front | `nestiy-front` | The assistant's avatar, chat header, profile picture |
+| 3/4, side, back | `nestiy-three-quarter`, `nestiy-side`, `nestiy-back` | Official turnaround views; placing Nestiy beside content |
 | Hello | `nestiy-hello` | Opening the assistant, first-time welcome, onboarding |
 | Listening | `nestiy-listening` | The person is typing or speaking a request |
 | Thinking | `nestiy-thinking` | Working on an answer (loading) |
@@ -76,13 +77,13 @@ Use these poses for the assistant's states (files in `brand/nestiy/`):
 | Pointing | `nestiy-pointing` | Highlighting a button or feature in a tour |
 | Wink | `nestiy-wink` | Friendly confirmations, small wins |
 | Flying | `nestiy-flying` | Moving between screens, "on my way", sync in progress |
-| Three-quarter left / right | `nestiy-three-quarter-*` | Placing Nestiy beside text so it faces the content |
 
 Character sheet: `brand/nestiy/nestiy-character-sheet.png`.
 
 ## Source files
 
-- `nestiy-character.png`: the original reference picture (290 × 284 px). This is the canon look.
+- `nestiy-turnaround.jpg`: **the official design** (front, 3/4, side, back).
+- `nestiy-character.png`: an earlier concept picture, kept for history; follow the turnaround.
 - `nestiy/svg/*.svg`: the vector character, redrawn from the reference. Sharp at any size; use
   these for production artwork.
 - `nestiy/png/*.png`: transparent 2048 × 2048 renders of every pose (1024 px in the website and
