@@ -1,94 +1,35 @@
-import 'dart:convert';
-import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_functions/cloud_functions.dart';
-import 'package:http/http.dart' as http;
 import 'dart:async';
 
+import 'package:get/get.dart';
+
+import '../../api/api_client.dart';
+import '../../modules/auth/services/auth_service.dart';
 import '../../shared/widgets/custom_snackbar.dart';
 
+/// Admin: the nestiy.com accounts (website, Smart Office and this app share
+/// them), from the website's api/admin.php.
 class UserDirectoryController extends GetxController {
-  final _firestore = FirebaseFirestore.instance;
-  final _auth = FirebaseAuth.instance;
-  final _functions = FirebaseFunctions.instance;
+  ApiClient get _api => Get.find<ApiClient>();
 
   final users = <Map<String, dynamic>>[].obs;
   final totalUsers = 0.obs;
   final isLoading = false.obs;
   final hasMore = true.obs;
   final searchQuery = ''.obs;
-  DocumentSnapshot? lastDocument;
   static const int pageSize = 20;
   Timer? _searchDebounce;
 
-  String? get currentUserId => _auth.currentUser?.uid;
+  // admin.php returns every account at once; the list shows them a page at a time.
+  List<Map<String, dynamic>> _all = [];
+  bool _loaded = false;
+
+  String? get currentUserId => Get.find<AuthService>().user.value?.id.toString();
 
   bool isCurrentUser(String uid) => uid.isNotEmpty && uid == currentUserId;
-
-  bool get _useHttpCallableFallbackForDelete =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
-
-  static const String _deleteUserEndpoint =
-      'https://deleteuseraccount-gf6p44rkkq-uc.a.run.app';
-
-  Future<dynamic> _callDeleteUserViaHttps(String uid) async {
-    final currentUser = _auth.currentUser;
-    if (currentUser == null) {
-      throw Exception('No authenticated user found.');
-    }
-
-    final idToken = await currentUser.getIdToken();
-    final uri = Uri.parse(_deleteUserEndpoint);
-    final headers = {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer $idToken',
-    };
-
-    Future<Map<String, dynamic>> postJson(Map<String, dynamic> payload) async {
-      final response = await http.post(
-        uri,
-        headers: headers,
-        body: jsonEncode(payload),
-      );
-
-      final decoded = response.body.isNotEmpty
-          ? jsonDecode(response.body)
-          : <String, dynamic>{};
-      final body = decoded is Map<String, dynamic>
-          ? decoded
-          : <String, dynamic>{'raw': decoded};
-
-      if (response.statusCode != 200) {
-        final message =
-            (body['error'] as Map<String, dynamic>?)?['message']?.toString() ??
-            body['message']?.toString() ??
-            'HTTP ${response.statusCode}';
-        throw Exception(message);
-      }
-
-      return body;
-    }
-
-    final body = await postJson({
-      'data': {'targetUid': uid},
-    });
-
-    if (body['error'] != null) {
-      final message =
-          (body['error'] as Map<String, dynamic>)['message']?.toString() ??
-          'Unknown function error.';
-      throw Exception(message);
-    }
-
-    return body['result'] ?? body;
-  }
 
   @override
   void onInit() {
     super.onInit();
-    fetchTotalUsers();
     fetchUsers();
   }
 
@@ -98,65 +39,47 @@ class UserDirectoryController extends GetxController {
     super.onClose();
   }
 
-  Future<void> fetchTotalUsers() async {
-    try {
-      final aggregate = await FirebaseFirestore.instance
-          .collection('users')
-          .count()
-          .get();
-      totalUsers.value = aggregate.count ?? 0;
-    } catch (_) {
-      totalUsers.value = 0;
-    }
+  Future<void> fetchTotalUsers() => _load();
+
+  Future<void> _load() async {
+    final res = await _api.get('admin', 'users');
+    _all = ((res['users'] as List?) ?? const [])
+        .map((e) {
+          final u = (e as Map).cast<String, dynamic>();
+          return {...u, 'id': u['id'].toString()};
+        })
+        .toList();
+    totalUsers.value = _all.length;
+    _loaded = true;
+  }
+
+  List<Map<String, dynamic>> get _matching {
+    final q = searchQuery.value;
+    if (q.isEmpty) return _all;
+    return _all
+        .where((u) =>
+            (u['email'] ?? '').toString().toLowerCase().startsWith(q) ||
+            (u['name'] ?? '').toString().toLowerCase().contains(q))
+        .toList();
   }
 
   Future<void> fetchUsers({bool refresh = false}) async {
     if (refresh) {
       users.clear();
-      lastDocument = null;
       hasMore.value = true;
     }
     if (isLoading.value || !hasMore.value) return;
     isLoading.value = true;
 
     try {
-      Query query;
-      if (searchQuery.value.isNotEmpty) {
-        // Firestore range filters on email require ordering by email first.
-        final emailPrefix = searchQuery.value.trim().toLowerCase();
-        query = _firestore
-            .collection('users')
-            .orderBy('email')
-            .where('email', isGreaterThanOrEqualTo: emailPrefix)
-            .where('email', isLessThanOrEqualTo: '$emailPrefix\uf8ff');
-      } else {
-        query = _firestore
-            .collection('users')
-            .orderBy('createdAt', descending: true);
-      }
-      if (lastDocument != null) {
-        query = query.startAfterDocument(lastDocument!);
-      }
-      query = query.limit(pageSize);
-      final snapshot = await query.get();
-      if (snapshot.docs.isNotEmpty) {
-        lastDocument = snapshot.docs.last;
-        users.addAll(
-          snapshot.docs.map((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-            return {...data, 'id': data['id'] ?? doc.id};
-          }),
-        );
-        if (snapshot.docs.length < pageSize) {
-          hasMore.value = false;
-        }
-      } else {
-        hasMore.value = false;
-      }
-    } catch (_) {
-      if (users.isEmpty) {
-        hasMore.value = false;
-      }
+      if (refresh || !_loaded) await _load();
+      final matching = _matching;
+      final next = matching.skip(users.length).take(pageSize).toList();
+      users.addAll(next);
+      hasMore.value = users.length < matching.length;
+    } catch (e) {
+      if (users.isEmpty) hasMore.value = false;
+      if (e is ApiException) customSnackBar(text: e.message, type: SnackBarType.error);
     } finally {
       isLoading.value = false;
     }
@@ -169,10 +92,13 @@ class UserDirectoryController extends GetxController {
     searchQuery.value = normalized;
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 350), () {
-      fetchUsers(refresh: true);
+      users.clear();
+      hasMore.value = true;
+      fetchUsers();
     });
   }
 
+  /// Removes the account and everything saved in it (website too).
   Future<bool> deleteUser(String uid) async {
     if (uid.isEmpty) return false;
     if (isCurrentUser(uid)) {
@@ -184,29 +110,13 @@ class UserDirectoryController extends GetxController {
     }
 
     try {
-      final data = _useHttpCallableFallbackForDelete
-          ? await _callDeleteUserViaHttps(uid)
-          : (await _functions.httpsCallable('deleteUserAccount').call(
-              <String, dynamic>{'targetUid': uid},
-            )).data;
-
-      final success = data is Map && data['success'] == true;
-      if (!success) {
-        customSnackBar(
-          text: 'Failed to delete user account.',
-          type: SnackBarType.error,
-        );
-        return false;
-      }
-
+      await _api.post('admin', 'delete_user', {'userId': int.parse(uid)});
+      _all.removeWhere((u) => u['id'] == uid);
+      totalUsers.value = _all.length;
       customSnackBar(text: 'User account deleted successfully.');
-      await fetchTotalUsers();
       return true;
-    } on FirebaseFunctionsException catch (e) {
-      customSnackBar(
-        text: e.message ?? 'Failed to delete user account.',
-        type: SnackBarType.error,
-      );
+    } on ApiException catch (e) {
+      customSnackBar(text: e.message, type: SnackBarType.error);
       return false;
     } catch (_) {
       customSnackBar(
@@ -217,31 +127,25 @@ class UserDirectoryController extends GetxController {
     }
   }
 
-  Future<void> makeUserAdmin(String uid) async {
-    if (uid.isEmpty) return;
-    await _firestore.collection('users').doc(uid).update({
-      'isAdmin': true,
-      'role': 'admin',
-    });
-
-    final index = users.indexWhere((u) => u['id'] == uid);
-    if (index == -1) return;
-
-    users[index] = {...users[index], 'isAdmin': true};
-  }
+  Future<void> makeUserAdmin(String uid) => _setRole(uid, 'admin');
 
   Future<void> removeUserAdmin(String uid) async {
-    if (uid.isEmpty) return;
     if (isCurrentUser(uid)) return;
+    await _setRole(uid, 'user');
+  }
 
-    await _firestore.collection('users').doc(uid).update({
-      'isAdmin': false,
-      'role': 'user',
-    });
+  Future<void> _setRole(String uid, String role) async {
+    if (uid.isEmpty) return;
+    try {
+      await _api.post('admin', 'set_role', {'userId': int.parse(uid), 'role': role});
+    } on ApiException catch (e) {
+      customSnackBar(text: e.message, type: SnackBarType.error);
+      return;
+    }
 
-    final index = users.indexWhere((u) => u['id'] == uid);
-    if (index == -1) return;
-
-    users[index] = {...users[index], 'isAdmin': false, 'role': 'user'};
+    for (final list in [_all, users]) {
+      final index = list.indexWhere((u) => u['id'] == uid);
+      if (index != -1) list[index] = {...list[index], 'role': role, 'isAdmin': role == 'admin'};
+    }
   }
 }

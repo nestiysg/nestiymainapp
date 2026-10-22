@@ -1,13 +1,16 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:app_badge_plus/app_badge_plus.dart';
 
+import '../../api/api_client.dart';
 import '../../firebase_options.dart';
+import '../../modules/auth/services/auth_service.dart';
 import '../../routes/app_routes.dart';
 
 @pragma('vm:entry-point')
@@ -18,10 +21,14 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 class PushNotificationService extends GetxService with WidgetsBindingObserver {
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
 
-  StreamSubscription<User?>? _authSubscription;
+  StreamSubscription<String>? _tokenRefreshSubscription;
   StreamSubscription<RemoteMessage>? _onMessageOpenedSubscription;
 
-  String? _currentTopic;
+  AuthService get _auth => Get.find<AuthService>();
+  ApiClient get _api => Get.find<ApiClient>();
+
+  // The phone's push address as last sent to nestiy.com.
+  String? _registeredToken;
   Map<String, dynamic>? _pendingPayload;
 
   Future<PushNotificationService> init() async {
@@ -38,10 +45,18 @@ class PushNotificationService extends GetxService with WidgetsBindingObserver {
 
     await _clearAppBadge();
 
-    await _messaging.getToken();
+    unawaited(_dropOldTopic());
 
-    _authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
-      unawaited(_onAuthChanged(user));
+    // nestiy.com sends notifications to this phone's push address, which
+    // it learns when someone signs in (and forgets on sign-out).
+    _auth.onSignIn(() async {
+      await _register();
+      _flushPendingPayload();
+    });
+    _auth.beforeSignOut(_unregister);
+    if (_auth.signedIn) unawaited(_register());
+    _tokenRefreshSubscription = _messaging.onTokenRefresh.listen((_) {
+      if (_auth.signedIn) unawaited(_register());
     });
 
     _onMessageOpenedSubscription = FirebaseMessaging.onMessageOpenedApp.listen((
@@ -69,32 +84,43 @@ class PushNotificationService extends GetxService with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _onAuthChanged(User? user) async {
-    if (user == null) {
-      await _unsubscribeCurrentTopic();
-      return;
+  Future<void> _register() async {
+    try {
+      final token = await _messaging.getToken();
+      if (token == null) return;
+      await _api.post('push', 'register', {
+        'token': token,
+        'platform': Platform.isIOS ? 'ios' : 'android',
+      });
+      _registeredToken = token;
+    } catch (_) {
+      // Tried again at the next sign-in, start-up or token refresh.
     }
-
-    await _subscribeToUserTopic(user.uid);
-    _flushPendingPayload();
   }
 
-  Future<void> _subscribeToUserTopic(String uid) async {
-    if (_currentTopic == uid) return;
-
-    if (_currentTopic != null && _currentTopic != uid) {
-      await _messaging.unsubscribeFromTopic(_currentTopic!);
+  Future<void> _unregister() async {
+    final token = _registeredToken ?? await _messaging.getToken().catchError((_) => null);
+    if (token == null) return;
+    try {
+      await _api.post('push', 'unregister', {'token': token});
+    } catch (_) {
+      // The server also drops addresses that stop working.
     }
-
-    await _messaging.subscribeToTopic(uid);
-    _currentTopic = uid;
+    _registeredToken = null;
   }
 
-  Future<void> _unsubscribeCurrentTopic() async {
-    if (_currentTopic == null) return;
-
-    await _messaging.unsubscribeFromTopic(_currentTopic!);
-    _currentTopic = null;
+  // Version 1 got notifications through a topic named after the Firebase
+  // user; nestiy.com sends to the phone directly, so leave that topic.
+  Future<void> _dropOldTopic() async {
+    try {
+      final old = await fb.FirebaseAuth.instance
+          .authStateChanges()
+          .first
+          .timeout(const Duration(seconds: 5));
+      if (old != null) await _messaging.unsubscribeFromTopic(old.uid);
+    } catch (_) {
+      // Best-effort.
+    }
   }
 
   void _openProductFromPayload(Map<String, dynamic> payload) {
@@ -117,7 +143,7 @@ class PushNotificationService extends GetxService with WidgetsBindingObserver {
     final payload = _pendingPayload;
     if (payload == null) return;
 
-    if (FirebaseAuth.instance.currentUser == null) {
+    if (!_auth.signedIn) {
       return;
     }
 
@@ -153,7 +179,7 @@ class PushNotificationService extends GetxService with WidgetsBindingObserver {
   @override
   void onClose() {
     WidgetsBinding.instance.removeObserver(this);
-    _authSubscription?.cancel();
+    _tokenRefreshSubscription?.cancel();
     _onMessageOpenedSubscription?.cancel();
     super.onClose();
   }

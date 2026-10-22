@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../api/photo_api.dart';
 import '../../../theme/app_theme.dart';
 import '../../finance/models/finance_group_model.dart';
 import '../models/finance_item_model.dart';
@@ -173,6 +174,7 @@ class _Thumbnail extends StatelessWidget {
             ? Image.network(
                 billUrl!,
                 fit: BoxFit.cover,
+                headers: PhotoApi.headers,
                 loadingBuilder: (_, child, progress) {
                   if (progress == null) return child;
                   return Center(

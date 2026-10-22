@@ -1,11 +1,10 @@
 import 'dart:math';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../shared/constants/app_constants.dart';
+import '../../../api/api_client.dart';
+import '../../../api/finance_api.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../models/currency.dart';
@@ -13,7 +12,7 @@ import '../models/finance_category.dart';
 import '../models/finance_group_model.dart';
 
 class CreateFinanceGroupController extends GetxController {
-  final _firestore = FirebaseFirestore.instance;
+  final _api = FinanceApi();
 
   FinanceGroupModel? _editingGroup;
 
@@ -138,71 +137,34 @@ class CreateFinanceGroupController extends GetxController {
   Future<void> saveGroup() async {
     if (!formKey.currentState!.validate()) return;
 
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return;
-
     try {
       isLoading.value = true;
 
-      final now = DateTime.now();
-
-      if (isEditMode) {
-        final existing = _editingGroup!;
-        final group = FinanceGroupModel(
-          id: existing.id,
-          groupCode: existing.groupCode,
-          name: nameController.text.trim(),
-          // Locked: always keep the original type, regardless of
-          // `type.value` — the UI disables changing it, but this is
-          // the actual enforcement.
-          type: existing.type,
-          currency: currency.value.code,
-          limitAmount: double.tryParse(limitController.text.trim()) ?? 0,
-          resetFrequency: resetFrequency.value,
-          iconId: selectedCategory.value?.id,
-          isActive: existing.isActive,
-          createdAt: existing.createdAt,
-          updatedAt: now,
-        );
-
-        await _firestore
-            .collection(AppConstants.usersCollection)
-            .doc(uid)
-            .collection('financeGroups')
-            .doc(existing.id)
-            .update(group.toMap());
-
-        Get.back(result: true);
-        customSnackBar(text: 'Finance group updated successfully');
-
-        Get.find<DataChangeService>().notifyDataChanged();
-        return;
-      }
-
-      final group = FinanceGroupModel(
-        id: '',
-        groupCode: groupCode,
+      final existing = _editingGroup;
+      await _api.saveGroup(
+        id: existing?.id,
+        groupCode: existing?.groupCode ?? groupCode,
         name: nameController.text.trim(),
-        type: type.value,
+        // Locked when editing: always keep the original type, regardless
+        // of `type.value` — the UI disables changing it, but this is the
+        // actual enforcement.
+        type: existing?.type ?? type.value,
         currency: currency.value.code,
         limitAmount: double.tryParse(limitController.text.trim()) ?? 0,
         resetFrequency: resetFrequency.value,
         iconId: selectedCategory.value?.id,
-        isActive: true,
-        createdAt: now,
-        updatedAt: now,
       );
 
-      await _firestore
-          .collection(AppConstants.usersCollection)
-          .doc(uid)
-          .collection('financeGroups')
-          .add(group.toMap());
-
       Get.back(result: true);
-      customSnackBar(text: 'Finance group created successfully');
+      customSnackBar(
+        text: existing != null
+            ? 'Finance group updated successfully'
+            : 'Finance group created successfully',
+      );
 
       Get.find<DataChangeService>().notifyDataChanged();
+    } on ApiException catch (e) {
+      customSnackBar(text: e.message, type: SnackBarType.error);
     } catch (e) {
       customSnackBar(
         text: isEditMode

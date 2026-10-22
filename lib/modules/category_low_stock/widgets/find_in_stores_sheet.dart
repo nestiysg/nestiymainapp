@@ -1,8 +1,9 @@
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../api/api_client.dart';
+import '../../../api/grocery_api.dart';
 import '../../../routes/app_routes.dart';
 import '../../../theme/app_theme.dart';
 
@@ -63,8 +64,8 @@ class _Source {
   );
 }
 
-/// Bottom sheet for the "Find in Stores" action — calls the
-/// `findProductListings` Cloud Function (Gemini grounded search) and
+/// Bottom sheet for the "Find in Stores" action — asks nestiy.com's
+/// store search (grocery.php find_in_stores, Gemini grounded search) and
 /// shows retailer/product/price cards, each tappable through to its
 /// source page when the backend could attribute one.
 class FindInStoresSheet extends StatefulWidget {
@@ -132,11 +133,7 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
 
   Future<void> _search() async {
     try {
-      final result = await FirebaseFunctions.instance
-          .httpsCallable('findProductListings')
-          .call({'itemName': widget.itemName});
-
-      final data = Map<String, dynamic>.from(result.data as Map);
+      final data = await GroceryApi().findInStores(widget.itemName);
       final items = (data['items'] as List? ?? [])
           .map((e) => _ProductListing.fromMap(Map<String, dynamic>.from(e)))
           .toList();
@@ -150,14 +147,14 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
         _sources = sources;
         _isLoading = false;
       });
-    } on FirebaseFunctionsException catch (e) {
+    } on ApiException catch (e) {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        if (e.code == 'failed-precondition') {
+        if (e.code == 'needs_country') {
           _needsCountry = true;
         } else {
-          _error = e.message ?? 'Failed to search. Please try again.';
+          _error = e.message;
         }
       });
     } catch (_) {

@@ -4,9 +4,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'dart:io';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:get/get.dart';
@@ -15,15 +12,15 @@ import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../../shared/constants/app_constants.dart';
+import '../../../api/photo_api.dart';
+import '../../../api/grocery_api.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../groups/models/group_model.dart';
 import '../models/item_model.dart';
 
 class AddItemController extends GetxController {
-  final _firestore = FirebaseFirestore.instance;
-  final _storage = FirebaseStorage.instance;
+  final _api = GroceryApi();
   final _picker = ImagePicker();
   ItemModel? _editingItem;
   String? _prefillGroupId;
@@ -60,10 +57,9 @@ class AddItemController extends GetxController {
   final pendingLocalImage = Rxn<File>();
   final remoteImageUrl = RxnString();
   final isImageBusy = false.obs;
-  // True when the user removed an existing remote image during this edit
-  // session — used so saveItem() also deletes the old object from Storage.
+  // True when the user removed an existing photo during this edit session;
+  // saveItem() then tells nestiy.com to remove it.
   bool _markedRemoteImageForDeletion = false;
-  String? _previousRemoteImageUrl;
 
   static const Map<String, String> unitLabels = {
     'pcs': 'Pcs (Pieces)',
@@ -99,7 +95,6 @@ class AddItemController extends GetxController {
       selectedUnit.value = args.unit;
       limitController.text = '${args.lowStockLimit}';
       remoteImageUrl.value = args.imageUrl;
-      _previousRemoteImageUrl = args.imageUrl;
     } else if (args is Map<String, dynamic>) {
       _prefillGroupId = args['groupId']?.toString();
       itemCode = _generateItemCode();
@@ -271,22 +266,9 @@ class AddItemController extends GetxController {
 
   // ── Fetch user's groups for dropdown ─────────────────────────
   Future<void> _fetchGroups() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return;
-
     try {
       isFetchingGroups.value = true;
-      final snapshot = await _firestore
-          .collection(AppConstants.usersCollection)
-          .doc(uid)
-          .collection(AppConstants.groupsCollection)
-          .where('isActive', isEqualTo: true)
-          .orderBy('name')
-          .get();
-
-      groups.assignAll(
-        snapshot.docs.map((d) => GroupModel.fromMap(d.id, d.data())).toList(),
-      );
+      groups.assignAll(await _api.groups(byName: true));
 
       if (isEditMode) {
         final matchedGroup = groups.firstWhereOrNull(
@@ -395,25 +377,11 @@ class AddItemController extends GetxController {
     remoteImageUrl.value = null;
   }
 
-  Future<String?> _uploadPendingImage(String itemId) async {
+  /// Uploads the picked photo to nestiy.com; returns its ID (null when none was picked).
+  Future<String?> _uploadPendingImage() async {
     final file = pendingLocalImage.value;
     if (file == null) return null;
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return null;
-
-    final ref = _storage.ref().child(
-      'users/$uid/items/$itemId/${DateTime.now().millisecondsSinceEpoch}.jpg',
-    );
-    await ref.putFile(file, SettableMetadata(contentType: 'image/jpeg'));
-    return ref.getDownloadURL();
-  }
-
-  Future<void> _deleteRemoteImage(String url) async {
-    try {
-      await _storage.refFromURL(url).delete();
-    } catch (_) {
-      // Non-fatal: orphaned object can be cleaned up later.
-    }
+    return PhotoApi().upload(file, kind: 'item');
   }
 
   Future<void> saveItem() async {
@@ -426,60 +394,29 @@ class AddItemController extends GetxController {
       return;
     }
 
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return;
-
     try {
       isLoading.value = true;
 
-      final now = DateTime.now();
       final group = selectedGroup.value!;
       final name = nameController.text.trim();
       final limitValue = int.tryParse(limitController.text.trim()) ?? 0;
 
+      // A new photo replaces the old one; a removed one is removed (nestiy.com
+      // deletes the old file itself).
+      final newPhotoId = await _uploadPendingImage();
+      final photoId = newPhotoId ?? (_markedRemoteImageForDeletion ? '' : null);
+
       if (isEditMode) {
         final existing = _editingItem!;
-
-        String? finalImageUrl = remoteImageUrl.value;
-        if (pendingLocalImage.value != null) {
-          finalImageUrl = await _uploadPendingImage(existing.id);
-        }
-
-        final item = ItemModel(
+        await _api.saveItem(
           id: existing.id,
-          itemCode: existing.itemCode,
-          name: name,
-          category: group.name,
-          nameLowercase: name.toLowerCase(),
           groupId: group.id,
-          groupCode: group.groupCode,
-          currentStock: existing.currentStock,
-          lowStockLimit: limitValue,
-          isLowStock: existing.currentStock < limitValue,
+          name: name,
           unit: selectedUnit.value,
+          lowStockLimit: limitValue,
           qrCode: qrData.value,
-          imageUrl: finalImageUrl,
-          isActive: existing.isActive,
-          createdAt: existing.createdAt,
-          updatedAt: now,
+          photoId: photoId,
         );
-
-        await _firestore
-            .collection(AppConstants.usersCollection)
-            .doc(uid)
-            .collection(AppConstants.itemsCollection)
-            .doc(existing.id)
-            .update(item.toMap());
-
-        // Best-effort cleanup of the replaced/removed remote object.
-        final oldUrl = _previousRemoteImageUrl;
-        final replacedOrRemoved =
-            oldUrl != null &&
-            oldUrl.isNotEmpty &&
-            (_markedRemoteImageForDeletion || oldUrl != finalImageUrl);
-        if (replacedOrRemoved) {
-          unawaited(_deleteRemoteImage(oldUrl));
-        }
 
         Get.back(result: true);
         customSnackBar(text: 'Item updated successfully');
@@ -489,38 +426,17 @@ class AddItemController extends GetxController {
         return;
       }
 
-      // Pre-allocate the doc id so the Storage path can include it.
-      final newDocRef = _firestore
-          .collection(AppConstants.usersCollection)
-          .doc(uid)
-          .collection(AppConstants.itemsCollection)
-          .doc();
-
-      String? newImageUrl;
-      if (pendingLocalImage.value != null) {
-        newImageUrl = await _uploadPendingImage(newDocRef.id);
-      }
-
-      final item = ItemModel(
-        id: '',
-        itemCode: itemCode,
-        name: name,
-        category: group.name,
-        nameLowercase: name.toLowerCase(),
+      // A new item starts with its stock at the low-stock limit.
+      await _api.saveItem(
         groupId: group.id,
-        groupCode: group.groupCode,
-        currentStock: limitValue,
-        lowStockLimit: limitValue,
-        isLowStock: false,
+        name: name,
         unit: selectedUnit.value,
+        lowStockLimit: limitValue,
+        currentStock: limitValue,
+        itemCode: itemCode,
         qrCode: qrData.value,
-        imageUrl: newImageUrl,
-        isActive: true,
-        createdAt: now,
-        updatedAt: now,
+        photoId: photoId,
       );
-
-      await newDocRef.set(item.toMap());
 
       Get.back(result: true);
       customSnackBar(text: 'Item added successfully');

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
+import '../../../api/photo_api.dart';
 import '../../../shared/widgets/custom_amount_adjust_dialog.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../shared/widgets/custom_button.dart';
@@ -467,6 +468,7 @@ class _ItemThumbnail extends StatelessWidget {
             ? Image.network(
                 imageUrl!,
                 fit: BoxFit.cover,
+                headers: PhotoApi.headers,
                 loadingBuilder: (_, child, progress) {
                   if (progress == null) return child;
                   return Center(

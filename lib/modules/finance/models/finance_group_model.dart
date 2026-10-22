@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'finance_period.dart';
 
@@ -65,7 +64,7 @@ extension BudgetResetFrequencyScaling on BudgetResetFrequency {
 }
 
 class FinanceGroupModel {
-  final String id; // Firestore document ID
+  final String id; // ID on nestiy.com
   final String groupCode; // e.g. "NST-8829-XJ"
   final String name;
   final FinanceGroupType type;
@@ -75,8 +74,8 @@ class FinanceGroupModel {
   final String? iconId; // FinanceCategory.id
   // User-chosen position on the Finance tab (drag to reorder). Null for
   // groups never reordered — those sort after ordered ones, by name.
-  // Written only by FinanceController.reorderGroups, never by toMap(),
-  // so editing a group keeps its place.
+  // Set by FinanceController.reorderGroups (finance.php groups_reorder);
+  // editing a group keeps its place.
   final int? sortOrder;
   final bool isActive;
   final DateTime createdAt;
@@ -97,37 +96,20 @@ class FinanceGroupModel {
     required this.updatedAt,
   });
 
-  Map<String, dynamic> toMap() => {
-    'groupCode': groupCode,
-    'name': name,
-    'nameLowercase': name.toLowerCase(),
-    'type': type.name,
-    'currency': currency,
-    'limitAmount': limitAmount,
-    'resetFrequency': resetFrequency.name,
-    'iconId': iconId,
-    'isActive': isActive,
-    'createdAt': Timestamp.fromDate(createdAt),
-    'updatedAt': Timestamp.fromDate(updatedAt),
-  };
-
-  factory FinanceGroupModel.fromMap(String id, Map<String, dynamic> map) =>
-      FinanceGroupModel(
-        id: id,
-        groupCode: map['groupCode'] as String,
-        name: map['name'] as String,
-        type: FinanceGroupType.fromName(map['type'] as String?),
-        currency: map['currency'] as String? ?? 'USD',
-        limitAmount: (map['limitAmount'] as num?)?.toDouble() ?? 0,
-        resetFrequency: BudgetResetFrequency.fromName(
-          map['resetFrequency'] as String?,
-        ),
-        iconId: map['iconId'] as String?,
-        sortOrder: (map['sortOrder'] as num?)?.toInt(),
-        isActive: map['isActive'] as bool? ?? true,
-        createdAt: (map['createdAt'] as Timestamp).toDate(),
-        updatedAt: (map['updatedAt'] as Timestamp).toDate(),
-      );
+  /// From the nestiy.com API (finance.php).
+  factory FinanceGroupModel.fromJson(Map<String, dynamic> j) => FinanceGroupModel(
+    id: j['id'] as String,
+    groupCode: (j['groupCode'] as String?) ?? '',
+    name: (j['name'] as String?) ?? '',
+    type: FinanceGroupType.fromName(j['type'] as String?),
+    currency: (j['currency'] as String?) ?? 'USD',
+    limitAmount: (j['limitAmount'] as num?)?.toDouble() ?? 0,
+    resetFrequency: BudgetResetFrequency.fromName(j['resetFrequency'] as String?),
+    iconId: j['iconId'] as String?,
+    sortOrder: (j['sortOrder'] as num?)?.toInt(),
+    createdAt: DateTime.fromMillisecondsSinceEpoch((j['createdAt'] as num?)?.toInt() ?? 0),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch((j['updatedAt'] as num?)?.toInt() ?? 0),
+  );
 
   /// [limitAmount] rescaled from this group's own [resetFrequency] to
   /// match the currently-selected reporting [period] — e.g. a $100/week

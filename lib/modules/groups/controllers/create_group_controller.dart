@@ -1,17 +1,12 @@
 import 'dart:math';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../../shared/constants/app_constants.dart';
+import '../../../../api/grocery_api.dart';
 import '../../../../shared/widgets/custom_snackbar.dart';
-import '../models/group_model.dart';
 
 class CreateGroupController extends GetxController {
-  final _firestore = FirebaseFirestore.instance;
-
   final formKey = GlobalKey<FormState>();
   final nameController = TextEditingController();
   final nameFocus = FocusNode();
@@ -57,29 +52,13 @@ class CreateGroupController extends GetxController {
   Future<void> saveGroup() async {
     if (!formKey.currentState!.validate()) return;
 
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) return;
-
     try {
       isLoading.value = true;
 
-      final now = DateTime.now();
-      final group = GroupModel(
-        id: '',
+      await GroceryApi().saveGroup(
         groupCode: groupCode,
         name: nameController.text.trim(),
-        totalItems: 0,
-        lowStockCount: 0,
-        isActive: true,
-        createdAt: now,
-        updatedAt: now,
       );
-
-      await _firestore
-          .collection(AppConstants.usersCollection)
-          .doc(uid)
-          .collection('groups')
-          .add(group.toMap());
 
       Get.back(result: true);
       customSnackBar(text: 'Group created successfully');

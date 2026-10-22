@@ -1,5 +1,5 @@
 export 'bindings/auth_binding.dart';
-export 'controllers/auth_controller.dart';
+export 'controllers/move_account_controller.dart';
 export 'controllers/login_controller.dart';
 export 'controllers/sign_up_controller.dart';
 export 'controllers/forgot_password_controller.dart';
@@ -7,3 +7,4 @@ export 'services/auth_service.dart';
 export 'pages/login_page.dart';
 export 'pages/register_page.dart';
 export 'pages/forgot_password_page.dart';
+export 'pages/move_account_page.dart';

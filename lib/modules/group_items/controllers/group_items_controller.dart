@@ -1,10 +1,8 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../routes/app_routes.dart';
-import '../../../shared/constants/app_constants.dart';
+import '../../../api/grocery_api.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../items/models/item_model.dart';
@@ -13,11 +11,11 @@ import '../widgets/group_item_card.dart';
 enum _SearchField { name, code }
 
 class GroupItemsController extends GetxController {
-  final _firestore = FirebaseFirestore.instance;
+  final _api = GroceryApi();
 
   // ── Pagination ──────────────────────────────────────────────
   static const int pageSize = 10;
-  DocumentSnapshot<Map<String, dynamic>>? _lastDoc;
+  int _offset = 0;
   String _activeSearchTerm = '';
   _SearchField _activeSearchField = _SearchField.name;
   final hasMore = true.obs;
@@ -66,68 +64,35 @@ class GroupItemsController extends GetxController {
     super.onClose();
   }
 
-  String? get _uid => FirebaseAuth.instance.currentUser?.uid;
-
-  CollectionReference<Map<String, dynamic>> get _itemsRef => _firestore
-      .collection(AppConstants.usersCollection)
-      .doc(_uid)
-      .collection(AppConstants.itemsCollection);
-
   Future<void> fetchItems({bool refresh = true}) async {
-    if (_uid == null || groupId.isEmpty) return;
+    if (groupId.isEmpty) return;
 
     try {
       if (refresh) {
         isLoading.value = true;
-        _lastDoc = null;
+        _offset = 0;
         hasMore.value = true;
         items.clear();
       }
 
-      Query<Map<String, dynamic>> query = _itemsRef
-          .where('groupId', isEqualTo: groupId)
-          .where('isActive', isEqualTo: true);
-
-      if (_activeSearchTerm.isNotEmpty) {
-        if (_activeSearchField == _SearchField.name) {
-          query = query
-              .orderBy('nameLowercase')
-              .startAt([_activeSearchTerm])
-              .endAt(['$_activeSearchTerm\uf8ff']);
-        } else {
-          query = query
-              .orderBy('itemCode')
-              .startAt([_activeSearchTerm.toUpperCase()])
-              .endAt(['${_activeSearchTerm.toUpperCase()}\uf8ff']);
-        }
-      } else {
-        query = query.orderBy('nameLowercase');
-      }
-
-      if (_lastDoc != null) {
-        query = query.startAfterDocument(_lastDoc!);
-      }
-
-      final snapshot = await query.limit(pageSize).get();
-
-      final fetched = snapshot.docs
-          .map((doc) => ItemModel.fromMap(doc.id, doc.data()))
-          .toList();
+      final fetched = await _api.items(
+        groupId: groupId,
+        q: _activeSearchTerm,
+        byCode: _activeSearchField == _SearchField.code,
+        offset: _offset,
+        limit: pageSize,
+      );
 
       if (refresh) {
         items.assignAll(fetched);
       } else {
         items.addAll(fetched);
       }
-
-      if (snapshot.docs.isNotEmpty) {
-        _lastDoc = snapshot.docs.last;
-      }
+      _offset += fetched.length;
 
       hasMore.value = fetched.length == pageSize;
       await fetchLowStockCount();
     } catch (e) {
-      print(e);
       customSnackBar(text: 'Failed to load items', type: SnackBarType.error);
     } finally {
       isLoading.value = false;
@@ -166,19 +131,12 @@ class GroupItemsController extends GetxController {
   }
 
   Future<void> fetchLowStockCount() async {
-    if (_uid == null || groupId.isEmpty) return;
+    if (groupId.isEmpty) return;
 
     try {
-      final aggregate = await _itemsRef
-          .where('groupId', isEqualTo: groupId)
-          .where('isActive', isEqualTo: true)
-          .where('isLowStock', isEqualTo: true)
-          .count()
-          .get();
-
-      lowStockCount.value = aggregate.count ?? 0;
+      lowStockCount.value = (await _api.items(groupId: groupId, lowStockOnly: true)).length;
     } catch (_) {
-      // keep previous count if aggregation fails
+      // keep the previous count
     }
   }
 
@@ -199,22 +157,11 @@ class GroupItemsController extends GetxController {
   }
 
   Future<void> fetchLowStockItems() async {
-    if (_uid == null || groupId.isEmpty) return;
+    if (groupId.isEmpty) return;
 
     try {
-      final snapshot = await _itemsRef
-          .where('groupId', isEqualTo: groupId)
-          .where('isActive', isEqualTo: true)
-          .where('isLowStock', isEqualTo: true)
-          .orderBy('nameLowercase')
-          .get();
-
-      final fetched = snapshot.docs
-          .map((doc) => ItemModel.fromMap(doc.id, doc.data()))
-          .toList();
-      lowStockItems.assignAll(fetched);
+      lowStockItems.assignAll(await _api.items(groupId: groupId, lowStockOnly: true));
     } catch (e) {
-      print(e);
       customSnackBar(
         text: 'Failed to load low stock items.',
         type: SnackBarType.error,
@@ -241,8 +188,6 @@ class GroupItemsController extends GetxController {
     int? currentStock,
     int? lowStockLimit,
   }) async {
-    if (_uid == null) return;
-
     final nextQty = currentStock ?? item.currentStock;
     final nextLimit = lowStockLimit ?? item.lowStockLimit;
 
@@ -254,23 +199,17 @@ class GroupItemsController extends GetxController {
       return;
     }
 
-    final nextIsLowStock = nextQty < nextLimit;
-    final updatedAt = DateTime.now();
 
     try {
-      await _itemsRef.doc(item.id).update({
-        'currentStock': nextQty,
-        'lowStockLimit': nextLimit,
-        'isLowStock': nextIsLowStock,
-        'updatedAt': Timestamp.fromDate(updatedAt),
-      });
+      // nestiy.com works out "low on stock" and may send a "Running low" notification.
+      final saved = await _api.setStock(item.id, currentStock: nextQty, lowStockLimit: nextLimit);
 
       _syncLocalItem(
         itemId: item.id,
         currentStock: nextQty,
         lowStockLimit: nextLimit,
-        isLowStock: nextIsLowStock,
-        updatedAt: updatedAt,
+        isLowStock: saved.isLowStock,
+        updatedAt: saved.updatedAt,
       );
 
       await fetchLowStockCount();
@@ -346,6 +285,7 @@ class GroupItemsController extends GetxController {
       unit: source.unit,
       qrCode: source.qrCode,
       imageUrl: source.imageUrl,
+      photoId: source.photoId,
       isActive: source.isActive,
       createdAt: source.createdAt,
       updatedAt: updatedAt ?? source.updatedAt,
@@ -378,7 +318,7 @@ class GroupItemsController extends GetxController {
 
   Future<void> deleteItem(ItemModel item) async {
     try {
-      await _itemsRef.doc(item.id).delete();
+      await _api.deleteItem(item.id);
       items.removeWhere((i) => i.id == item.id);
       customSnackBar(
         text: 'Item deleted successfully.',

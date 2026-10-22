@@ -1,40 +1,34 @@
 // lib/modules/home/controllers/nav_controller.dart
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
+
+import '../../auth/services/auth_service.dart';
 
 class NavController extends GetxController {
   final currentIndex = 0.obs;
   final isAdmin = false.obs;
 
-  final _firestore = FirebaseFirestore.instance;
-  final _auth = FirebaseAuth.instance;
+  Worker? _userWorker;
 
   @override
   void onInit() {
     super.onInit();
+    final auth = Get.find<AuthService>();
     checkAdminAccess();
+    _userWorker = ever(auth.user, (_) => checkAdminAccess());
   }
 
-  Future<void> checkAdminAccess() async {
-    try {
-      final uid = _auth.currentUser?.uid;
-      if (uid == null) {
-        isAdmin.value = false;
-        return;
-      }
+  @override
+  void onClose() {
+    _userWorker?.dispose();
+    super.onClose();
+  }
 
-      final doc = await _firestore.collection('users').doc(uid).get();
-      final data = doc.data() ?? <String, dynamic>{};
-      isAdmin.value =
-          data['isAdmin'] == true || (data['role']?.toString() == 'admin');
-
-      if (!isAdmin.value && currentIndex.value > 4) {
-        currentIndex.value = 0;
-      }
-    } catch (_) {
-      isAdmin.value = false;
+  // Admins of nestiy.com see the user directory tab.
+  void checkAdminAccess() {
+    isAdmin.value = Get.find<AuthService>().isAdmin;
+    if (!isAdmin.value && currentIndex.value > 4) {
+      currentIndex.value = 0;
     }
   }
 

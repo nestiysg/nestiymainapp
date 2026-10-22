@@ -56,7 +56,8 @@ class DeleteAccountPage extends GetView<DeleteAccountController> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Enter your password to confirm. Only your Firebase Authentication account will be deleted.',
+                'Enter your password to confirm. Your Nestiy account and everything saved in it will be deleted, on the website too. '
+                'If you sign in with Google or Apple, you can leave the password empty.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,

@@ -1,15 +1,13 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 
 import '../../../routes/app_routes.dart';
-import '../../../shared/constants/app_constants.dart';
+import '../../../api/grocery_api.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../items/models/item_model.dart';
 
 class ScanResultController extends GetxController {
-  final _firestore = FirebaseFirestore.instance;
+  final _api = GroceryApi();
 
   final isLoading = false.obs;
   var isInitializing = true;
@@ -17,18 +15,6 @@ class ScanResultController extends GetxController {
   var isFromNotification = false;
 
   late ItemModel scannedItem;
-
-  String? get _uid => FirebaseAuth.instance.currentUser?.uid;
-
-  CollectionReference<Map<String, dynamic>> get _itemsRef => _firestore
-      .collection(AppConstants.usersCollection)
-      .doc(_uid)
-      .collection(AppConstants.itemsCollection);
-
-  CollectionReference<Map<String, dynamic>> get _groupsRef => _firestore
-      .collection(AppConstants.usersCollection)
-      .doc(_uid)
-      .collection(AppConstants.groupsCollection);
 
   @override
   void onInit() {
@@ -43,12 +29,6 @@ class ScanResultController extends GetxController {
       scannedItem = args;
       await _hydrateGroupNameIfMissing();
       hasScannedItem = true;
-      isInitializing = false;
-      update();
-      return;
-    }
-
-    if (_uid == null) {
       isInitializing = false;
       update();
       return;
@@ -76,23 +56,10 @@ class ScanResultController extends GetxController {
 
     try {
       if (itemId != null) {
-        final doc = await _itemsRef.doc(itemId).get();
-        final data = doc.data();
-        if (doc.exists && data != null) {
-          return ItemModel.fromMap(doc.id, data);
-        }
+        final item = await _api.item(id: itemId);
+        if (item != null) return item;
       }
-
-      if (qrCode != null) {
-        final query = await _itemsRef
-            .where('qrCode', isEqualTo: qrCode)
-            .limit(1)
-            .get();
-        if (query.docs.isNotEmpty) {
-          final doc = query.docs.first;
-          return ItemModel.fromMap(doc.id, doc.data());
-        }
-      }
+      if (qrCode != null) return await _api.item(code: qrCode);
     } catch (_) {
       return null;
     }
@@ -113,19 +80,10 @@ class ScanResultController extends GetxController {
   Future<void> updateQuantity(int newQuantity) async {
     if (!hasScannedItem) return;
 
-    if (_uid == null) {
-      customSnackBar(text: 'Please login again.', type: SnackBarType.error);
-      return;
-    }
-
     isLoading.value = true;
     try {
-      final isNowLowStock = newQuantity < scannedItem.lowStockLimit;
-      await _itemsRef.doc(scannedItem.id).update({
-        'currentStock': newQuantity,
-        'isLowStock': isNowLowStock,
-      });
-      scannedItem = scannedItem.copyWith(currentStock: newQuantity);
+      final saved = await _api.setStock(scannedItem.id, currentStock: newQuantity);
+      scannedItem = saved.copyWith(groupName: scannedItem.groupName);
       update();
       customSnackBar(
         text: 'Quantity updated successfully',
@@ -153,40 +111,19 @@ class ScanResultController extends GetxController {
 
   Future<void> _refreshScannedItem() async {
     if (!hasScannedItem) return;
-    if (_uid == null) return;
 
     try {
-      final doc = await _itemsRef.doc(scannedItem.id).get();
-      if (!doc.exists) return;
-
-      final data = doc.data();
-      if (data == null) return;
-
-      scannedItem = ItemModel.fromMap(doc.id, data);
-      await _hydrateGroupNameIfMissing();
+      final item = await _api.item(id: scannedItem.id);
+      if (item == null) return;
+      scannedItem = item;
       update();
     } catch (_) {
       // Keep current UI state if refresh fails.
     }
   }
 
-  Future<void> _hydrateGroupNameIfMissing() async {
-    if (_uid == null) return;
-    if (scannedItem.groupName != null &&
-        scannedItem.groupName!.trim().isNotEmpty) {
-      return;
-    }
-
-    try {
-      final groupDoc = await _groupsRef.doc(scannedItem.groupId).get();
-      final groupName = groupDoc.data()?['name'] as String?;
-      if (groupName != null && groupName.trim().isNotEmpty) {
-        scannedItem = scannedItem.copyWith(groupName: groupName.trim());
-      }
-    } catch (_) {
-      // Keep fallback display values if group lookup fails.
-    }
-  }
+  // nestiy.com sends each item with its group's name.
+  Future<void> _hydrateGroupNameIfMissing() async {}
 
   void done() {
     Get.offNamedUntil(Routes.HOME, (route) => false);

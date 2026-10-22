@@ -1,9 +1,8 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../finance/models/finance_group_model.dart';
 
 class FinanceRecurringRuleModel {
-  final String id; // Firestore document ID
+  final String id; // ID on nestiy.com
   final String groupId;
   final String groupCode;
   final String groupName;
@@ -37,41 +36,22 @@ class FinanceRecurringRuleModel {
     required this.updatedAt,
   });
 
-  Map<String, dynamic> toMap() => {
-    'groupId': groupId,
-    'groupCode': groupCode,
-    'groupName': groupName,
-    'type': type.name,
-    'currency': currency,
-    'amount': amount,
-    'note': note,
-    'noteLowercase': noteLowercase,
-    'frequency': frequency.name,
-    'nextRunDate': Timestamp.fromDate(nextRunDate),
-    'active': active,
-    'endDate': endDate == null ? null : Timestamp.fromDate(endDate!),
-    'createdAt': Timestamp.fromDate(createdAt),
-    'updatedAt': Timestamp.fromDate(updatedAt),
-  };
-
-  factory FinanceRecurringRuleModel.fromMap(
-    String id,
-    Map<String, dynamic> map,
-  ) => FinanceRecurringRuleModel(
-    id: id,
-    groupId: map['groupId'] as String,
-    groupCode: map['groupCode'] as String,
-    groupName: map['groupName'] as String? ?? '',
-    type: FinanceGroupType.fromName(map['type'] as String?),
-    currency: map['currency'] as String? ?? 'USD',
-    amount: (map['amount'] as num?)?.toDouble() ?? 0,
-    note: map['note'] as String?,
-    noteLowercase: map['noteLowercase'] as String? ?? '',
-    frequency: BudgetResetFrequency.fromName(map['frequency'] as String?),
-    nextRunDate: (map['nextRunDate'] as Timestamp).toDate(),
-    active: map['active'] as bool? ?? true,
-    endDate: (map['endDate'] as Timestamp?)?.toDate(),
-    createdAt: (map['createdAt'] as Timestamp).toDate(),
-    updatedAt: (map['updatedAt'] as Timestamp).toDate(),
+  /// From the nestiy.com API (finance.php).
+  factory FinanceRecurringRuleModel.fromJson(Map<String, dynamic> j) => FinanceRecurringRuleModel(
+    id: j['id'] as String,
+    groupId: (j['groupId'] as String?) ?? '',
+    groupCode: (j['groupCode'] as String?) ?? '',
+    groupName: (j['groupName'] as String?) ?? '',
+    type: FinanceGroupType.fromName(j['type'] as String?),
+    currency: (j['currency'] as String?) ?? 'USD',
+    amount: (j['amount'] as num?)?.toDouble() ?? 0,
+    note: j['note'] as String?,
+    noteLowercase: ((j['note'] as String?) ?? '').toLowerCase(),
+    frequency: BudgetResetFrequency.fromName(j['frequency'] as String?),
+    nextRunDate: DateTime.fromMillisecondsSinceEpoch((j['nextRunDate'] as num?)?.toInt() ?? 0),
+    active: j['active'] != false,
+    endDate: j['endDate'] == null ? null : DateTime.fromMillisecondsSinceEpoch((j['endDate'] as num).toInt()),
+    createdAt: DateTime.fromMillisecondsSinceEpoch((j['createdAt'] as num?)?.toInt() ?? 0),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch((j['updatedAt'] as num?)?.toInt() ?? 0),
   );
 }

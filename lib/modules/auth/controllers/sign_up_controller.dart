@@ -1,6 +1,6 @@
 // lib/modules/auth/controllers/sign_up_controller.dart
 
-import 'package:firebase_core/firebase_core.dart';
+import 'package:nestiy_mobile_app/api/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nestiy_mobile_app/shared/widgets/custom_snackbar.dart';
@@ -8,7 +8,7 @@ import '../../../routes/app_routes.dart';
 import '../services/auth_service.dart';
 
 class SignUpController extends GetxController {
-  final AuthService _authService = AuthService();
+  final AuthService _authService = Get.find<AuthService>();
 
   // ── Form ─────────────────────────────────────────────────
   final formKey = GlobalKey<FormState>();
@@ -97,7 +97,7 @@ class SignUpController extends GetxController {
     try {
       isLoading.value = true;
 
-      await _authService.signUp(
+      await _authService.register(
         name: nameController.text.trim(),
         email: emailController.text.trim(),
         password: passwordController.text,
@@ -105,8 +105,8 @@ class SignUpController extends GetxController {
       );
 
       Get.offAllNamed(Routes.HOME);
-    } on FirebaseException catch (e) {
-      _showError(_mapFirebaseError(e.code));
+    } on ApiException catch (e) {
+      _showError(e.message);
     } catch (_) {
       _showError('Something went wrong. Please try again.');
     } finally {
@@ -117,24 +117,5 @@ class SignUpController extends GetxController {
   // ── Helpers ──────────────────────────────────────────────
   void _showError(String message) {
     customSnackBar(text: message, type: SnackBarType.error);
-  }
-
-  String _mapFirebaseError(String code) {
-    switch (code) {
-      case 'email-already-in-use':
-        return 'This email is already registered.';
-      case 'invalid-email':
-        return 'The email address is not valid.';
-      case 'weak-password':
-        return 'Password is too weak. Use at least 6 characters.';
-      case 'network-request-failed':
-        return 'Network error. Please check your connection.';
-      case 'operation-not-allowed':
-        return 'Email sign-up is currently disabled.';
-      case 'too-many-requests':
-        return 'Too many attempts. Please try again later.';
-      default:
-        return 'Sign up failed. Please try again.';
-    }
   }
 }

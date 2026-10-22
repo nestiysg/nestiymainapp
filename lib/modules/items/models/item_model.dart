@@ -1,4 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../app/config.dart';
 
 class ItemModel {
   final String id;
@@ -15,6 +15,7 @@ class ItemModel {
   final String unit;
   final String qrCode;
   final String? imageUrl;
+  final String? photoId;
   final bool isActive;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -34,6 +35,7 @@ class ItemModel {
     required this.unit,
     required this.qrCode,
     this.imageUrl,
+    this.photoId,
     this.isActive = true,
     required this.createdAt,
     required this.updatedAt,
@@ -58,48 +60,31 @@ class ItemModel {
     unit: unit,
     qrCode: qrCode,
     imageUrl: imageUrl,
+    photoId: photoId,
     isActive: isActive,
     createdAt: createdAt,
     updatedAt: updatedAt,
   );
 
-  Map<String, dynamic> toMap() => {
-    'itemCode': itemCode,
-    'name': name,
-    'category': category,
-    'nameLowercase': nameLowercase,
-    'groupId': groupId,
-    'groupCode': groupCode,
-    'currentStock': currentStock,
-    'lowStockLimit': lowStockLimit,
-    'isLowStock': isLowStock,
-    'unit': unit,
-    'qrCode': qrCode,
-    'imageUrl': imageUrl,
-    'isActive': isActive,
-    'createdAt': Timestamp.fromDate(createdAt),
-    'updatedAt': Timestamp.fromDate(updatedAt),
-  };
-
-  factory ItemModel.fromMap(String id, Map<String, dynamic> map) => ItemModel(
-    id: id,
-    itemCode: map['itemCode'] as String,
-    name: map['name'] as String,
-    category: map['category'] as String? ?? map['itemCategory'] as String?,
-    nameLowercase:
-        map['nameLowercase'] as String? ??
-        (map['name'] as String).toLowerCase(),
-    groupId: map['groupId'] as String,
-    groupCode: map['groupCode'] as String,
-    groupName: map['groupName'] as String?,
-    currentStock: (map['currentStock'] as num?)?.toInt() ?? 0,
-    lowStockLimit: (map['lowStockLimit'] as num?)?.toInt() ?? 0,
-    isLowStock: map['isLowStock'] as bool? ?? false,
-    unit: map['unit'] as String? ?? 'pcs',
-    qrCode: map['qrCode'] as String? ?? '',
-    imageUrl: map['imageUrl'] as String?,
-    isActive: map['isActive'] as bool? ?? true,
-    createdAt: (map['createdAt'] as Timestamp).toDate(),
-    updatedAt: (map['updatedAt'] as Timestamp).toDate(),
+  /// From the nestiy.com API (grocery.php). [imageUrl] is a full address;
+  /// load it with the sign-in token (ApiClient.photoHeaders).
+  factory ItemModel.fromJson(Map<String, dynamic> j) => ItemModel(
+    id: j['id'] as String,
+    itemCode: (j['itemCode'] as String?) ?? '',
+    name: (j['name'] as String?) ?? '',
+    category: j['category'] as String?,
+    nameLowercase: ((j['name'] as String?) ?? '').toLowerCase(),
+    groupId: (j['groupId'] as String?) ?? '',
+    groupCode: (j['groupCode'] as String?) ?? '',
+    groupName: j['groupName'] as String?,
+    currentStock: (j['currentStock'] as num?)?.toInt() ?? 0,
+    lowStockLimit: (j['lowStockLimit'] as num?)?.toInt() ?? 0,
+    isLowStock: j['isLowStock'] == true,
+    unit: (j['unit'] as String?) ?? 'pcs',
+    qrCode: (j['qrCode'] as String?) ?? '',
+    imageUrl: j['imageUrl'] == null ? null : AppConfig.absolute(j['imageUrl'] as String),
+    photoId: j['photoId'] as String?,
+    createdAt: DateTime.fromMillisecondsSinceEpoch((j['createdAt'] as num?)?.toInt() ?? 0),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch((j['updatedAt'] as num?)?.toInt() ?? 0),
   );
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nestiy_mobile_app/modules/category_low_stock/widgets/category_low_stock_item_card.dart';
 import 'package:nestiy_mobile_app/shared/widgets/custom_button.dart';
+import '../../../api/photo_api.dart';
 import '../../group_items/widgets/group_items_empty_state.dart';
 import '../../../theme/app_theme.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
@@ -360,6 +361,7 @@ class _ExportThumbnail extends StatelessWidget {
             ? Image.network(
                 imageUrl!,
                 fit: BoxFit.cover,
+                headers: PhotoApi.headers,
                 errorBuilder: (_, __, ___) => _placeholder(),
               )
             : _placeholder(),

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../../api/photo_api.dart';
 import '../../../shared/constants/app_constants.dart';
 import '../../../theme/app_theme.dart';
 
@@ -164,6 +165,7 @@ class FinanceBillPickerCard extends StatelessWidget {
                   Image.network(
                     remoteUrl!,
                     fit: BoxFit.cover,
+                    headers: PhotoApi.headers,
                     loadingBuilder: (_, child, progress) {
                       if (progress == null) return child;
                       return Center(

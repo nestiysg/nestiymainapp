@@ -1,13 +1,8 @@
-import 'dart:async';
-
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../api/finance_api.dart';
 import '../../../routes/app_routes.dart';
-import '../../../shared/constants/app_constants.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../finance/controllers/finance_controller.dart';
@@ -19,12 +14,11 @@ import '../models/upcoming_occurrence.dart';
 enum _SearchField { note, code }
 
 class FinanceItemsController extends GetxController {
-  final _firestore = FirebaseFirestore.instance;
-  final _storage = FirebaseStorage.instance;
+  final _api = FinanceApi();
 
   // ── Pagination ──────────────────────────────────────────────
   static const int pageSize = 15;
-  DocumentSnapshot<Map<String, dynamic>>? _lastDoc;
+  int _offset = 0;
   String _activeSearchTerm = '';
   _SearchField _activeSearchField = _SearchField.note;
   final hasMore = true.obs;
@@ -115,23 +109,6 @@ class FinanceItemsController extends GetxController {
       upcomingItems.fold(0.0, (total, item) => total + item.amount) +
       upcomingOccurrences.fold(0.0, (total, o) => total + o.amount);
 
-  String? get _uid => FirebaseAuth.instance.currentUser?.uid;
-
-  CollectionReference<Map<String, dynamic>> get _groupsRef => _firestore
-      .collection(AppConstants.usersCollection)
-      .doc(_uid)
-      .collection('financeGroups');
-
-  CollectionReference<Map<String, dynamic>> get _itemsRef => _firestore
-      .collection(AppConstants.usersCollection)
-      .doc(_uid)
-      .collection('financeItems');
-
-  CollectionReference<Map<String, dynamic>> get _rulesRef => _firestore
-      .collection(AppConstants.usersCollection)
-      .doc(_uid)
-      .collection('financeRecurringRules');
-
   @override
   void onInit() {
     super.onInit();
@@ -174,27 +151,23 @@ class FinanceItemsController extends GetxController {
   }
 
   Future<void> fetchGroupSummary() async {
-    if (_uid == null || groupId.isEmpty) return;
+    if (groupId.isEmpty) return;
 
     try {
       isLoadingSummary.value = true;
 
-      final doc = await _groupsRef.doc(groupId).get();
-      if (doc.exists && doc.data() != null) {
-        group.value = FinanceGroupModel.fromMap(doc.id, doc.data()!);
-      }
-
       final (start, end) = _selectedRange;
+      final results = await Future.wait([
+        _api.groups(),
+        _api.items(groupId: groupId, start: start, end: end, limit: 1),
+      ]);
+      final groups = results[0] as List<FinanceGroupModel>;
+      final page = results[1] as FinanceItemsPage;
 
-      final aggregate = await _itemsRef
-          .where('groupId', isEqualTo: groupId)
-          .where('isActive', isEqualTo: true)
-          .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-          .where('date', isLessThanOrEqualTo: Timestamp.fromDate(end))
-          .aggregate(sum('amount'), count())
-          .get();
-      periodSpent.value = aggregate.getSum('amount') ?? 0;
-      periodCount.value = aggregate.count ?? 0;
+      final match = groups.where((g) => g.id == groupId);
+      if (match.isNotEmpty) group.value = match.first;
+      periodSpent.value = page.total;
+      periodCount.value = page.count;
     } catch (_) {
       // Keep previous values if the summary fails to load.
     } finally {
@@ -202,7 +175,7 @@ class FinanceItemsController extends GetxController {
     }
   }
 
-  // Real financeItems dated after today, up through upcomingCutoff —
+  // Real financeItems dated after now, up through upcomingCutoff —
   // the counterpart to upcomingOccurrences, but for one-off
   // transactions someone has already logged ahead of time rather than
   // projected from a recurring rule. `items`/fetchItems can't surface
@@ -213,7 +186,7 @@ class FinanceItemsController extends GetxController {
   // it's the current, still-in-progress one.
   Future<void> fetchUpcomingItems() async {
     final financeController = _financeController;
-    if (_uid == null || groupId.isEmpty || financeController == null) {
+    if (groupId.isEmpty || financeController == null) {
       upcomingItems.clear();
       return;
     }
@@ -224,20 +197,8 @@ class FinanceItemsController extends GetxController {
     }
 
     try {
-      final now = DateTime.now();
-
-      final snapshot = await _itemsRef
-          .where('groupId', isEqualTo: groupId)
-          .where('isActive', isEqualTo: true)
-          .where('date', isGreaterThan: Timestamp.fromDate(now))
-          .where('date', isLessThanOrEqualTo: Timestamp.fromDate(cutoff))
-          .orderBy('date')
-          .get();
-
       upcomingItems.assignAll(
-        snapshot.docs
-            .map((doc) => FinanceItemModel.fromMap(doc.id, doc.data()))
-            .toList(),
+        await _api.upcoming(groupId: groupId, until: cutoff),
       );
     } catch (_) {
       // Keep previous values if this fails to load.
@@ -245,67 +206,41 @@ class FinanceItemsController extends GetxController {
   }
 
   Future<void> fetchItems({bool refresh = true}) async {
-    if (_uid == null || groupId.isEmpty) return;
+    if (groupId.isEmpty) return;
 
     try {
       if (refresh) {
         isLoading.value = true;
-        _lastDoc = null;
+        _offset = 0;
         hasMore.value = true;
         items.clear();
       }
 
-      Query<Map<String, dynamic>> query = _itemsRef
-          .where('groupId', isEqualTo: groupId)
-          .where('isActive', isEqualTo: true);
-
-      if (_activeSearchTerm.isNotEmpty) {
-        // Firestore only allows a range filter on one field per query —
-        // an active search's prefix range on noteLowercase/itemCode
-        // takes precedence, so search results span all time rather
-        // than just the selected period.
-        if (_activeSearchField == _SearchField.note) {
-          query = query
-              .orderBy('noteLowercase')
-              .startAt([_activeSearchTerm])
-              .endAt(['$_activeSearchTerm']);
-        } else {
-          query = query
-              .orderBy('itemCode')
-              .startAt([_activeSearchTerm.toUpperCase()])
-              .endAt(['${_activeSearchTerm.toUpperCase()}']);
-        }
-      } else {
-        final (start, end) = _selectedRange;
-        query = query
-            .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-            .where('date', isLessThanOrEqualTo: Timestamp.fromDate(end))
-            .orderBy('date', descending: true);
-      }
-
-      if (_lastDoc != null) {
-        query = query.startAfterDocument(_lastDoc!);
-      }
-
-      final snapshot = await query.limit(pageSize).get();
-
-      final fetched = snapshot.docs
-          .map((doc) => FinanceItemModel.fromMap(doc.id, doc.data()))
-          .toList();
+      // An active search spans all time rather than just the selected
+      // period (same as before nestiy.com).
+      final searching = _activeSearchTerm.isNotEmpty;
+      final (start, end) = _selectedRange;
+      final page = await _api.items(
+        groupId: groupId,
+        start: searching ? null : start,
+        end: searching ? null : end,
+        q: _activeSearchTerm,
+        byCode: _activeSearchField == _SearchField.code,
+        offset: _offset,
+        limit: pageSize,
+      );
+      final fetched = page.items;
 
       if (refresh) {
         items.assignAll(fetched);
       } else {
         items.addAll(fetched);
       }
-
-      if (snapshot.docs.isNotEmpty) {
-        _lastDoc = snapshot.docs.last;
-      }
+      _offset += fetched.length;
 
       hasMore.value = fetched.length == pageSize;
     } catch (e) {
-      print('Error fetching items: $e');
+      debugPrint('Error fetching items: $e');
       customSnackBar(text: 'Failed to load items', type: SnackBarType.error);
     } finally {
       isLoading.value = false;
@@ -402,33 +337,19 @@ class FinanceItemsController extends GetxController {
     });
   }
 
-  // [stopRecurring] additionally deactivates the underlying recurring
-  // rule (if any) so no further occurrences get generated — this
-  // transaction and every past-generated one are left exactly as they
-  // are either way; only future generation is affected.
+  // [stopRecurring] additionally stops the underlying recurring rule
+  // (if any) so no further occurrences get generated — every
+  // past-generated transaction is left exactly as it is either way;
+  // only future generation is affected. nestiy.com also removes the
+  // bill photo.
   Future<void> deleteItem(FinanceItemModel item, {bool stopRecurring = false}) async {
     try {
-      await _itemsRef.doc(item.id).delete();
+      await _api.deleteItem(
+        item.id,
+        stopRecurring: stopRecurring && item.recurringRuleId != null,
+      );
       items.removeWhere((i) => i.id == item.id);
       upcomingItems.removeWhere((i) => i.id == item.id);
-
-      if (stopRecurring && item.recurringRuleId != null) {
-        try {
-          await _rulesRef.doc(item.recurringRuleId).update({
-            'active': false,
-            'updatedAt': FieldValue.serverTimestamp(),
-          });
-        } catch (_) {
-          // Rule was already deleted (e.g. from the Recurring Rules
-          // page) — nothing left to deactivate. Don't let this fail
-          // the item deletion that already succeeded above.
-        }
-      }
-
-      final billUrl = item.billUrl;
-      if (billUrl != null && billUrl.isNotEmpty) {
-        unawaited(_deleteBillImage(billUrl));
-      }
 
       customSnackBar(text: 'Item deleted successfully.');
       await fetchGroupSummary();
@@ -436,14 +357,6 @@ class FinanceItemsController extends GetxController {
       Get.find<DataChangeService>().notifyDataChanged();
     } catch (_) {
       customSnackBar(text: 'Failed to delete item.', type: SnackBarType.error);
-    }
-  }
-
-  Future<void> _deleteBillImage(String url) async {
-    try {
-      await _storage.refFromURL(url).delete();
-    } catch (_) {
-      // Non-fatal: orphaned object can be cleaned up later.
     }
   }
 }

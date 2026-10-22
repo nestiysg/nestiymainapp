@@ -5,6 +5,7 @@ import '../modules/alerts/pages/all_alert_items_page.dart';
 import '../modules/auth/bindings/auth_binding.dart';
 import '../modules/auth/pages/forgot_password_page.dart';
 import '../modules/auth/pages/login_page.dart';
+import '../modules/auth/pages/move_account_page.dart';
 import '../modules/auth/pages/register_page.dart';
 import '../modules/dashboard/bindings/dashboard_binding.dart';
 import '../modules/dashboard/pages/dashboard_page.dart';
@@ -51,6 +52,11 @@ abstract class AppPages {
     GetPage(
       name: Routes.LOGIN,
       page: () => const LoginPage(),
+      binding: AuthBinding(),
+    ),
+    GetPage(
+      name: Routes.MOVE_ACCOUNT,
+      page: () => const MoveAccountPage(),
       binding: AuthBinding(),
     ),
     GetPage(

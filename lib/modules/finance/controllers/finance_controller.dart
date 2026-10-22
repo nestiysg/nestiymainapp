@@ -1,12 +1,8 @@
-import 'dart:async';
-
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../api/api_client.dart';
+import '../../../api/finance_api.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../theme/app_theme.dart';
@@ -20,8 +16,7 @@ import '../models/finance_period.dart';
 export '../models/finance_period.dart';
 
 class FinanceController extends GetxController {
-  final _firestore = FirebaseFirestore.instance;
-  final _storage = FirebaseStorage.instance;
+  final _api = FinanceApi();
 
   final isLoading = false.obs;
   final period = FinancePeriod.monthly.obs;
@@ -152,9 +147,8 @@ class FinanceController extends GetxController {
   }
 
   // A rule's nextRunDate can lag behind "now" if the daily recurring
-  // generator (generateRecurringFinanceTransactions) hasn't caught it
-  // up yet — e.g. it hasn't run recently, or errored on a prior
-  // attempt. Fast-forward past any already-elapsed occurrences rather
+  // generator on nestiy.com hasn't caught it up yet (it runs when the
+  // account is opened and on the site's schedule). Fast-forward past any already-elapsed occurrences rather
   // than treating a rule that's fallen behind as "upcoming": those
   // dates are in the past, not ahead of us.
   DateTime _firstFutureOccurrence(
@@ -254,30 +248,13 @@ class FinanceController extends GetxController {
     }
   }
 
-  String? get _uid => FirebaseAuth.instance.currentUser?.uid;
-
-  CollectionReference<Map<String, dynamic>> get _groupsRef =>
-      _firestore.collection('users').doc(_uid).collection('financeGroups');
-
-  CollectionReference<Map<String, dynamic>> get _itemsRef =>
-      _firestore.collection('users').doc(_uid).collection('financeItems');
-
-  CollectionReference<Map<String, dynamic>> get _rulesRef => _firestore
-      .collection('users')
-      .doc(_uid)
-      .collection('financeRecurringRules');
-
   late final Worker _navWorker;
   late final Worker _dataChangeWorker;
-  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _groupsSubscription;
-  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _itemsSubscription;
-  Timer? _refreshDebounce;
 
   @override
   void onInit() {
     super.onInit();
     fetchFinanceData();
-    _attachRealtimeListeners();
 
     // Refresh when the Finance tab (index 2) is selected.
     final navController = Get.find<NavController>();
@@ -296,34 +273,7 @@ class FinanceController extends GetxController {
   void onClose() {
     _navWorker.dispose();
     _dataChangeWorker.dispose();
-    _groupsSubscription?.cancel();
-    _itemsSubscription?.cancel();
-    _refreshDebounce?.cancel();
     super.onClose();
-  }
-
-  void _attachRealtimeListeners() {
-    if (_uid == null) return;
-
-    _groupsSubscription = _groupsRef
-        .where('isActive', isEqualTo: true)
-        .limit(1)
-        .snapshots()
-        .listen((_) => _scheduleRefresh());
-
-    _itemsSubscription = _itemsRef
-        .where('isActive', isEqualTo: true)
-        .limit(1)
-        .snapshots()
-        .listen((_) => _scheduleRefresh());
-  }
-
-  void _scheduleRefresh() {
-    _refreshDebounce?.cancel();
-    _refreshDebounce = Timer(
-      const Duration(milliseconds: 500),
-      fetchFinanceData,
-    );
   }
 
   Future<void> selectPeriod(
@@ -390,20 +340,11 @@ class FinanceController extends GetxController {
   }
 
   Future<void> fetchFinanceData() async {
-    if (_uid == null) return;
-
     try {
       isLoading.value = true;
 
-      final snapshot = await _groupsRef
-          .where('isActive', isEqualTo: true)
-          .orderBy('name')
-          .get();
-
-      final groups = snapshot.docs
-          .map((doc) => FinanceGroupModel.fromMap(doc.id, doc.data()))
-          .toList()
-        ..sort(_compareGroupOrder);
+      // nestiy.com returns the groups in the user's order (see reorderGroups).
+      final groups = await _api.groups();
 
       if (groups.isEmpty) {
         groupSummaries.clear();
@@ -417,28 +358,24 @@ class FinanceController extends GetxController {
         offset: periodOffset.value,
       );
       final rangeDays = end.difference(start).inDays + 1;
-      final results = await Future.wait([
-        Future.wait(groups.map((group) => _fetchSpent(group.id, start, end))),
-        _rulesRef.where('active', isEqualTo: true).get(),
-        _fetchUpcomingRealTotals(upcomingCutoff),
-      ]);
-      final spentList = results[0] as List<double>;
-      final rulesSnapshot = results[1] as QuerySnapshot<Map<String, dynamic>>;
-      final upcomingRealTotals = results[2] as Map<String, double>;
-
-      recurringRules.assignAll(
-        rulesSnapshot.docs
-            .map((d) => FinanceRecurringRuleModel.fromMap(d.id, d.data()))
-            .toList(),
+      // One request: each group's spend in the range, real future-dated
+      // transactions up to upcomingCutoff (someone pre-logging one ahead
+      // of time), and the active recurring rules.
+      final summary = await _api.summary(
+        start: start,
+        end: end,
+        upcomingUntil: upcomingCutoff,
       );
-      _upcomingRealTotals = upcomingRealTotals;
+
+      recurringRules.assignAll(summary.rules);
+      _upcomingRealTotals = summary.upcoming;
 
       groupSummaries.assignAll([
-        for (var i = 0; i < groups.length; i++)
+        for (final group in groups)
           FinanceGroupSummary(
-            group: groups[i],
-            spent: spentList[i],
-            scaledLimit: groups[i].scaledLimitAmount(
+            group: group,
+            spent: summary.spent[group.id] ?? 0,
+            scaledLimit: group.scaledLimitAmount(
               period: period.value,
               rangeDays: rangeDays,
               periodStart: start,
@@ -447,7 +384,7 @@ class FinanceController extends GetxController {
       ]);
     } catch (e) {
       customSnackBar(
-        text: 'Failed to load finance data.',
+        text: e is ApiException ? e.message : 'Failed to load finance data.',
         type: SnackBarType.error,
       );
     } finally {
@@ -455,25 +392,10 @@ class FinanceController extends GetxController {
     }
   }
 
-  // User-chosen order first (see reorderGroups); groups never
-  // reordered fall after those, by name — the order they had before
-  // reordering existed.
-  static int _compareGroupOrder(FinanceGroupModel a, FinanceGroupModel b) {
-    final aOrder = a.sortOrder;
-    final bOrder = b.sortOrder;
-    if (aOrder != null && bOrder != null && aOrder != bOrder) {
-      return aOrder.compareTo(bOrder);
-    }
-    if (aOrder != null && bOrder == null) return -1;
-    if (aOrder == null && bOrder != null) return 1;
-    return a.name.compareTo(b.name);
-  }
-
   /// Moves a group card on the Finance tab (long-press and drag) and
-  /// saves the new order as each group's `sortOrder`. The list updates
-  /// immediately; if the save fails it snaps back.
+  /// saves the new order. The list updates immediately; if the save
+  /// fails it snaps back.
   Future<void> reorderGroups(int oldIndex, int newIndex) async {
-    if (_uid == null) return;
     // ReorderableListView reports newIndex as if the item were still in
     // its old slot, so moving down overshoots by one.
     if (newIndex > oldIndex) newIndex -= 1;
@@ -485,11 +407,7 @@ class FinanceController extends GetxController {
     groupSummaries.assignAll(reordered);
 
     try {
-      final batch = _firestore.batch();
-      for (var i = 0; i < reordered.length; i++) {
-        batch.update(_groupsRef.doc(reordered[i].group.id), {'sortOrder': i});
-      }
-      await batch.commit();
+      await _api.reorderGroups([for (final s in reordered) s.group.id]);
     } catch (_) {
       groupSummaries.assignAll(previous);
       customSnackBar(
@@ -499,80 +417,14 @@ class FinanceController extends GetxController {
     }
   }
 
-  Future<double> _fetchSpent(
-    String groupId,
-    DateTime start,
-    DateTime end,
-  ) async {
-    try {
-      final aggregate = await _itemsRef
-          .where('groupId', isEqualTo: groupId)
-          .where('isActive', isEqualTo: true)
-          .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-          .where('date', isLessThanOrEqualTo: Timestamp.fromDate(end))
-          .aggregate(sum('amount'))
-          .get();
-      return aggregate.getSum('amount') ?? 0;
-    } catch (e) {
-      // Non-fatal (falls back to 0 spent) but worth surfacing — a
-      // missing composite index fails silently otherwise.
-      debugPrint('FinanceController._fetchSpent failed: $e');
-      return 0;
-    }
-  }
-
-  // Real, future-dated financeItems across all groups within
-  // upcomingCutoff, summed per groupId in one query rather than one
-  // per group — someone pre-logging a transaction ahead of time isn't
-  // reflected in _fetchSpent (bounded "to-date") or recurringRules
-  // (that's projection from a rule, not a real doc), so projectedSpent
-  // needs this on top of both.
-  Future<Map<String, double>> _fetchUpcomingRealTotals(
-    DateTime? cutoff,
-  ) async {
-    if (cutoff == null) return {};
-
-    try {
-      final now = DateTime.now();
-      final snapshot = await _itemsRef
-          .where('isActive', isEqualTo: true)
-          .where('date', isGreaterThan: Timestamp.fromDate(now))
-          .where('date', isLessThanOrEqualTo: Timestamp.fromDate(cutoff))
-          .get();
-
-      final totals = <String, double>{};
-      for (final doc in snapshot.docs) {
-        final data = doc.data();
-        final groupId = data['groupId'] as String?;
-        if (groupId == null) continue;
-        final amount = (data['amount'] as num?)?.toDouble() ?? 0;
-        totals[groupId] = (totals[groupId] ?? 0) + amount;
-      }
-      return totals;
-    } catch (e) {
-      // Non-fatal (falls back to no upcoming total) but worth
-      // surfacing — this query has no `groupId` filter (it spans all
-      // groups at once), so it needs its own composite index
-      // (isActive + date) separate from the other financeItems
-      // indexes, which all key off groupId first. A missing index
-      // fails silently otherwise.
-      debugPrint('FinanceController._fetchUpcomingRealTotals failed: $e');
-      return {};
-    }
-  }
-
-  /// Stops the rule (Recurring Rules page) — deactivates it rather
-  /// than deleting the doc, same as the other two "stop recurring"
-  /// paths elsewhere (the transaction delete dialog's "This & All
-  /// Future" option, and turning the Recurring toggle off when
-  /// editing a transaction). Every transaction it already generated —
-  /// past or upcoming — is left untouched either way.
+  /// Stops the rule (Recurring Rules page) — same as the other two
+  /// "stop recurring" paths elsewhere (the transaction delete dialog's
+  /// "This & All Future" option, and turning the Recurring toggle off
+  /// when editing a transaction). Every transaction it already
+  /// generated — past or upcoming — is left untouched either way.
   Future<void> deactivateRecurringRule(FinanceRecurringRuleModel rule) async {
     try {
-      await _rulesRef.doc(rule.id).update({
-        'active': false,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      await _api.stopRule(rule.id);
       recurringRules.removeWhere((r) => r.id == rule.id);
       customSnackBar(text: 'Recurring rule stopped.');
       Get.find<DataChangeService>().notifyDataChanged();
@@ -590,12 +442,9 @@ class FinanceController extends GetxController {
   /// than a quick edit; stop this rule and create a new one in the
   /// right group instead.
   ///
-  /// If the frequency actually changed, nextRunDate is recomputed
-  /// from today under the new interval (e.g. switching to Monthly
-  /// means "next one is a month from now") — the old date was scoped
-  /// to the old cadence, so keeping it as-is would either fire on the
-  /// wrong schedule or combine both intervals oddly. An amount/note-
-  /// only edit leaves nextRunDate untouched.
+  /// If the frequency changed, nestiy.com counts the next date from
+  /// today under the new interval; an amount/note-only edit keeps it.
+  /// The server also fills in any repeats the rule still owes.
   Future<void> updateRecurringRule(
     FinanceRecurringRuleModel rule, {
     required double amount,
@@ -603,44 +452,20 @@ class FinanceController extends GetxController {
     required BudgetResetFrequency frequency,
   }) async {
     try {
-      final noteLowercase = (note ?? '').toLowerCase();
-      final nextRunDate = frequency == rule.frequency
-          ? rule.nextRunDate
-          : _advanceDate(DateTime.now(), frequency);
-
-      await _rulesRef.doc(rule.id).update({
-        'amount': amount,
-        'note': note,
-        'noteLowercase': noteLowercase,
-        'frequency': frequency.name,
-        'nextRunDate': Timestamp.fromDate(nextRunDate),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      final updated = await _api.updateRule(
+        rule.id,
+        amount: amount,
+        note: note,
+        frequency: frequency,
+      );
 
       final index = recurringRules.indexWhere((r) => r.id == rule.id);
       if (index != -1) {
         final updatedRules = [...recurringRules];
-        updatedRules[index] = FinanceRecurringRuleModel(
-          id: rule.id,
-          groupId: rule.groupId,
-          groupCode: rule.groupCode,
-          groupName: rule.groupName,
-          type: rule.type,
-          currency: rule.currency,
-          amount: amount,
-          note: note,
-          noteLowercase: noteLowercase,
-          frequency: frequency,
-          nextRunDate: nextRunDate,
-          active: rule.active,
-          endDate: rule.endDate,
-          createdAt: rule.createdAt,
-          updatedAt: DateTime.now(),
-        );
+        updatedRules[index] = updated;
         recurringRules.assignAll(updatedRules);
       }
 
-      _catchUpRecurringRule(rule.id);
       customSnackBar(text: 'Recurring rule updated.');
       Get.find<DataChangeService>().notifyDataChanged();
     } catch (_) {
@@ -651,67 +476,11 @@ class FinanceController extends GetxController {
     }
   }
 
-  // Best-effort: clears this rule's backlog immediately instead of
-  // waiting up to 24h for the next generateRecurringFinanceTransactions
-  // run. Fire-and-forget — the daily cron still catches up anything
-  // this misses, so a failure here shouldn't surface as an error for
-  // an edit that already succeeded.
-  void _catchUpRecurringRule(String ruleId) {
-    unawaited(_callCatchUpRecurringRule(ruleId));
-  }
-
-  Future<void> _callCatchUpRecurringRule(String ruleId) async {
-    try {
-      await FirebaseFunctions.instance
-          .httpsCallable('catchUpRecurringRule')
-          .call({'ruleId': ruleId});
-    } catch (_) {
-      // Best-effort — the daily cron still catches up anything this misses.
-    }
-  }
-
   /// Deletes the group and every transaction that belongs to it
-  /// (plus their attached bill images, best-effort).
+  /// (plus its recurring rules and attached bill photos).
   Future<void> deleteGroup(FinanceGroupModel group) async {
-    if (_uid == null) return;
-
     try {
-      final itemsSnapshot = await _itemsRef
-          .where('groupId', isEqualTo: group.id)
-          .get();
-      final rulesSnapshot = await _rulesRef
-          .where('groupId', isEqualTo: group.id)
-          .get();
-
-      for (final doc in itemsSnapshot.docs) {
-        final billUrl = doc.data()['billUrl'] as String?;
-        if (billUrl != null && billUrl.isNotEmpty) {
-          unawaited(_deleteBillImage(billUrl));
-        }
-      }
-
-      // Firestore batches cap at 500 writes — chunk defensively in
-      // case a group has an unusually large transaction history.
-      final docsToDelete = [
-        ...itemsSnapshot.docs.map((d) => d.reference),
-        ...rulesSnapshot.docs.map((d) => d.reference),
-      ];
-      const chunkSize = 450;
-      for (var i = 0; i < docsToDelete.length; i += chunkSize) {
-        final batch = _firestore.batch();
-        final end = (i + chunkSize < docsToDelete.length)
-            ? i + chunkSize
-            : docsToDelete.length;
-        for (final ref in docsToDelete.sublist(i, end)) {
-          batch.delete(ref);
-        }
-        if (i == 0) batch.delete(_groupsRef.doc(group.id));
-        await batch.commit();
-      }
-      if (docsToDelete.isEmpty) {
-        await _groupsRef.doc(group.id).delete();
-      }
-
+      await _api.deleteGroup(group.id);
       groupSummaries.removeWhere((s) => s.group.id == group.id);
 
       customSnackBar(text: 'Group deleted successfully.');
@@ -721,14 +490,6 @@ class FinanceController extends GetxController {
         text: 'Failed to delete group. Please try again.',
         type: SnackBarType.error,
       );
-    }
-  }
-
-  Future<void> _deleteBillImage(String url) async {
-    try {
-      await _storage.refFromURL(url).delete();
-    } catch (_) {
-      // Non-fatal: orphaned object can be cleaned up later.
     }
   }
 }

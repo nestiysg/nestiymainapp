@@ -1,4 +1,6 @@
 import 'package:get/get.dart';
+import 'api/api_client.dart';
+import 'modules/auth/services/auth_service.dart';
 import 'shared/services/push_notification_service.dart';
 import 'shared/services/storage_service.dart';
 import 'shared/services/data_change_service.dart';
@@ -9,6 +11,11 @@ Future<void> initDependencies() async {
     () => StorageService().init(),
     permanent: true,
   );
+
+  // nestiy.com API and the signed-in account (restored from the phone's keychain)
+  final api = Get.put<ApiClient>(ApiClient(), permanent: true);
+  final auth = Get.put<AuthService>(AuthService(api), permanent: true);
+  await auth.restore();
 
   // Initialize Push Notifications
   await Get.putAsync<PushNotificationService>(

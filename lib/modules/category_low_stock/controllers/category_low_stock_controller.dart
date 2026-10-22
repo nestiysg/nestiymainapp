@@ -1,29 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../api/photo_api.dart';
 import '../../items/models/item_model.dart';
 import '../../groups/models/group_model.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_amount_adjust_dialog.dart';
 import '../../../shared/widgets/custom_button.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
-import '../../../shared/constants/app_constants.dart';
+import '../../../api/grocery_api.dart';
 import '../../../theme/app_theme.dart';
 import 'dart:ui' as ui;
 
 class CategoryLowStockController extends GetxController {
-  final _firestore = FirebaseFirestore.instance;
+  final _api = GroceryApi();
   final isLoadingGroups = false.obs;
   final isLoadingItems = false.obs;
   final groups = <GroupModel>[].obs;
   final isExporting = false.obs;
   final selectedGroup = Rxn<GroupModel>();
   final groupLowStockItems = <ItemModel>[].obs;
-
-  String? get _uid => FirebaseAuth.instance.currentUser?.uid;
 
   @override
   void onInit() {
@@ -34,17 +31,7 @@ class CategoryLowStockController extends GetxController {
   Future<void> fetchGroups() async {
     isLoadingGroups.value = true;
     try {
-      if (_uid == null) return;
-      final snapshot = await _firestore
-          .collection(AppConstants.usersCollection)
-          .doc(_uid)
-          .collection(AppConstants.groupsCollection)
-          .where('isActive', isEqualTo: true)
-          .orderBy('createdAt', descending: true)
-          .get();
-      final groupList = snapshot.docs
-          .map((doc) => GroupModel.fromMap(doc.id, doc.data()))
-          .toList();
+      final groupList = await _api.groups();
       groups.assignAll(groupList);
 
       // Default the dropdown to the first group so the user sees data
@@ -67,17 +54,9 @@ class CategoryLowStockController extends GetxController {
   Future<void> fetchLowStockItemsForGroup(String groupId) async {
     isLoadingItems.value = true;
     try {
-      if (_uid == null) return;
       final selected = selectedGroup.value;
-      final snapshot = await _firestore
-          .collection(AppConstants.usersCollection)
-          .doc(_uid)
-          .collection(AppConstants.itemsCollection)
-          .where('groupId', isEqualTo: groupId)
-          .where('isLowStock', isEqualTo: true)
-          .get();
-      final items = snapshot.docs.map((doc) {
-        final item = ItemModel.fromMap(doc.id, doc.data());
+      final fetched = await _api.items(groupId: groupId, lowStockOnly: true);
+      final items = fetched.map((item) {
         final resolvedGroupName = (item.groupName ?? '').trim().isNotEmpty
             ? item.groupName
             : selected?.name;
@@ -115,7 +94,6 @@ class CategoryLowStockController extends GetxController {
     required BuildContext context,
     required ItemModel item,
   }) async {
-    if (_uid == null) return;
     if (item.currentStock >= item.lowStockLimit) return;
 
     final confirmed = await _showMarkShoppedDialog(
@@ -125,19 +103,9 @@ class CategoryLowStockController extends GetxController {
     if (!confirmed) return;
 
     final nextQty = item.lowStockLimit;
-    final updatedAt = DateTime.now();
 
     try {
-      await _firestore
-          .collection(AppConstants.usersCollection)
-          .doc(_uid)
-          .collection(AppConstants.itemsCollection)
-          .doc(item.id)
-          .update({
-            'currentStock': nextQty,
-            'isLowStock': false,
-            'updatedAt': Timestamp.fromDate(updatedAt),
-          });
+      await _api.setStock(item.id, currentStock: nextQty);
 
       groupLowStockItems.removeWhere((i) => i.id == item.id);
 
@@ -287,7 +255,7 @@ class CategoryLowStockController extends GetxController {
           .where((url) => url.isNotEmpty)
           .map((url) async {
             try {
-              await precacheImage(NetworkImage(url), context);
+              await precacheImage(NetworkImage(url, headers: PhotoApi.headers), context);
             } catch (_) {
               // Best effort: a failed precache just falls back to the placeholder.
             }

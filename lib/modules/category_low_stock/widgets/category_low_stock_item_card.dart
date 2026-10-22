@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import '../../../api/photo_api.dart';
 import '../../items/models/item_model.dart';
 import '../../../shared/widgets/custom_button.dart';
 import '../../../theme/app_theme.dart';
@@ -255,6 +256,7 @@ class _Thumbnail extends StatelessWidget {
             ? Image.network(
                 imageUrl!,
                 fit: BoxFit.cover,
+                headers: PhotoApi.headers,
                 loadingBuilder: (_, child, progress) {
                   if (progress == null) return child;
                   return Center(
