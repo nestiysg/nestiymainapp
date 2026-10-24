@@ -1,3 +1,13 @@
+# My Grocery (Nestiy app)
+
+This app is **My Grocery** (App Store identity `com.nestiy.app`, kept so existing users just update).
+Its Finance part is moving to the separate **My Wallet** app (`nestiysg/MyWallet`, `com.nestiy.mywallet`).
+Keep Finance here until My Wallet is live in the App Store, then remove it with a Nestiy notice that
+links to My Wallet. Both apps use the same nestiy.com accounts and data.
+
+Uploads to TestFlight only with the owner's approval each time (the workflow runs from the Actions tab
+or a testflight-* tag, never on push).
+
 # Nestiy brand
 
 ## Character: Nestiy

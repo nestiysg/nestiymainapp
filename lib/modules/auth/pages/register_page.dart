@@ -37,7 +37,7 @@ class RegisterPage extends GetView<SignUpController> {
                 children: [
                   // ── Heading ──────────────────────────────
                   const Text(
-                    'Welcome to Nestiy',
+                    'Welcome to My Grocery',
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),

@@ -55,7 +55,7 @@ class DashboardPage extends GetView<DashboardController> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Nestiy',
+                          'My Grocery',
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w700,

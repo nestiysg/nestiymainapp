@@ -56,7 +56,7 @@ class LoginPage extends GetView<LoginController> {
 
             // ── Heading ───────────────────────────────
             Text(
-              'Welcome to Nestiy',
+              'Welcome to My Grocery',
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w800,
@@ -65,7 +65,7 @@ class LoginPage extends GetView<LoginController> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Sign in to your account to continue',
+              'Sign in with your Nestiy account',
               style: TextStyle(fontSize: 16, color: AppTheme.greyColor),
             ),
             const SizedBox(height: 32),

@@ -12,7 +12,7 @@ class AppConstants {
   static const String userKey = 'user_data';
 
   // App Configuration
-  static const String appName = 'Nestiy';
+  static const String appName = 'My Grocery';
   static const String appVersion = '2.0.0';
 
   static const double defaultPadding = 16.0;
