@@ -15,7 +15,7 @@ class FinanceItemsEmptyState extends StatelessWidget {
         ? const NestiyMessage(
             pose: NestiyPose.thinking,
             title: 'No transactions match your search',
-            message: 'Try another word, or search by the transaction code (FTX-…).',
+            message: 'Try another word from the transaction’s note.',
           )
         : const NestiyMessage(
             pose: NestiyPose.sleeping,

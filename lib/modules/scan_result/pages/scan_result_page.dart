@@ -75,8 +75,8 @@ class ScanResultPage extends GetView<ScanResultController> {
                       vertical: 16,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFDCFCE7),
-                      border: Border.all(color: const Color(0xFFBBF7D0)),
+                      color: AppTheme.successChip,
+                      border: Border.all(color: AppTheme.successBorder),
                     ),
                     child: Row(
                       children: [
@@ -94,7 +94,7 @@ class ScanResultPage extends GetView<ScanResultController> {
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -103,14 +103,14 @@ class ScanResultPage extends GetView<ScanResultController> {
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
-                                  color: AppTheme.darkGreenColor,
+                                  color: AppTheme.successStrong,
                                 ),
                               ),
                               Text(
                                 'Item matched in inventory',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: AppTheme.darkGreenColor,
+                                  color: AppTheme.successStrong,
                                 ),
                               ),
                             ],
@@ -167,14 +167,6 @@ class ScanResultPage extends GetView<ScanResultController> {
                                             fontWeight: FontWeight.w700,
                                           ),
                                         ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          'ID: #${controller.scannedItem.itemCode}',
-                                          style: TextStyle(
-                                            fontSize: 13,
-                                            color: AppTheme.greyColor,
-                                          ),
-                                        ),
                                       ],
                                     ),
                                   ),
@@ -222,9 +214,7 @@ class ScanResultPage extends GetView<ScanResultController> {
                                               ? controller
                                                     .scannedItem
                                                     .groupName!
-                                              : controller
-                                                    .scannedItem
-                                                    .groupCode,
+                                              : '—',
                                           style: const TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.w600,
@@ -512,13 +502,13 @@ class _StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final textColor = _isLowStock
         ? AppTheme.accentColor
-        : AppTheme.darkGreenColor;
+        : AppTheme.successStrong;
     final backgroundColor = _isLowStock
         ? AppTheme.accentColor.withValues(alpha: 0.1)
-        : const Color(0xFFDCFCE7);
+        : AppTheme.successChip;
     final borderColor = _isLowStock
         ? AppTheme.accentColor
-        : const Color(0xFFBBF7D0);
+        : AppTheme.successBorder;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

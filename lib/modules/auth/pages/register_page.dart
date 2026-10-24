@@ -307,8 +307,8 @@ class RegisterPage extends GetView<SignUpController> {
                   Center(
                     child: TextButton(
                       onPressed: () => Get.offNamed(Routes.LOGIN),
-                      child: RichText(
-                        text: TextSpan(
+                      child: Text.rich(
+                        TextSpan(
                           text: 'Already have an account? ',
                           style: TextStyle(
                             color: AppTheme.greyColor,

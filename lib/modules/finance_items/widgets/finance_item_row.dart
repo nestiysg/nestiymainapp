@@ -36,7 +36,7 @@ class FinanceItemRow extends StatelessWidget {
         '${isExpense ? '-' : '+'} ${_money(item.amount, item.currency)}';
     final title = (item.note ?? '').trim().isNotEmpty
         ? item.note!.trim()
-        : item.itemCode;
+        : (item.groupName.isNotEmpty ? item.groupName : 'Transaction');
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -100,18 +100,18 @@ class FinanceItemRow extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.autorenew_rounded,
                               size: 10,
-                              color: Color(0xFF5A915F),
+                              color: AppTheme.greenText,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               _scheduleLabels[item.recurringFrequency] ?? '',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF5A915F),
+                                color: AppTheme.greenText,
                               ),
                             ),
                           ],

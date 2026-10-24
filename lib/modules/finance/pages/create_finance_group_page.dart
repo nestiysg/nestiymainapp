@@ -6,7 +6,6 @@ import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../theme/app_theme.dart';
 import '../controllers/create_finance_group_controller.dart';
 import '../widgets/finance_group_budget_card.dart';
-import '../widgets/finance_group_id_field.dart';
 import '../widgets/finance_group_name_field.dart';
 import '../widgets/finance_group_save_button.dart';
 import '../widgets/finance_group_type_field.dart';
@@ -57,9 +56,6 @@ class CreateFinanceGroupPage extends GetView<CreateFinanceGroupController> {
                       const SizedBox(height: 24),
 
                       const FinanceGroupBudgetCard(),
-                      const SizedBox(height: 24),
-
-                      const FinanceGroupIdField(),
                     ],
                   ),
                 ),

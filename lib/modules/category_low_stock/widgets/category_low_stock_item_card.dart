@@ -217,12 +217,12 @@ class _AskNestiyButton extends StatelessWidget {
                 borderRadius: BorderRadius.circular(11),
                 border: Border.all(color: _goldColor, width: 2),
               ),
-              child: const Text(
+              child: Text(
                 'Ask Nestiy',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF6E7C6F),
+                  color: AppTheme.greyColor,
                 ),
               ),
             ),

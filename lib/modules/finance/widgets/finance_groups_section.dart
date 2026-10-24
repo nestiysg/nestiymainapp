@@ -168,7 +168,7 @@ class _GroupCard extends StatelessWidget {
         projectedSpent > summary.scaledLimit &&
         !isIncome;
     final category = FinanceCategory.fromId(summary.group.iconId);
-    final badgeColor = over ? AppTheme.accentColor : const Color(0xFF5A915F);
+    final badgeColor = over ? AppTheme.accentColor : AppTheme.greenText;
     final badgeBg = over
         ? AppTheme.accentColor.withValues(alpha: 0.1)
         : AppTheme.primaryColor.withValues(alpha: 0.12);

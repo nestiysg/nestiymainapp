@@ -24,7 +24,7 @@ class FinanceSummaryTotalsColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final over = cashflow < 0;
-    final cashflowColor = over ? AppTheme.accentColor : const Color(0xFF5A915F);
+    final cashflowColor = over ? AppTheme.accentColor : AppTheme.greenText;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

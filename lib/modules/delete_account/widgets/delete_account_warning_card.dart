@@ -11,7 +11,7 @@ class DeleteAccountWarningCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF7ED),
+        color: AppTheme.warningSurface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: const Color(0xFFF59E0B).withValues(alpha: 0.2),
@@ -19,9 +19,9 @@ class DeleteAccountWarningCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.warning_amber_rounded,
-            color: Color(0xFFB45309),
+            color: AppTheme.cautionText,
             size: 28,
           ),
           const SizedBox(width: 12),

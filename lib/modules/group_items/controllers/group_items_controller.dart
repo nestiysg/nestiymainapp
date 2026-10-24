@@ -49,7 +49,7 @@ class GroupItemsController extends GetxController {
     }
 
     if (groupId.isEmpty) {
-      customSnackBar(text: 'Group ID not found', type: SnackBarType.error);
+      customSnackBar(text: 'This group could not be opened.', type: SnackBarType.error);
       Get.back();
       return;
     }

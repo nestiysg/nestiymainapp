@@ -188,12 +188,12 @@ class ProfileSettingsController extends GetxController {
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEF3C7),
+                    color: AppTheme.cautionSurface,
                     borderRadius: BorderRadius.circular(26),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.lock_clock_outlined,
-                    color: Color(0xFFB45309),
+                    color: AppTheme.cautionText,
                   ),
                 ),
                 const SizedBox(height: 12),

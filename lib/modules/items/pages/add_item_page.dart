@@ -148,21 +148,6 @@ class AddItemPage extends GetView<AddItemController> {
                         ),
                       ),
 
-                      const SizedBox(height: 24),
-                      // ── Item ID ─────────────────────────────────
-                      _SectionHeader(
-                        icon: Icons.fingerprint_rounded,
-                        label: 'Item ID',
-                      ),
-                      _ReadOnlyIdField(value: controller.itemCode),
-                      const SizedBox(height: 8),
-                      Text(
-                        'System generated ID cannot be changed',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppTheme.greyColor,
-                        ),
-                      ),
                       const SizedBox(height: 28),
 
                       // ── QR Code Management ──────────────────────
@@ -247,43 +232,6 @@ class _SectionHeader extends StatelessWidget {
 
 // ─────────────────────────────────────────────────────────────
 // Read-only ID field
-// ─────────────────────────────────────────────────────────────
-class _ReadOnlyIdField extends StatelessWidget {
-  const _ReadOnlyIdField({required this.value});
-
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: AppTheme.backgroundColor,
-        borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
-        border: Border.all(color: AppTheme.dividerColor),
-      ),
-      child: Row(
-        children: [
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-              color: AppTheme.greyColor,
-              letterSpacing: 0.5,
-            ),
-          ),
-          const Spacer(),
-          Icon(Icons.lock_outline_rounded, size: 20, color: AppTheme.greyTint1),
-        ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────
-// Limit stepper: [-] [centered text field] [+]
 // ─────────────────────────────────────────────────────────────
 class _StepperField extends StatelessWidget {
   const _StepperField({

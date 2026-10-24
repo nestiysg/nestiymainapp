@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/widgets/custom_textfield.dart';
 import '../../../theme/app_theme.dart';
 
-/// Search box for filtering a finance group's items by ID or note text.
+/// Search box for filtering a finance group's transactions by their note.
 class FinanceItemSearchField extends StatelessWidget {
   const FinanceItemSearchField({
     super.key,
@@ -20,7 +20,7 @@ class FinanceItemSearchField extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: CustomTextField(
         controller: controller,
-        hint: 'Search items by ID or Name',
+        hint: 'Search transactions',
         prefixIcon: Icon(Icons.search_rounded, color: AppTheme.greyTint1),
         onFieldSubmitted: onSubmitted,
         onChanged: onSubmitted,

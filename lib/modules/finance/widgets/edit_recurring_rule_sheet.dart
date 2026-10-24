@@ -174,7 +174,7 @@ class _EditRecurringRuleSheetState extends State<EditRecurringRuleSheet> {
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: selected
-                                ? const Color(0xFF5A915F)
+                                ? AppTheme.greenText
                                 : AppTheme.greyColor,
                           ),
                         ),

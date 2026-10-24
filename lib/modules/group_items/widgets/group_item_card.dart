@@ -70,22 +70,6 @@ class GroupItemCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 4),
-                // Item code (grey, smaller)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppTheme.dividerColor,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    '#${item.itemCode}',
-                    style: TextStyle(fontSize: 13, color: AppTheme.greyColor),
-                  ),
-                ),
                 if (!hideCategoryChip &&
                     (item.category ?? '').trim().isNotEmpty) ...[
                   const SizedBox(height: 6),

@@ -50,15 +50,15 @@ class GroupItemsPage extends GetView<GroupItemsController> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: const Color(0xFFF9F3EA),
+            color: AppTheme.warningCream,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFF0D7B6)),
+            border: Border.all(color: AppTheme.warningBorder),
           ),
           child: Row(
             children: [
               Icon(
                 Icons.warning_amber_rounded,
-                color: const Color(0xFFD65A0F),
+                color: AppTheme.warningAccent,
                 size: 20,
               ),
               const SizedBox(width: 10),
@@ -66,20 +66,20 @@ class GroupItemsPage extends GetView<GroupItemsController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Low Stock Alert',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF8C3B14),
+                        color: AppTheme.warningHeading,
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       '$count $itemText below the limit.',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
-                        color: Color(0xFFD65A0F),
+                        color: AppTheme.warningAccent,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -98,14 +98,14 @@ class GroupItemsPage extends GetView<GroupItemsController> {
                   decoration: BoxDecoration(
                     color: AppTheme.white,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFF0D7B6)),
+                    border: Border.all(color: AppTheme.warningBorder),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Review',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFFD65A0F),
+                      color: AppTheme.warningAccent,
                     ),
                   ),
                 ),
@@ -142,7 +142,7 @@ class GroupItemsPage extends GetView<GroupItemsController> {
               padding: const EdgeInsets.all(16),
               child: CustomTextField(
                 controller: controller.searchController,
-                hint: 'Search items by ID or Name',
+                hint: 'Search items by name',
                 prefixIcon: Icon(
                   Icons.search_rounded,
                   color: AppTheme.greyTint1,

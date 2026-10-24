@@ -62,6 +62,39 @@ class AppTheme {
   static Color get greyTint2 => isDark ? _darkGreyTint2 : _lightGreyTint2;
   static Color get dividerColor => isDark ? _darkDivider : _lightDivider;
 
+  // Status boxes (alerts, budget banners). Light: pale fills with dark text.
+  // Dark: deep tinted fills with light text, so they don't glare.
+  static Color _pick(int light, int dark) => Color(isDark ? dark : light);
+
+  static Color get warningSurface => _pick(0xFFFFF7ED, 0xFF2A2119);
+  static Color get warningCream => _pick(0xFFF9F3EA, 0xFF2A2119);
+  static Color get warningBorder => _pick(0xFFF0D7B6, 0xFF5C4128);
+  static Color get warningBorderStrong => _pick(0xFFFED7AA, 0xFF5C4128);
+  static Color get warningAccent => _pick(0xFFD65A0F, 0xFFFB923C);
+  static Color get warningAccentStrong => _pick(0xFFEA580C, 0xFFFB923C);
+  static Color get warningTitle => _pick(0xFF7C2D12, 0xFFFED7AA);
+  static Color get warningText => _pick(0xFF9A4E20, 0xFFFDBA74);
+  static Color get warningHeading => _pick(0xFF8C3B14, 0xFFFED7AA);
+
+  static Color get cautionSurface => _pick(0xFFFEF3C7, 0xFF2D2614);
+  static Color get cautionText => _pick(0xFFB45309, 0xFFFCD34D);
+
+  static Color get dangerSurface => _pick(0xFFFEF2F2, 0xFF2C1A1A);
+  static Color get dangerBorder => _pick(0xFFFEE2E2, 0xFF5A2A2A);
+
+  /// Red text for over-budget and low stock (a lighter red reads better on dark).
+  static Color get dangerText => _pick(0xFFE72608, 0xFFF87171);
+
+  static Color get successSurface => _pick(0xFFF0FDF4, 0xFF15261B);
+  static Color get successChip => _pick(0xFFDCFCE7, 0xFF1C3324);
+  static Color get successBorder => _pick(0xFFBBF7D0, 0xFF25543A);
+  static Color get successTitle => _pick(0xFF14532D, 0xFFBBF7D0);
+  static Color get successText => _pick(0xFF3F7A4E, 0xFF86EFAC);
+  static Color get successStrong => _pick(0xFF166534, 0xFF86EFAC);
+
+  /// The app's muted green for "on track" amounts and selected chips.
+  static Color get greenText => _pick(0xFF5A915F, 0xFF7CC383);
+
   /// A pale tint of [color] for highlight boxes, readable in both themes.
   static Color soft(Color color, [double lightAlpha = 0.12]) =>
       color.withValues(alpha: isDark ? lightAlpha + 0.10 : lightAlpha);
@@ -125,7 +158,7 @@ class AppTheme {
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -134,7 +167,7 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           side: const BorderSide(color: primaryColor, width: 1.5),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -157,6 +190,9 @@ class AppTheme {
         ),
         labelStyle: TextStyle(color: grey, fontWeight: FontWeight.w500),
         hintStyle: TextStyle(color: greyTint1),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(textStyle: const TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w600)),
       ),
       textTheme: TextTheme(
         displayLarge: style(32, FontWeight.bold, text),

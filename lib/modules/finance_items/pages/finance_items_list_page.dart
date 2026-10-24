@@ -22,7 +22,7 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
   const FinanceItemsListPage({super.key});
 
   String _titleFor(FinanceItemModel item) =>
-      (item.note ?? '').trim().isNotEmpty ? item.note!.trim() : item.itemCode;
+      (item.note ?? '').trim().isNotEmpty ? item.note!.trim() : (item.groupName.isNotEmpty ? item.groupName : 'Transaction');
 
   Future<bool> _confirmSimpleDelete(
     BuildContext context,

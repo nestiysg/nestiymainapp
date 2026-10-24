@@ -129,7 +129,7 @@ class FinanceSummarySection extends GetView<FinanceController> {
                     FinanceSummaryTopGroupCard(
                       label: 'MOST INCOME GROUP',
                       icon: Icons.monetization_on_outlined,
-                      accentColor: const Color(0xFF5A915F),
+                      accentColor: AppTheme.greenText,
                       iconBg: AppTheme.primaryColor.withValues(alpha: 0.18),
                       cardBg: AppTheme.primaryColor.withValues(alpha: 0.09),
                       shareLabel: 'of income',

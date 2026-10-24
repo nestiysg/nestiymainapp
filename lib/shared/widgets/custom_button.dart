@@ -100,12 +100,15 @@ class CustomButton extends StatelessWidget {
                   ],
                   Text(
                     label!,
+                    // Buttons set their own text style, which doesn't inherit
+                    // the app font, so name it here.
                     style:
-                        textStyle ??
-                        const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        (textStyle ??
+                                const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ))
+                            .copyWith(fontFamily: textStyle?.fontFamily ?? 'Manrope'),
                   ),
                   if (suffixIcon != null) ...[
                     SizedBox(width: iconSpacing),

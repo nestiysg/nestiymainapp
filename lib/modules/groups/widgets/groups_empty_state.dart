@@ -13,7 +13,7 @@ class GroupsEmptyState extends StatelessWidget {
         ? const NestiyMessage(
             pose: NestiyPose.thinking,
             title: 'No groups match your search',
-            message: 'Try the start of the group name, or its code (NST-…).',
+            message: 'Try the start of the group name.',
           )
         : const NestiyMessage(
             pose: NestiyPose.sleeping,

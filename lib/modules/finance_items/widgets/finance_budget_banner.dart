@@ -21,17 +21,17 @@ String _moneyWhole(double amount, String currency) =>
 class FinanceBudgetBanner extends GetView<FinanceItemsController> {
   const FinanceBudgetBanner({super.key});
 
-  static const _overBg = Color(0xFFFFF7ED);
-  static const _overBorder = Color(0xFFFED7AA);
-  static const _overAccent = Color(0xFFEA580C);
-  static const _overTitle = Color(0xFF7C2D12);
-  static const _overSubtitle = Color(0xFF9A4E20);
+  static Color get _overBg => AppTheme.warningSurface;
+  static Color get _overBorder => AppTheme.warningBorderStrong;
+  static Color get _overAccent => AppTheme.warningAccentStrong;
+  static Color get _overTitle => AppTheme.warningTitle;
+  static Color get _overSubtitle => AppTheme.warningText;
 
-  static const _okBg = Color(0xFFF0FDF4);
-  static const _okBorder = Color(0xFFBBF7D0);
+  static Color get _okBg => AppTheme.successSurface;
+  static Color get _okBorder => AppTheme.successBorder;
   static Color get _okAccent => AppTheme.incomeColor;
-  static const _okTitle = Color(0xFF14532D);
-  static const _okSubtitle = Color(0xFF3F7A4E);
+  static Color get _okTitle => AppTheme.successTitle;
+  static Color get _okSubtitle => AppTheme.successText;
 
   @override
   Widget build(BuildContext context) {

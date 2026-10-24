@@ -221,10 +221,10 @@ class _RecurringRuleRow extends StatelessWidget {
                       ),
                       child: Text(
                         scheduleLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF5A915F),
+                          color: AppTheme.greenText,
                         ),
                       ),
                     ),

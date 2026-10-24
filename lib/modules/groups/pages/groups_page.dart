@@ -67,10 +67,14 @@ class GroupsPage extends GetView<GroupsController> {
                             ),
                           ),
                         ),
-                        _HeaderIconButton(
-                          assetPath: 'assets/images/cart.svg',
-                          onTap: () =>
-                              Get.toNamed(Routes.CATEGORY_LOW_STOCK),
+                        Obx(
+                          () => _HeaderIconButton(
+                            icon: Icons.shopping_cart_outlined,
+                            tooltip: 'Shopping list',
+                            badge: dashboardController.lowStockCount.value,
+                            onTap: () =>
+                                Get.toNamed(Routes.CATEGORY_LOW_STOCK),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         _HeaderIconButton(
@@ -242,16 +246,25 @@ class GroupsPage extends GetView<GroupsController> {
 }
 
 class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({this.icon, this.assetPath, required this.onTap})
-    : assert(icon != null || assetPath != null);
+  const _HeaderIconButton({
+    this.icon,
+    this.assetPath,
+    this.tooltip,
+    this.badge = 0,
+    required this.onTap,
+  }) : assert(icon != null || assetPath != null);
 
   final IconData? icon;
   final String? assetPath;
+  final String? tooltip;
+
+  /// A small red count in the corner (e.g. items on the shopping list).
+  final int badge;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    final button = InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
@@ -268,5 +281,32 @@ class _HeaderIconButton extends StatelessWidget {
         ),
       ),
     );
+    final withBadge = badge <= 0
+        ? button
+        : Stack(
+            clipBehavior: Clip.none,
+            children: [
+              button,
+              Positioned(
+                right: -4,
+                top: -4,
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: 18),
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: AppTheme.accentColor,
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(color: AppTheme.backgroundColor, width: 1.5),
+                  ),
+                  child: Text(
+                    badge > 99 ? '99+' : '$badge',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+            ],
+          );
+    return tooltip == null ? withBadge : Tooltip(message: tooltip!, child: withBadge);
   }
 }

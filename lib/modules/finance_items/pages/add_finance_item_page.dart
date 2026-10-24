@@ -8,7 +8,6 @@ import '../controllers/add_finance_item_controller.dart';
 import '../widgets/finance_item_bill_field.dart';
 import '../widgets/finance_item_date_field.dart';
 import '../widgets/finance_item_group_field.dart';
-import '../widgets/finance_item_id_field.dart';
 import '../widgets/finance_item_info_field.dart';
 import '../widgets/finance_item_recurring_section.dart';
 import '../widgets/finance_item_save_button.dart';
@@ -60,8 +59,6 @@ class AddFinanceItemPage extends GetView<AddFinanceItemController> {
                       FinanceItemRecurringSection(),
                       SizedBox(height: 24),
                       FinanceItemBillField(),
-                      SizedBox(height: 24),
-                      FinanceItemIdField(),
                       SizedBox(height: 16),
                     ],
                   ),
