@@ -15,7 +15,7 @@ class _ProductListing {
     required this.price,
     this.currency,
     this.sourceUrl,
-    this.priceUsd,
+    this.priceValue,
   });
 
   final String retailer;
@@ -27,7 +27,8 @@ class _ProductListing {
   // purely as a sort key across mixed-currency results — never shown,
   // `displayPrice` below is what renders. Null when no rate was
   // available for this item's currency.
-  final double? priceUsd;
+  /// The price as a number (from the server), used to sort cheapest first.
+  final double? priceValue;
 
   // The model sometimes already bakes the currency into `price` itself
   // (e.g. "SGD 190.00", "From SGD 33.00") — prefixing `currency` again
@@ -49,7 +50,8 @@ class _ProductListing {
     price: map['price'] as String? ?? '',
     currency: map['currency'] as String?,
     sourceUrl: map['sourceUrl'] as String?,
-    priceUsd: (map['priceUsd'] as num?)?.toDouble(),
+    priceValue: (map['priceValue'] as num?)?.toDouble() ??
+        double.tryParse(RegExp(r'\d+(\.\d+)?').firstMatch((map['price'] as String? ?? '').replaceAll(',', ''))?.group(0) ?? ''),
   );
 }
 
@@ -94,37 +96,36 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
   List<_ProductListing> _items = const [];
   List<_Source> _sources = const [];
   // null = original order, true = cheapest first, false = priciest first.
-  bool? _sortAscending;
+  // Cheapest first unless the person flips it. Shops in another currency
+  // can't be compared, so this is only a guide when currencies differ.
+  bool _sortAscending = true;
+  DateTime? _searchedAt;
 
-  // Sorted (when active) by the server-converted USD value so mixed
-  // currencies compare correctly; items with no conversion available
-  // (missing rate, or extraction didn't produce a numeric price) sort
-  // to the end rather than breaking the ordering.
   List<_ProductListing> get _displayedItems {
-    if (_sortAscending == null) return _items;
     final sorted = [..._items];
     sorted.sort((a, b) {
-      final priceA = a.priceUsd;
-      final priceB = b.priceUsd;
+      final priceA = a.priceValue;
+      final priceB = b.priceValue;
       if (priceA == null && priceB == null) return 0;
       if (priceA == null) return 1;
       if (priceB == null) return -1;
-      return _sortAscending!
-          ? priceA.compareTo(priceB)
-          : priceB.compareTo(priceA);
+      return _sortAscending ? priceA.compareTo(priceB) : priceB.compareTo(priceA);
     });
     return sorted;
   }
 
-  void _cycleSort() {
-    setState(() {
-      _sortAscending = switch (_sortAscending) {
-        null => true,
-        true => false,
-        false => null,
-      };
-    });
+  void _cycleSort() => setState(() => _sortAscending = !_sortAscending);
+
+  String? get _searchedAgo {
+    final at = _searchedAt;
+    if (at == null) return null;
+    final minutes = DateTime.now().difference(at).inMinutes;
+    if (minutes < 2) return 'Prices found just now';
+    if (minutes < 60) return 'Prices found $minutes minutes ago';
+    final hours = minutes ~/ 60;
+    return 'Prices found ${hours == 1 ? '1 hour' : '$hours hours'} ago';
   }
+
 
   @override
   void initState() {
@@ -146,6 +147,9 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
       setState(() {
         _items = items;
         _sources = sources;
+        _searchedAt = data['searchedAt'] is num
+            ? DateTime.fromMillisecondsSinceEpoch((data['searchedAt'] as num).toInt())
+            : DateTime.now();
         _isLoading = false;
       });
     } on ApiException catch (e) {
@@ -256,7 +260,7 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
         pose: NestiyPose.flying,
         size: 120,
         title: 'Looking for the best deals…',
-        message: 'I’m checking shops near you. This can take up to a minute.',
+        message: 'I’m checking shops near you. This usually takes a few seconds.',
         loading: true,
       );
     }
@@ -317,8 +321,13 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
             children: [
+              Expanded(
+                child: Text(
+                  _searchedAgo ?? '',
+                  style: TextStyle(fontSize: 12, color: AppTheme.greyColor),
+                ),
+              ),
               InkWell(
                 onTap: _cycleSort,
                 borderRadius: BorderRadius.circular(8),
@@ -331,21 +340,15 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        switch (_sortAscending) {
-                          null => Icons.swap_vert_rounded,
-                          true => Icons.arrow_upward_rounded,
-                          false => Icons.arrow_downward_rounded,
-                        },
+                        _sortAscending
+                            ? Icons.arrow_upward_rounded
+                            : Icons.arrow_downward_rounded,
                         size: 16,
                         color: AppTheme.primaryColor,
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        switch (_sortAscending) {
-                          null => 'Sort by price',
-                          true => 'Price: Low to High',
-                          false => 'Price: High to Low',
-                        },
+                        _sortAscending ? 'Cheapest first' : 'Most expensive first',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
