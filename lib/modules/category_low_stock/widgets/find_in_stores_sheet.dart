@@ -23,10 +23,6 @@ class _ProductListing {
   final String price;
   final String? currency;
   final String? sourceUrl;
-  // Server-side USD conversion (via a daily-cached FX rate table) used
-  // purely as a sort key across mixed-currency results — never shown,
-  // `displayPrice` below is what renders. Null when no rate was
-  // available for this item's currency.
   /// The price as a number (from the server), used to sort cheapest first.
   final double? priceValue;
 
