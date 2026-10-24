@@ -1,6 +1,7 @@
 # Builds the iPhone app on GitHub's Macs and uploads it to TestFlight.
-# Runs on every push to the app 2.0 branch and from the Actions tab
-# ("Re-run jobs" on an earlier run, or "Run workflow" once this file is on main).
+# It never runs on its own: the owner approves each upload. It runs when a tag
+# named testflight-<anything> is pushed (e.g. testflight-2.0.0-5), or from the
+# Actions tab ("Run workflow" once this file is on main).
 #
 # Needs these repository secrets (Settings → Secrets and variables → Actions):
 #   APPLE_CERTIFICATE_P12_BASE64      Apple Distribution certificate (.p12), base64
@@ -14,7 +15,7 @@ name: iOS TestFlight
 on:
   workflow_dispatch:
   push:
-    branches: [claude/eloquent-keller-t5mqko]
+    tags: ['testflight-*']
 
 concurrency:
   group: ios-testflight-${{ github.ref }}
