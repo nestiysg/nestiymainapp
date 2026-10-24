@@ -3,6 +3,10 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 
 import '../../../shared/constants/app_constants.dart';
+import '../../../routes/app_routes.dart';
+import '../../../shared/services/theme_service.dart';
+import '../../../shared/services/tips_service.dart';
+import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../shared/widgets/custom_button.dart';
 import '../../../theme/theme.dart';
 import '../controllers/settings_controller.dart';
@@ -42,13 +46,13 @@ class SettingsPage extends GetView<SettingsController> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Settings',
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w700,
-                            color: Colors.black,
+                            color: AppTheme.textColor,
                           ),
                         ),
                       ),
@@ -74,6 +78,10 @@ class SettingsPage extends GetView<SettingsController> {
                         onTap: controller.openPersonalIdentity,
                       ),
                       const SizedBox(height: 28),
+                      const _SectionTitle(title: 'APPEARANCE'),
+                      const SizedBox(height: 12),
+                      const _ThemeChooser(),
+                      const SizedBox(height: 28),
                       const _SectionTitle(title: 'INFORMATION & SUPPORT'),
                       const SizedBox(height: 12),
                       Container(
@@ -95,6 +103,19 @@ class SettingsPage extends GetView<SettingsController> {
                         ),
                         child: Column(
                           children: [
+                            SettingsActionTile(
+                              title: 'Take the tour with Nestiy',
+                              icon: Icons.tour_outlined,
+                              onTap: () => Get.toNamed(Routes.ONBOARDING),
+                            ),
+                            SettingsActionTile(
+                              title: 'Show Nestiy’s tips again',
+                              icon: Icons.lightbulb_outline_rounded,
+                              onTap: () async {
+                                await Get.find<TipsService>().showAllAgain();
+                                customSnackBar(text: 'Nestiy’s tips are back on every screen.');
+                              },
+                            ),
                             SettingsActionTile(
                               title: 'Contact Support',
                               icon: Icons.email_outlined,
@@ -150,7 +171,7 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         color: AppTheme.greyColor,
         fontSize: 14,
         fontWeight: FontWeight.w600,
@@ -211,16 +232,16 @@ class _PersonalIdentityCard extends StatelessWidget {
                         children: [
                           Text(
                             name,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: Colors.black87,
+                              color: AppTheme.textColor,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             email,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               color: AppTheme.greyColor,
                             ),
@@ -240,6 +261,94 @@ class _PersonalIdentityCard extends StatelessWidget {
                   Icons.edit_rounded,
                   size: 24,
                   color: AppTheme.primaryColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Light, dark, or follow the phone.
+class _ThemeChooser extends StatelessWidget {
+  const _ThemeChooser();
+
+  static const _options = [
+    (ThemeMode.system, 'Automatic', Icons.brightness_auto_rounded),
+    (ThemeMode.light, 'Light', Icons.light_mode_rounded),
+    (ThemeMode.dark, 'Dark', Icons.dark_mode_rounded),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final themes = Get.find<ThemeService>();
+    return Container(
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: AppTheme.white,
+        borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Obx(
+        () => Row(
+          children: [
+            for (final (mode, label, icon) in _options)
+              Expanded(
+                child: _ThemeOption(
+                  label: label,
+                  icon: icon,
+                  selected: themes.mode.value == mode,
+                  onTap: () => themes.setMode(mode),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeOption extends StatelessWidget {
+  const _ThemeOption({required this.label, required this.icon, required this.selected, required this.onTap});
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? AppTheme.primaryColor.withValues(alpha: 0.16) : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, size: 22, color: selected ? AppTheme.primaryColor : AppTheme.greyColor),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? AppTheme.primaryColor : AppTheme.greyColor,
                 ),
               ),
             ],

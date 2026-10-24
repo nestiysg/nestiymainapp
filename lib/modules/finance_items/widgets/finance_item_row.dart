@@ -31,7 +31,7 @@ class FinanceItemRow extends StatelessWidget {
     final isExpense = item.type == FinanceGroupType.expenses;
     final amountColor = isExpense
         ? AppTheme.accentColor
-        : const Color(0xFF15803D);
+        : AppTheme.incomeColor;
     final amountText =
         '${isExpense ? '-' : '+'} ${_money(item.amount, item.currency)}';
     final title = (item.note ?? '').trim().isNotEmpty

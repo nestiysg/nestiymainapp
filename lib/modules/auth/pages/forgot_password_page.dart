@@ -189,8 +189,8 @@ class ForgotPasswordPage extends GetView<ForgotPasswordController> {
                               children: [
                                 TextSpan(
                                   text: 'Sign Up',
-                                  style: const TextStyle(
-                                    color: Colors.black87,
+                                  style: TextStyle(
+                                    color: AppTheme.textColor,
                                     fontSize: 14,
                                   ),
                                 ),

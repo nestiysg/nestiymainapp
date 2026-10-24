@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../api/api_client.dart';
 import '../../../api/grocery_api.dart';
 import '../../../routes/app_routes.dart';
+import '../../../shared/widgets/nestiy.dart';
 import '../../../theme/app_theme.dart';
 
 class _ProductListing {
@@ -180,8 +181,8 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
       expand: false,
       builder: (context, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: AppTheme.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: Column(
@@ -240,7 +241,7 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
                   ],
                 ),
               ),
-              const Divider(height: 1, color: AppTheme.dividerColor),
+              Divider(height: 1, color: AppTheme.dividerColor),
               Expanded(child: _buildBody(scrollController)),
             ],
           ),
@@ -251,26 +252,20 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
 
   Widget _buildBody(ScrollController scrollController) {
     if (_isLoading) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: 16),
-            Text(
-              'Looking for the best deals…',
-              style: TextStyle(fontSize: 13, color: AppTheme.greyColor),
-            ),
-          ],
-        ),
+      return const NestiyMessage(
+        pose: NestiyPose.flying,
+        size: 120,
+        title: 'Looking for the best deals…',
+        message: 'I’m checking shops near you. This can take up to a minute.',
+        loading: true,
       );
     }
 
     if (_needsCountry) {
       return _buildMessage(
-        icon: Icons.public_off_outlined,
+        pose: NestiyPose.pointing,
         title: 'Set your country first',
-        message: 'We need your country to find relevant stores near you.',
+        message: 'Tell me your country in Profile, and I’ll search shops near you.',
         actionLabel: 'Open Settings',
         onAction: () {
           Navigator.of(context).pop();
@@ -281,8 +276,8 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
 
     if (_error != null) {
       return _buildMessage(
-        icon: Icons.error_outline_rounded,
-        title: 'Something went wrong',
+        pose: NestiyPose.oops,
+        title: 'Oops, that didn’t work',
         message: _error!,
         actionLabel: 'Try Again',
         onAction: () {
@@ -297,9 +292,9 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
 
     if (_items.isEmpty && _sources.isEmpty) {
       return _buildMessage(
-        icon: Icons.search_off_rounded,
+        pose: NestiyPose.thinking,
         title: 'No listings found',
-        message: 'We couldn\'t find this product at any stores right now.',
+        message: 'I couldn’t find this product in any shop right now. Try again later.',
       );
     }
 
@@ -384,37 +379,19 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
   }
 
   Widget _buildMessage({
-    required IconData icon,
+    required NestiyPose pose,
     required String title,
     required String message,
     String? actionLabel,
     VoidCallback? onAction,
   }) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 40, color: AppTheme.greyTint1),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AppTheme.greyColor),
-            ),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 16),
-              TextButton(onPressed: onAction, child: Text(actionLabel)),
-            ],
-          ],
-        ),
-      ),
+    return NestiyMessage(
+      pose: pose,
+      size: 120,
+      title: title,
+      message: message,
+      actionLabel: actionLabel,
+      onAction: onAction,
     );
   }
 }

@@ -7,6 +7,7 @@ import '../../../shared/widgets/custom_button.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../shared/widgets/custom_textfield.dart';
 import '../../auth/services/auth_service.dart';
+import '../../../theme/app_theme.dart';
 
 class ProfileSettingsController extends GetxController {
   final _authService = Get.find<AuthService>();
@@ -204,9 +205,9 @@ class ProfileSettingsController extends GetxController {
                 Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
-                    color: Color(0xFF64748B),
+                    color: AppTheme.greyColor,
                     height: 1.4,
                   ),
                 ),
@@ -217,9 +218,9 @@ class ProfileSettingsController extends GetxController {
                     headerText: 'Password',
                     hint: 'Enter your password',
                     obscureText: true,
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.lock_outline_rounded,
-                      color: Color(0xFF94A3B8),
+                      color: AppTheme.greyTint1,
                     ),
                     onChanged: (value) => password = value,
                     validator: (value) {

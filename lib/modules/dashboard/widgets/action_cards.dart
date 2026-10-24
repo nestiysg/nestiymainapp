@@ -77,10 +77,10 @@ class _ActionCard extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: Colors.black,
+                color: AppTheme.textColor,
               ),
             ),
           ],

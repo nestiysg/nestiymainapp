@@ -13,6 +13,7 @@ import '../../groups/models/group_model.dart';
 import '../controllers/add_item_controller.dart';
 import '../widgets/item_image_picker_card.dart';
 import '../widgets/qr_management_card.dart';
+import '../../../shared/widgets/nestiy.dart';
 
 class AddItemPage extends GetView<AddItemController> {
   const AddItemPage({super.key});
@@ -39,6 +40,14 @@ class AddItemPage extends GetView<AddItemController> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      const NestiyTip(
+                        id: 'add_item',
+                        margin: EdgeInsets.only(bottom: 16),
+                        message:
+                            'Set a low-stock limit and I’ll add the item to your shopping list when '
+                            'it runs low. Save its QR code and stick it on the shelf, then scan it '
+                            'to update the stock in a second.',
+                      ),
                       // ── Group Name ──────────────────────────────
                       _SectionHeader(
                         icon: Icons.account_tree_outlined,

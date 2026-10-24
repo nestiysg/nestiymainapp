@@ -239,7 +239,7 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
                 return const Center(child: CircularProgressIndicator());
               }
               if (items.isEmpty) {
-                return const GroupItemsEmptyState(isSearchFiltered: false);
+                return const GroupItemsEmptyState(isSearchFiltered: false, allStocked: true);
               }
               return ListView.builder(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -326,10 +326,10 @@ class ExportShoppingListPreview extends StatelessWidget {
                     ),
                   ),
                   if (entry.key != items.length - 1)
-                    const Divider(
+                    Divider(
                       height: 18,
                       thickness: 1,
-                      color: Color(0xFFF0F0F0),
+                      color: AppTheme.greyTint2,
                     ),
                 ],
               );

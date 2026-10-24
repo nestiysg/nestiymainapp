@@ -107,10 +107,10 @@ class _StatBlock extends StatelessWidget {
         ),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w800,
-            color: Colors.black,
+            color: AppTheme.textColor,
           ),
         ),
       ],

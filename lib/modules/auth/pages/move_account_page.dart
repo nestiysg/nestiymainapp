@@ -55,13 +55,6 @@ class MoveAccountPage extends GetView<MoveAccountController> {
     );
   }
 
-  Widget _icon(IconData icon) => Container(
-    width: 80,
-    height: 80,
-    decoration: BoxDecoration(color: AppTheme.primaryColor.withValues(alpha: 0.12), shape: BoxShape.circle),
-    child: Center(child: Icon(icon, size: 38, color: AppTheme.primaryColor)),
-  );
-
   Widget _title(String text) => Text(text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold));
 
   Widget _body(String text) =>
@@ -79,11 +72,11 @@ class MoveAccountPage extends GetView<MoveAccountController> {
   Widget _working() => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      _icon(Icons.cloud_sync_outlined),
+      const NestiyImage(NestiyPose.flying, size: 140, float: true),
       const SizedBox(height: 24),
       _title('Updating your account'),
       const SizedBox(height: 8),
-      _body('Nestiy now keeps your lists and budgets on nestiy.com. Moving your account and data… This only happens once.'),
+      _body('Hi! I’m Nestiy. I’m moving your lists and budgets to nestiy.com, so you can use them on the website too. This only happens once, and nothing is lost.'),
       const SizedBox(height: 24),
       const CircularProgressIndicator(),
     ],
@@ -92,7 +85,7 @@ class MoveAccountPage extends GetView<MoveAccountController> {
   Widget _needsProof() => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      _icon(Icons.verified_user_outlined),
+      const NestiyImage(NestiyPose.talking, size: 120),
       const SizedBox(height: 24),
       _title('Confirm it’s you'),
       const SizedBox(height: 8),
@@ -141,7 +134,7 @@ class MoveAccountPage extends GetView<MoveAccountController> {
   Widget _problem() => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      _icon(Icons.wifi_off_rounded),
+      const NestiyImage(NestiyPose.oops, size: 130),
       const SizedBox(height: 24),
       _title('We couldn’t update your account yet'),
       _message(),

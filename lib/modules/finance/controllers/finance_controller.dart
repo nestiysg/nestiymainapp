@@ -305,7 +305,7 @@ class FinanceController extends GetxController {
             data: theme.copyWith(
               colorScheme: theme.colorScheme.copyWith(
                 primary: AppTheme.primaryColor,
-                onPrimary: AppTheme.white,
+                onPrimary: Colors.white,
               ),
               datePickerTheme: theme.datePickerTheme.copyWith(
                 rangeSelectionBackgroundColor: AppTheme.primaryColor.withValues(

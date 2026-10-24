@@ -85,7 +85,7 @@ class FinanceGroupTypeField extends GetView<CreateFinanceGroupController> {
                             fontWeight: FontWeight.w600,
                             color: controller.isEditMode
                                 ? AppTheme.greyColor
-                                : Colors.black,
+                                : AppTheme.textColor,
                           ),
                         ),
                         const Spacer(),

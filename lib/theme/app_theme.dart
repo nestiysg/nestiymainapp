@@ -1,7 +1,17 @@
 import 'package:flutter/material.dart';
 
+/// The app's colours and Material themes, in light and dark.
+///
+/// Surface, text and grey colours follow the theme in use: [ThemeService]
+/// sets [isDark] and rebuilds the screens when the theme changes. Brand and
+/// status colours are the same in both themes.
 class AppTheme {
-  // Colors
+  AppTheme._();
+
+  /// Whether the dark theme is showing (kept up to date by ThemeService).
+  static bool isDark = false;
+
+  // Brand and status colours (both themes)
   static const Color primaryColor = Color(0xFF70B275);
   static const Color primaryDarkColor = Color(0xFF1976D2);
   static const Color primaryLightColor = Color(0xFFBBDEFB);
@@ -17,147 +27,151 @@ class AppTheme {
 
   static const Color darkGreenColor = Color(0xFF166534);
 
-  static const Color white = Color(0xFFFFFFFF);
-  static const Color backgroundColor = Color(0xFFFAFAFA);
-  static const Color surfaceColor = Color(0xFFFFFFFF);
-  static const Color greyColor = Color(0xFF64748B);
-  static const Color greyTint1 = Color(0xFF94A3B8);
-  static const Color greyTint2 = Color(0xFFF9FAFB);
-  static const Color dividerColor = Color(0xFFE5E7EB);
+  /// Green for income amounts (a lighter green reads better on dark).
+  static Color get incomeColor => isDark ? const Color(0xFF4ADE80) : const Color(0xFF15803D);
 
-  // Light Theme
-  static ThemeData lightTheme = ThemeData(
-    fontFamily: 'Manrope',
-    useMaterial3: true,
-    brightness: Brightness.light,
-    primaryColor: primaryColor,
-    scaffoldBackgroundColor: backgroundColor,
-    colorScheme: const ColorScheme.light(
-      primary: primaryColor,
-      secondary: accentColor,
-      surface: surfaceColor,
-      error: errorColor,
-    ),
-    appBarTheme: AppBarTheme(
-      backgroundColor: primaryColor,
-      foregroundColor: Colors.white,
-      elevation: 0,
-      centerTitle: true,
-      titleTextStyle: const TextStyle(
-        color: Colors.white,
-        fontSize: 20,
-        fontWeight: FontWeight.bold,
-      ),
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
+  // Light palette
+  static const _lightSurface = Color(0xFFFFFFFF);
+  static const _lightBackground = Color(0xFFFAFAFA);
+  static const _lightText = Color(0xFF212121);
+  static const _lightGrey = Color(0xFF64748B);
+  static const _lightGreyTint1 = Color(0xFF94A3B8);
+  static const _lightGreyTint2 = Color(0xFFF9FAFB);
+  static const _lightDivider = Color(0xFFE5E7EB);
+
+  // Dark palette: warm, slightly green-tinted greys so Nestiy's glow stands out.
+  static const _darkSurface = Color(0xFF1C211E);
+  static const _darkBackground = Color(0xFF121614);
+  static const _darkText = Color(0xFFECEFEC);
+  static const _darkGrey = Color(0xFFA7B2AA);
+  static const _darkGreyTint1 = Color(0xFF7F8B83);
+  static const _darkGreyTint2 = Color(0xFF242B27);
+  static const _darkDivider = Color(0xFF323A35);
+
+  /// Cards, sheets and fields (white in the light theme).
+  static Color get white => isDark ? _darkSurface : _lightSurface;
+  static Color get surfaceColor => white;
+  static Color get backgroundColor => isDark ? _darkBackground : _lightBackground;
+
+  /// Main text colour.
+  static Color get textColor => isDark ? _darkText : _lightText;
+  static Color get greyColor => isDark ? _darkGrey : _lightGrey;
+  static Color get greyTint1 => isDark ? _darkGreyTint1 : _lightGreyTint1;
+
+  /// Subtle fill for chips, tiles and placeholders.
+  static Color get greyTint2 => isDark ? _darkGreyTint2 : _lightGreyTint2;
+  static Color get dividerColor => isDark ? _darkDivider : _lightDivider;
+
+  /// A pale tint of [color] for highlight boxes, readable in both themes.
+  static Color soft(Color color, [double lightAlpha = 0.12]) =>
+      color.withValues(alpha: isDark ? lightAlpha + 0.10 : lightAlpha);
+
+  static ThemeData get lightTheme => _build(Brightness.light);
+  static ThemeData get darkTheme => _build(Brightness.dark);
+
+  static ThemeData _build(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    final surface = dark ? _darkSurface : _lightSurface;
+    final background = dark ? _darkBackground : _lightBackground;
+    final text = dark ? _darkText : _lightText;
+    final grey = dark ? _darkGrey : _lightGrey;
+    final greyTint1 = dark ? _darkGreyTint1 : _lightGreyTint1;
+    final divider = dark ? _darkDivider : _lightDivider;
+    final fill = dark ? _darkGreyTint2 : Colors.grey.shade100;
+
+    TextStyle style(double size, FontWeight weight, Color color) =>
+        TextStyle(fontSize: size, fontWeight: weight, color: color);
+
+    return ThemeData(
+      fontFamily: 'Manrope',
+      useMaterial3: true,
+      brightness: brightness,
+      primaryColor: primaryColor,
+      scaffoldBackgroundColor: background,
+      canvasColor: background,
+      cardColor: surface,
+      dividerColor: divider,
+      colorScheme: dark
+          ? ColorScheme.dark(
+              primary: primaryColor,
+              onPrimary: Colors.white,
+              secondary: accentColor,
+              surface: surface,
+              onSurface: text,
+              error: errorColor,
+            )
+          : ColorScheme.light(
+              primary: primaryColor,
+              onPrimary: Colors.white,
+              secondary: accentColor,
+              surface: surface,
+              onSurface: text,
+              error: errorColor,
+            ),
+      appBarTheme: const AppBarTheme(
         backgroundColor: primaryColor,
         foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        elevation: 0,
+        centerTitle: true,
+        titleTextStyle: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
       ),
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: primaryColor,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        side: const BorderSide(color: primaryColor, width: 1.5),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+      dialogTheme: DialogThemeData(backgroundColor: surface),
+      bottomSheetTheme: BottomSheetThemeData(backgroundColor: surface, modalBackgroundColor: surface),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(backgroundColor: surface),
+      popupMenuTheme: PopupMenuThemeData(color: surface),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primaryColor,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
       ),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: Colors.grey.shade100,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: dividerColor),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: primaryColor,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          side: const BorderSide(color: primaryColor, width: 1.5),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: dividerColor),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: fill,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: divider)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: divider)),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: primaryColor, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: errorColor),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: errorColor, width: 2),
+        ),
+        labelStyle: TextStyle(color: grey, fontWeight: FontWeight.w500),
+        hintStyle: TextStyle(color: greyTint1),
       ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: primaryColor, width: 2),
+      textTheme: TextTheme(
+        displayLarge: style(32, FontWeight.bold, text),
+        displayMedium: style(28, FontWeight.bold, text),
+        displaySmall: style(24, FontWeight.bold, text),
+        headlineMedium: style(20, FontWeight.w600, text),
+        headlineSmall: style(18, FontWeight.w600, text),
+        titleLarge: style(16, FontWeight.w600, text),
+        titleMedium: style(14, FontWeight.w500, text),
+        bodyLarge: style(16, FontWeight.normal, text),
+        bodyMedium: style(14, FontWeight.normal, dark ? _darkText : const Color(0xFF616161)),
+        bodySmall: style(12, FontWeight.normal, grey),
+        labelLarge: style(14, FontWeight.w600, text),
+        labelSmall: style(12, FontWeight.w500, greyTint1),
       ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: errorColor),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: errorColor, width: 2),
-      ),
-      labelStyle: TextStyle(
-        color: Colors.grey.shade700,
-        fontWeight: FontWeight.w500,
-      ),
-      hintStyle: TextStyle(color: Colors.grey.shade500),
-    ),
-    textTheme: const TextTheme(
-      displayLarge: TextStyle(
-        fontSize: 32,
-        fontWeight: FontWeight.bold,
-        color: Color(0xFF212121),
-      ),
-      displayMedium: TextStyle(
-        fontSize: 28,
-        fontWeight: FontWeight.bold,
-        color: Color(0xFF212121),
-      ),
-      displaySmall: TextStyle(
-        fontSize: 24,
-        fontWeight: FontWeight.bold,
-        color: Color(0xFF212121),
-      ),
-      headlineMedium: TextStyle(
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        color: Color(0xFF212121),
-      ),
-      headlineSmall: TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
-        color: Color(0xFF212121),
-      ),
-      titleLarge: TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        color: Color(0xFF212121),
-      ),
-      titleMedium: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w500,
-        color: Color(0xFF212121),
-      ),
-      bodyLarge: TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.normal,
-        color: Color(0xFF212121),
-      ),
-      bodyMedium: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.normal,
-        color: Color(0xFF616161),
-      ),
-      bodySmall: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.normal,
-        color: Color(0xFF757575),
-      ),
-      labelLarge: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: Color(0xFF212121),
-      ),
-      labelSmall: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w500,
-        color: Color(0xFF9E9E9E),
-      ),
-    ),
-  );
+    );
+  }
 }

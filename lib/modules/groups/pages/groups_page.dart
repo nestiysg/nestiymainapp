@@ -12,6 +12,7 @@ import '../widgets/group_card.dart';
 import '../widgets/groups_empty_state.dart';
 import '../widgets/low_stock_alert_card.dart';
 import '../widgets/quick_qr_scan_card.dart';
+import '../../../shared/widgets/nestiy.dart';
 
 class GroupsPage extends GetView<GroupsController> {
   const GroupsPage({super.key});
@@ -56,13 +57,13 @@ class GroupsPage extends GetView<GroupsController> {
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             'Grocery',
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w700,
-                              color: Colors.black,
+                              color: AppTheme.textColor,
                             ),
                           ),
                         ),
@@ -107,6 +108,15 @@ class GroupsPage extends GetView<GroupsController> {
                       prefixIcon: Icon(Icons.search, color: AppTheme.greyTint1),
                       fillColor: AppTheme.white,
                     ),
+                  ),
+
+                  const NestiyTip(
+                    id: 'grocery_groups',
+                    margin: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    message:
+                        'Make a group for each place you keep things, like Fridge or Pantry. '
+                        'Inside a group, give each item a low-stock limit and I’ll put it on '
+                        'your shopping list when it runs low.',
                   ),
 
                   // ── Low Stock Alert ───────────────────────────

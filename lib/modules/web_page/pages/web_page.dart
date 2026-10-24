@@ -24,9 +24,9 @@ class WebPage extends GetView<WebPageController> {
                 controller.webViewController != null)
               WebViewWidget(controller: controller.webViewController!),
             if (controller.isLoading.value)
-              const Positioned.fill(
+              Positioned.fill(
                 child: ColoredBox(
-                  color: Colors.white,
+                  color: AppTheme.white,
                   child: Center(
                     child: CircularProgressIndicator(
                       color: AppTheme.primaryColor,

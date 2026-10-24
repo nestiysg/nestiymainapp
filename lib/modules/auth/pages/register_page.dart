@@ -160,7 +160,7 @@ class RegisterPage extends GetView<SignUpController> {
                                   fontSize: 15,
                                   color: country == null
                                       ? AppTheme.greyColor
-                                      : Colors.black,
+                                      : AppTheme.textColor,
                                 ),
                               ),
                             ),

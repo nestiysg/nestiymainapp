@@ -35,7 +35,7 @@ class RecurringDeleteDialog extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.white,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Column(

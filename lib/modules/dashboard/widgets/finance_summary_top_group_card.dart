@@ -83,10 +83,10 @@ class FinanceSummaryTopGroupCard extends StatelessWidget {
                 ),
                 Text(
                   _hasData ? groupName! : emptyText,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: Colors.black,
+                    color: AppTheme.textColor,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

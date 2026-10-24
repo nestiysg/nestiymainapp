@@ -16,6 +16,7 @@ import '../widgets/finance_items_empty_state.dart';
 import '../widgets/finance_items_list_header.dart';
 import '../widgets/recurring_delete_dialog.dart';
 import '../widgets/upcoming_item_row.dart';
+import '../../../shared/widgets/nestiy.dart';
 
 class FinanceItemsListPage extends GetView<FinanceItemsController> {
   const FinanceItemsListPage({super.key});
@@ -129,6 +130,13 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
               controller: controller.searchController,
               onSubmitted: (_) => controller.onSearchTap(),
             ),
+            const NestiyTip(
+              id: 'finance_items',
+              margin: EdgeInsets.fromLTRB(16, 0, 16, 8),
+              message:
+                  'Each day starts with its total. Tap a transaction to edit it, or swipe '
+                  'left to delete. The repeat icon at the top lists your recurring ones.',
+            ),
             const FinanceBudgetBanner(),
             const FinanceItemsListHeader(),
             Expanded(
@@ -172,7 +180,7 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
                         current.length +
                         (controller.hasMore.value ? 1 : 0),
                     separatorBuilder: (context, index) =>
-                        const Divider(height: 1, color: AppTheme.dividerColor),
+                        Divider(height: 1, color: AppTheme.dividerColor),
                     itemBuilder: (context, index) {
                       var i = index;
 
@@ -274,7 +282,7 @@ class _DayTotalRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = day.isExpense ? AppTheme.accentColor : const Color(0xFF15803D);
+    final color = day.isExpense ? AppTheme.accentColor : AppTheme.incomeColor;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),

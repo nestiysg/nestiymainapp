@@ -67,10 +67,10 @@ class _OutOfStockItemRow extends StatelessWidget {
               children: [
                 Text(
                   item.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: Colors.black,
+                    color: AppTheme.textColor,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

@@ -3,6 +3,8 @@ import 'api/api_client.dart';
 import 'modules/auth/services/auth_service.dart';
 import 'shared/services/push_notification_service.dart';
 import 'shared/services/storage_service.dart';
+import 'shared/services/theme_service.dart';
+import 'shared/services/tips_service.dart';
 import 'shared/services/data_change_service.dart';
 
 Future<void> initDependencies() async {
@@ -11,6 +13,10 @@ Future<void> initDependencies() async {
     () => StorageService().init(),
     permanent: true,
   );
+
+  // Light / dark theme (needs StorageService)
+  Get.put<ThemeService>(ThemeService().init(), permanent: true);
+  Get.put<TipsService>(TipsService().init(), permanent: true);
 
   // nestiy.com API and the signed-in account (restored from the phone's keychain)
   final api = Get.put<ApiClient>(ApiClient(), permanent: true);

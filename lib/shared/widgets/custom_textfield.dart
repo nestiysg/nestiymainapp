@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../theme/app_theme.dart';
 
 // ─────────────────────────────────────────────────────────────
 // CustomTextField
@@ -146,7 +147,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
               _obscureText
                   ? Icons.visibility_off_outlined
                   : Icons.visibility_outlined,
-              color: Colors.grey,
+              color: AppTheme.greyColor,
             ),
             onPressed: _toggleObscure,
           )
@@ -205,17 +206,17 @@ class _CustomTextFieldState extends State<CustomTextField> {
             labelStyle:
                 widget.labelStyle ??
                 TextStyle(
-                  color: Colors.grey.shade700,
+                  color: AppTheme.greyColor,
                   fontWeight: FontWeight.w500,
                 ),
             hintStyle:
-                widget.hintStyle ?? TextStyle(color: Colors.grey.shade500),
+                widget.hintStyle ?? TextStyle(color: AppTheme.greyTint1),
             helperStyle: widget.helperStyle,
             errorStyle: widget.errorStyle,
 
             // Fill
             filled: widget.filled,
-            fillColor: widget.fillColor ?? Colors.white,
+            fillColor: widget.fillColor ?? AppTheme.white,
 
             // Content padding
             contentPadding:
@@ -227,7 +228,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
             enabledBorder: OutlineInputBorder(
               borderRadius: radius,
               borderSide: BorderSide(
-                color: widget.borderColor ?? Colors.grey.shade300,
+                color: widget.borderColor ?? AppTheme.dividerColor,
                 width: widget.borderWidth,
               ),
             ),
@@ -255,7 +256,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
             disabledBorder: OutlineInputBorder(
               borderRadius: radius,
               borderSide: BorderSide(
-                color: Colors.grey.shade200,
+                color: AppTheme.dividerColor,
                 width: widget.borderWidth,
               ),
             ),

@@ -16,7 +16,7 @@ class FinanceGroupBudgetCard extends GetView<CreateFinanceGroupController> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
+        color: AppTheme.greyTint2,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppTheme.dividerColor),
       ),

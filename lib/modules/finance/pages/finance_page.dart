@@ -10,6 +10,7 @@ import '../widgets/finance_custom_range_chip.dart';
 import '../widgets/finance_groups_section.dart';
 import '../widgets/finance_period_nav_strip.dart';
 import '../widgets/finance_period_selector.dart';
+import '../../../shared/widgets/nestiy.dart';
 
 class FinancePage extends GetView<FinanceController> {
   const FinancePage({super.key});
@@ -49,13 +50,13 @@ class FinancePage extends GetView<FinanceController> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Finances',
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w700,
-                            color: Colors.black,
+                            color: AppTheme.textColor,
                           ),
                         ),
                       ),
@@ -76,6 +77,14 @@ class FinancePage extends GetView<FinanceController> {
                 const FinancePeriodNavStrip(),
                 const FinanceCustomRangeChip(),
                 const SizedBox(height: 8),
+                const NestiyTip(
+                  id: 'finance_groups',
+                  pose: NestiyPose.pointing,
+                  margin: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  message:
+                      'Each group is a budget for spending or a target for income. Tap a group '
+                      'to add transactions. Press and hold a group to drag it into your own order.',
+                ),
 
                 // Alert Card
                 Obx(
@@ -120,34 +129,14 @@ class _FinanceEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.account_balance_wallet_outlined,
-              size: 56,
-              color: AppTheme.greyTint1,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'No finance groups yet',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.greyColor,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Tap the folder icon above to start tracking a budget or target.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AppTheme.greyTint1),
-            ),
-          ],
-        ),
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 24),
+      child: NestiyMessage(
+        pose: NestiyPose.sleeping,
+        title: 'No budgets yet',
+        message:
+            'Tap the folder icon at the top to create a group: an expense budget '
+            '(like Food or Transport) or an income target (like Salary).',
       ),
     );
   }

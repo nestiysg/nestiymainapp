@@ -27,6 +27,7 @@ import '../modules/items/bindings/add_item_binding.dart';
 import '../modules/items/pages/add_item_page.dart';
 import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/home_page.dart';
+import '../modules/onboarding/onboarding_page.dart';
 import '../modules/profile_settings/bindings/profile_settings_binding.dart';
 import '../modules/profile_settings/pages/profile_settings_page.dart';
 import '../modules/delete_account/bindings/delete_account_binding.dart';
@@ -53,6 +54,11 @@ abstract class AppPages {
       name: Routes.LOGIN,
       page: () => const LoginPage(),
       binding: AuthBinding(),
+    ),
+    GetPage(
+      name: Routes.ONBOARDING,
+      page: () => const OnboardingPage(),
+      transition: Transition.fadeIn,
     ),
     GetPage(
       name: Routes.MOVE_ACCOUNT,

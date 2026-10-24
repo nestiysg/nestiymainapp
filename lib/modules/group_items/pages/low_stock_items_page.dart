@@ -53,7 +53,7 @@ class LowStockItemsPage extends GetView<GroupItemsController> {
         }
 
         if (lowStockItems.isEmpty) {
-          return const GroupItemsEmptyState(isSearchFiltered: false);
+          return const GroupItemsEmptyState(isSearchFiltered: false, allStocked: true);
         }
 
         return Column(
@@ -130,7 +130,7 @@ class LowStockItemsPage extends GetView<GroupItemsController> {
                     );
                   },
                   separatorBuilder: (context, index) =>
-                      const Divider(height: 1, color: AppTheme.dividerColor),
+                      Divider(height: 1, color: AppTheme.dividerColor),
                 ),
               ),
             ),

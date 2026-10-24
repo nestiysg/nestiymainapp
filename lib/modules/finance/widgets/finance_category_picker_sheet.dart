@@ -29,8 +29,8 @@ class _FinanceCategoryGridSheet extends StatelessWidget {
 
     return Container(
       constraints: BoxConstraints(maxHeight: screenHeight * 0.75),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppTheme.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(
@@ -41,7 +41,7 @@ class _FinanceCategoryGridSheet extends StatelessWidget {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.grey.shade300,
+              color: AppTheme.dividerColor,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -59,7 +59,7 @@ class _FinanceCategoryGridSheet extends StatelessWidget {
                   onTap: () => Navigator.pop(context),
                   child: Icon(
                     Icons.close_rounded,
-                    color: Colors.grey.shade500,
+                    color: AppTheme.greyTint1,
                     size: 22,
                   ),
                 ),
@@ -67,7 +67,7 @@ class _FinanceCategoryGridSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          Divider(height: 1, color: Colors.grey.shade200),
+          Divider(height: 1, color: AppTheme.dividerColor),
           Flexible(
             child: GridView.builder(
               padding: const EdgeInsets.all(12),

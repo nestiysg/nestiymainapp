@@ -75,13 +75,13 @@ class FinanceGroupsSection extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Groups',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: Colors.black,
+                    color: AppTheme.textColor,
                   ),
                 ),
               ),
@@ -230,10 +230,10 @@ class _GroupCard extends StatelessWidget {
                     children: [
                       Text(
                         summary.group.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: Colors.black,
+                          color: AppTheme.textColor,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -405,10 +405,10 @@ class _ShimmerBoxState extends State<_ShimmerBox>
           shaderCallback: (bounds) => LinearGradient(
             begin: Alignment(start, 0),
             end: Alignment(end, 0),
-            colors: const [
-              Color(0xFFEAEAEA),
-              Color(0xFFF5F5F5),
-              Color(0xFFEAEAEA),
+            colors: [
+              AppTheme.dividerColor,
+              AppTheme.greyTint2,
+              AppTheme.dividerColor,
             ],
             stops: const [0.1, 0.45, 0.9],
           ).createShader(bounds),
@@ -417,7 +417,7 @@ class _ShimmerBoxState extends State<_ShimmerBox>
             width: widget.width,
             height: widget.height,
             decoration: BoxDecoration(
-              color: const Color(0xFFEAEAEA),
+              color: AppTheme.dividerColor,
               borderRadius: BorderRadius.circular(widget.radius),
             ),
           ),

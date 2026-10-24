@@ -10,6 +10,8 @@ import '../widgets/finance_summary_section.dart';
 import '../widgets/finance_summary_shimmer.dart';
 import '../widgets/grocery_summary_section.dart';
 import '../widgets/grocery_summary_shimmer.dart';
+import '../../../shared/widgets/nestiy.dart';
+import '../../auth/services/auth_service.dart';
 
 class DashboardPage extends GetView<DashboardController> {
   const DashboardPage({super.key});
@@ -52,16 +54,24 @@ class DashboardPage extends GetView<DashboardController> {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: const Text(
+                        child: Text(
                           'Nestiy',
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w700,
-                            color: Colors.black,
+                            color: AppTheme.textColor,
                           ),
                         ),
                       ),
                     ],
+                  ),
+                ),
+
+                // Nestiy says hello and what needs attention.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: _NestiyGreeting(
+                    onTap: () => navController.changePage(1),
                   ),
                 ),
 
@@ -142,11 +152,7 @@ class _GroceryEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.inventory_2_outlined,
-            size: 40,
-            color: AppTheme.greyTint1,
-          ),
+          const NestiyImage(NestiyPose.sleeping, size: 84),
           const SizedBox(height: 10),
           Text(
             'No grocery items yet',
@@ -190,11 +196,7 @@ class _FinanceEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.account_balance_wallet_outlined,
-            size: 40,
-            color: AppTheme.greyTint1,
-          ),
+          const NestiyImage(NestiyPose.sleeping, size: 84),
           const SizedBox(height: 10),
           Text(
             'No finance groups yet',
@@ -213,5 +215,76 @@ class _FinanceEmptyState extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Nestiy greets the person and says whether anything is running low.
+class _NestiyGreeting extends GetView<DashboardController> {
+  const _NestiyGreeting({required this.onTap});
+
+  final VoidCallback onTap;
+
+  String get _greeting {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = Get.find<AuthService>();
+    return Obx(() {
+      final name = (auth.user.value?.displayName ?? '').split(' ').first;
+      final low = controller.lowStockCount.value;
+      final total = controller.totalItemsCount.value;
+      final String message;
+      final NestiyPose pose;
+      if (controller.isLoading.value && total == 0) {
+        message = 'Let me check your home…';
+        pose = NestiyPose.thinking;
+      } else if (total == 0) {
+        message = 'I’m Nestiy, your home helper. Start by adding a grocery group, and I’ll watch your stock for you.';
+        pose = NestiyPose.hello;
+      } else if (low > 0) {
+        message = low == 1
+            ? '1 item is running low. Tap to see your shopping list.'
+            : '$low items are running low. Tap to see your shopping list.';
+        pose = NestiyPose.pointing;
+      } else {
+        message = 'Everything is stocked. Nice work!';
+        pose = NestiyPose.wink;
+      }
+      return Material(
+        color: AppTheme.soft(AppTheme.primaryColor, 0.10),
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 6, 16, 6),
+            child: Row(
+              children: [
+                NestiyImage(pose, size: 76, float: true),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name.isEmpty ? '$_greeting!' : '$_greeting, $name!',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textColor),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(message, style: TextStyle(fontSize: 13, height: 1.4, color: AppTheme.greyColor)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    });
   }
 }

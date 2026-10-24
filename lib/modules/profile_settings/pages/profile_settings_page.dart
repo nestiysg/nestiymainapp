@@ -27,9 +27,9 @@ class ProfileSettingsPage extends GetView<ProfileSettingsController> {
               headerText: 'Name',
               controller: controller.nameController,
               hint: 'Enter your name',
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.person_outline_rounded,
-                color: Color(0xFF94A3B8),
+                color: AppTheme.greyTint1,
               ),
               validator: controller.validateName,
             ),
@@ -38,9 +38,9 @@ class ProfileSettingsPage extends GetView<ProfileSettingsController> {
               headerText: 'Email',
               controller: controller.emailController,
               enabled: false,
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.mail_outline_rounded,
-                color: Color(0xFF94A3B8),
+                color: AppTheme.greyTint1,
               ),
             ),
             const SizedBox(height: 18),
@@ -72,7 +72,7 @@ class ProfileSettingsPage extends GetView<ProfileSettingsController> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.public_outlined, color: Color(0xFF94A3B8)),
+                      Icon(Icons.public_outlined, color: AppTheme.greyTint1),
                       const SizedBox(width: 12),
                       if (country != null) ...[
                         Text(
@@ -88,7 +88,7 @@ class ProfileSettingsPage extends GetView<ProfileSettingsController> {
                             fontSize: 15,
                             color: country == null
                                 ? AppTheme.greyColor
-                                : Colors.black,
+                                : AppTheme.textColor,
                           ),
                         ),
                       ),
@@ -107,9 +107,9 @@ class ProfileSettingsPage extends GetView<ProfileSettingsController> {
               controller: controller.newPasswordController,
               hint: 'Enter new password',
               obscureText: true,
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.lock_outline_rounded,
-                color: Color(0xFF94A3B8),
+                color: AppTheme.greyTint1,
               ),
               validator: controller.validateNewPassword,
             ),
@@ -119,9 +119,9 @@ class ProfileSettingsPage extends GetView<ProfileSettingsController> {
               controller: controller.confirmPasswordController,
               hint: 'Re-enter new password',
               obscureText: true,
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.lock_reset_outlined,
-                color: Color(0xFF94A3B8),
+                color: AppTheme.greyTint1,
               ),
               validator: controller.validateConfirmPassword,
             ),

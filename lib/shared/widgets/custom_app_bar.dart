@@ -62,7 +62,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
               child: Text(
                 widget.title!,
                 style: Theme.of(context).textTheme.headlineMedium!.copyWith(
-                  color: Colors.black,
+                  color: AppTheme.textColor,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -82,7 +82,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
                   ),
                   child: InkWell(
                     onTap: () => widget.leadingOnTap!(),
-                    child: Icon(widget.leadingIcon!, color: Colors.black),
+                    child: Icon(widget.leadingIcon!, color: AppTheme.textColor),
                   ),
                 ),
               ],

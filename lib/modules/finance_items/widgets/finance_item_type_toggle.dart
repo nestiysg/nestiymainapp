@@ -50,7 +50,7 @@ class FinanceItemTypeToggle extends GetView<AddFinanceItemController> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: selected ? Colors.black87 : AppTheme.greyColor,
+                      color: selected ? AppTheme.textColor : AppTheme.greyColor,
                     ),
                   ),
                 ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/app_theme.dart';
+
 Future<bool> showCustomConfirmDialog({
   required BuildContext context,
   required String title,
@@ -23,7 +25,7 @@ Future<bool> showCustomConfirmDialog({
           onPressed: () => Navigator.of(ctx).pop(true),
           child: Text(
             confirmText,
-            style: TextStyle(color: confirmTextColor ?? Colors.black87),
+            style: TextStyle(color: confirmTextColor ?? AppTheme.textColor),
           ),
         ),
       ],

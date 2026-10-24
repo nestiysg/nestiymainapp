@@ -14,6 +14,7 @@ import '../widgets/finance_item_recurring_section.dart';
 import '../widgets/finance_item_save_button.dart';
 import '../widgets/finance_item_type_toggle.dart';
 import '../widgets/finance_item_value_field.dart';
+import '../../../shared/widgets/nestiy.dart';
 
 class AddFinanceItemPage extends GetView<AddFinanceItemController> {
   const AddFinanceItemPage({super.key});
@@ -39,6 +40,13 @@ class AddFinanceItemPage extends GetView<AddFinanceItemController> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: const [
+                      NestiyTip(
+                        id: 'add_finance_item',
+                        margin: EdgeInsets.only(bottom: 16),
+                        message:
+                            'Bills and salary that repeat? Turn on Recurring and I’ll add them for '
+                            'you every week, month or year. You can also attach a photo of the bill.',
+                      ),
                       FinanceItemTypeToggle(),
                       SizedBox(height: 20),
                       FinanceItemGroupField(),

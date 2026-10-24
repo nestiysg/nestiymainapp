@@ -28,12 +28,12 @@ class FinanceSummarySection extends GetView<FinanceController> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Finances',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: Colors.black,
+                  color: AppTheme.textColor,
                 ),
               ),
               GestureDetector(

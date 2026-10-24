@@ -33,14 +33,14 @@ class SettingsActionTile extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black87,
+                      color: AppTheme.textColor,
                     ),
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   color: AppTheme.greyColor,
                   size: 24,
@@ -49,7 +49,7 @@ class SettingsActionTile extends StatelessWidget {
             ),
           ),
         ),
-        if (showDivider) const Divider(height: 1, color: AppTheme.dividerColor),
+        if (showDivider) Divider(height: 1, color: AppTheme.dividerColor),
       ],
     );
   }

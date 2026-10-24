@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/app_theme.dart';
 
 // ─────────────────────────────────────────────────────────────
 // CustomSearchableDropdownField<T>
@@ -91,7 +92,7 @@ class CustomSearchableDropdownField<T> extends StatelessWidget {
 
     final effectiveBorderColor = hasError
         ? (errorBorderColor ?? theme.colorScheme.error)
-        : (borderColor ?? Colors.grey.shade300);
+        : (borderColor ?? AppTheme.dividerColor);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,7 +112,7 @@ class CustomSearchableDropdownField<T> extends StatelessWidget {
           _LoadingField(
             radius: radius,
             fillColor: fillColor,
-            borderColor: borderColor ?? Colors.grey.shade300,
+            borderColor: borderColor ?? AppTheme.dividerColor,
             borderWidth: borderWidth,
           )
         else
@@ -125,11 +126,11 @@ class CustomSearchableDropdownField<T> extends StatelessWidget {
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
                 color: enabled
-                    ? (fillColor ?? Colors.white)
-                    : Colors.grey.shade100,
+                    ? (fillColor ?? AppTheme.white)
+                    : AppTheme.greyTint2,
                 borderRadius: radius,
                 border: Border.all(
-                  color: enabled ? effectiveBorderColor : Colors.grey.shade200,
+                  color: enabled ? effectiveBorderColor : AppTheme.dividerColor,
                   width: borderWidth,
                 ),
               ),
@@ -142,14 +143,14 @@ class CustomSearchableDropdownField<T> extends StatelessWidget {
                           ? (valueStyle ?? const TextStyle(fontSize: 15))
                           : (hintStyle ??
                                 TextStyle(
-                                  color: Colors.grey.shade500,
+                                  color: AppTheme.greyTint1,
                                   fontSize: 15,
                                 )),
                     ),
                   ),
                   Icon(
                     Icons.keyboard_arrow_down_rounded,
-                    color: Colors.grey.shade600,
+                    color: AppTheme.greyColor,
                     size: 22,
                   ),
                 ],
@@ -197,7 +198,7 @@ class _LoadingField extends StatelessWidget {
     return Container(
       height: 52,
       decoration: BoxDecoration(
-        color: fillColor ?? Colors.white,
+        color: fillColor ?? AppTheme.white,
         borderRadius: radius,
         border: Border.all(color: borderColor, width: borderWidth),
       ),
@@ -283,8 +284,8 @@ class _SearchSheetState<T> extends State<_SearchSheet<T>> {
         maxHeight: screenHeight * 0.72,
         minHeight: screenHeight * 0.4,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppTheme.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       padding: EdgeInsets.only(bottom: viewInsets.bottom),
@@ -297,7 +298,7 @@ class _SearchSheetState<T> extends State<_SearchSheet<T>> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.grey.shade300,
+              color: AppTheme.dividerColor,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -320,7 +321,7 @@ class _SearchSheetState<T> extends State<_SearchSheet<T>> {
                   onTap: () => Navigator.pop(context),
                   child: Icon(
                     Icons.close_rounded,
-                    color: Colors.grey.shade500,
+                    color: AppTheme.greyTint1,
                     size: 22,
                   ),
                 ),
@@ -337,14 +338,14 @@ class _SearchSheetState<T> extends State<_SearchSheet<T>> {
               autofocus: true,
               decoration: InputDecoration(
                 hintText: widget.searchHint,
-                hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                hintStyle: TextStyle(color: AppTheme.greyTint1, fontSize: 14),
                 prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: Colors.grey.shade500,
+                  color: AppTheme.greyTint1,
                   size: 20,
                 ),
                 filled: true,
-                fillColor: Colors.grey.shade100,
+                fillColor: AppTheme.greyTint2,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
@@ -368,7 +369,7 @@ class _SearchSheetState<T> extends State<_SearchSheet<T>> {
             ),
           ),
           const SizedBox(height: 12),
-          Divider(height: 1, color: Colors.grey.shade200),
+          Divider(height: 1, color: AppTheme.dividerColor),
 
           // ── Results ────────────────────────────────────────
           Flexible(
@@ -381,13 +382,13 @@ class _SearchSheetState<T> extends State<_SearchSheet<T>> {
                         Icon(
                           Icons.search_off_rounded,
                           size: 44,
-                          color: Colors.grey.shade400,
+                          color: AppTheme.greyTint1,
                         ),
                         const SizedBox(height: 12),
                         Text(
                           'No results found',
                           style: TextStyle(
-                            color: Colors.grey.shade500,
+                            color: AppTheme.greyTint1,
                             fontSize: 14,
                           ),
                         ),
@@ -398,7 +399,7 @@ class _SearchSheetState<T> extends State<_SearchSheet<T>> {
                     shrinkWrap: true,
                     itemCount: _filtered.length,
                     separatorBuilder: (_, __) =>
-                        Divider(height: 1, color: Colors.grey.shade100),
+                        Divider(height: 1, color: AppTheme.greyTint2),
                     itemBuilder: (context, index) {
                       final item = _filtered[index];
                       final label = widget.displayStringForOption(item);

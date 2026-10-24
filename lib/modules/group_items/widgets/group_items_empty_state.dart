@@ -1,47 +1,34 @@
 import 'package:flutter/material.dart';
 
-import '../../../../theme/app_theme.dart';
+import '../../../../shared/widgets/nestiy.dart';
 
 class GroupItemsEmptyState extends StatelessWidget {
-  const GroupItemsEmptyState({super.key, required this.isSearchFiltered});
+  const GroupItemsEmptyState({super.key, required this.isSearchFiltered, this.allStocked = false});
 
   final bool isSearchFiltered;
 
+  /// For low-stock lists: nothing is running low.
+  final bool allStocked;
+
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              isSearchFiltered
-                  ? Icons.search_off_rounded
-                  : Icons.inventory_2_outlined,
-              size: 56,
-              color: AppTheme.greyTint1,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              isSearchFiltered ? 'No items match your search' : 'No items yet',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.greyColor,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 6),
-            if (!isSearchFiltered)
-              Text(
-                'Add items to this group to manage inventory',
-                style: TextStyle(fontSize: 13, color: AppTheme.greyTint1),
-                textAlign: TextAlign.center,
-              ),
-          ],
-        ),
-      ),
-    );
+    if (allStocked) {
+      return const NestiyMessage(
+        pose: NestiyPose.celebrate,
+        title: 'Everything is stocked!',
+        message: 'Nothing is running low. I’ll let you know when something drops to its limit.',
+      );
+    }
+    return isSearchFiltered
+        ? const NestiyMessage(
+            pose: NestiyPose.thinking,
+            title: 'No items match your search',
+            message: 'Try the start of the item name, or scan its QR code.',
+          )
+        : const NestiyMessage(
+            pose: NestiyPose.sleeping,
+            title: 'No items yet',
+            message: 'Tap + to add an item. Set a low-stock limit and I’ll remind you when it runs low.',
+          );
   }
 }

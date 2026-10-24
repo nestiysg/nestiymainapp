@@ -16,7 +16,7 @@ class FinanceItemRecurringSection extends GetView<AddFinanceItemController> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
+        color: AppTheme.greyTint2,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppTheme.dividerColor),
       ),

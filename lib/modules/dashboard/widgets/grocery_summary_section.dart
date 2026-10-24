@@ -25,12 +25,12 @@ class GrocerySummarySection extends GetView<DashboardController> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Groceries',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: Colors.black,
+                  color: AppTheme.textColor,
                 ),
               ),
               GestureDetector(

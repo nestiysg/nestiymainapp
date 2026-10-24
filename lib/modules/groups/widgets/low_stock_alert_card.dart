@@ -55,7 +55,7 @@ class LowStockAlertCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppTheme.white,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -70,10 +70,10 @@ class LowStockAlertCard extends StatelessWidget {
           // Title with count
           Text(
             '$lowStockCount Items Low Stock',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: Colors.black,
+              color: AppTheme.textColor,
             ),
           ),
 
@@ -133,7 +133,7 @@ class _LowStockItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.white,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -153,10 +153,10 @@ class _LowStockItem extends StatelessWidget {
               children: [
                 Text(
                   item.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Colors.black,
+                    color: AppTheme.textColor,
                   ),
                 ),
                 const SizedBox(height: 4),

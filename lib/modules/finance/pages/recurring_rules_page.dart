@@ -8,6 +8,7 @@ import '../../finance_items/models/finance_recurring_rule_model.dart';
 import '../controllers/finance_controller.dart';
 import '../models/finance_group_model.dart';
 import '../widgets/edit_recurring_rule_sheet.dart';
+import '../../../shared/widgets/nestiy.dart';
 
 String _money(double amount, String currency) =>
     '$currency ${NumberFormat('#,##0.00').format(amount)}';
@@ -101,32 +102,12 @@ class RecurringRulesPage extends GetView<FinanceController> {
                   .toList();
 
         if (rules.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.event_repeat_outlined,
-                    size: 48,
-                    color: AppTheme.greyTint1,
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'No recurring rules',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Turn "Recurring" on when adding or editing a '
-                    'transaction to see it here.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, color: AppTheme.greyColor),
-                  ),
-                ],
-              ),
-            ),
+          return const NestiyMessage(
+            pose: NestiyPose.sleeping,
+            title: 'No recurring transactions',
+            message:
+                'Turn on "Recurring" when you add a bill or salary, and I’ll add '
+                'it for you every week, month or year.',
           );
         }
 
@@ -134,7 +115,7 @@ class RecurringRulesPage extends GetView<FinanceController> {
           padding: const EdgeInsets.symmetric(vertical: 8),
           itemCount: rules.length,
           separatorBuilder: (context, index) =>
-              const Divider(height: 1, color: AppTheme.dividerColor),
+              Divider(height: 1, color: AppTheme.dividerColor),
           itemBuilder: (context, index) {
             final rule = rules[index];
             return Dismissible(
@@ -167,7 +148,7 @@ class _RecurringRuleRow extends StatelessWidget {
     final isExpense = rule.type == FinanceGroupType.expenses;
     final amountColor = isExpense
         ? AppTheme.accentColor
-        : const Color(0xFF15803D);
+        : AppTheme.incomeColor;
     final title = (rule.note ?? '').trim().isNotEmpty
         ? rule.note!.trim()
         : rule.groupName;

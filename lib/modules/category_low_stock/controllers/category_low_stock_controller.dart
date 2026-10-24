@@ -187,7 +187,7 @@ class CategoryLowStockController extends GetxController {
                   padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
                   child: Text.rich(
                     TextSpan(
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         height: 1.5,
                         color: AppTheme.greyColor,
@@ -196,9 +196,9 @@ class CategoryLowStockController extends GetxController {
                         const TextSpan(text: 'This will set the quantity of '),
                         TextSpan(
                           text: '"${item.name}"',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
-                            color: Colors.black87,
+                            color: AppTheme.textColor,
                           ),
                         ),
                         const TextSpan(text: ' to '),

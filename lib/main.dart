@@ -7,6 +7,7 @@ import 'app_bindings.dart';
 import 'routes/routes.dart';
 import 'theme/theme.dart';
 import 'shared/constants/app_constants.dart';
+import 'shared/services/theme_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +32,8 @@ class MyApp extends StatelessWidget {
 
       // Themes
       theme: AppTheme.lightTheme,
-      themeMode: ThemeMode.light,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: Get.find<ThemeService>().mode.value,
 
       // Routing
       initialRoute: AppPages.initial,

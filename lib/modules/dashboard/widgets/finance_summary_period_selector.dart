@@ -56,7 +56,7 @@ class FinanceSummaryPeriodSelector extends GetView<FinanceController> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: selected ? Colors.black87 : AppTheme.greyColor,
+                      color: selected ? AppTheme.textColor : AppTheme.greyColor,
                     ),
                   ),
                 ),

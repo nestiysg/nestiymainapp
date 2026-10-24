@@ -5,6 +5,7 @@ abstract class Paths {
   static const String SPLASH = '/splash';
   static const String LOGIN = '/login';
   static const String MOVE_ACCOUNT = '/move-account';
+  static const String ONBOARDING = '/onboarding';
   static const String REGISTER = '/register';
   static const String FORGOT_PASSWORD = '/forgot-password';
   static const String HOME = '/home';
@@ -34,6 +35,7 @@ abstract class Routes {
   static const String SPLASH = Paths.SPLASH;
   static const String LOGIN = Paths.LOGIN;
   static const String MOVE_ACCOUNT = Paths.MOVE_ACCOUNT;
+  static const String ONBOARDING = Paths.ONBOARDING;
   static const String REGISTER = Paths.REGISTER;
   static const String FORGOT_PASSWORD = Paths.FORGOT_PASSWORD;
   static const String HOME = Paths.HOME;

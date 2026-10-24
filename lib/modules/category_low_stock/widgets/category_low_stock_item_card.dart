@@ -20,7 +20,7 @@ class CategoryLowStockItemCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -46,7 +46,7 @@ class CategoryLowStockItemCard extends StatelessWidget {
                     children: [
                       Text(
                         (item.groupName ?? item.groupCode).toUpperCase(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: AppTheme.greyColor,
@@ -64,7 +64,7 @@ class CategoryLowStockItemCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         'Stock: ${item.currentStock} / ${item.lowStockLimit} Limit',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: AppTheme.greyColor,
                         ),
@@ -78,7 +78,7 @@ class CategoryLowStockItemCard extends StatelessWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppTheme.white,
                     border: Border.all(
                       color: AppTheme.primaryColor.withValues(alpha: 0.18),
                     ),
@@ -213,7 +213,7 @@ class _AskNestiyButton extends StatelessWidget {
               height: 46,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.white,
                 borderRadius: BorderRadius.circular(11),
                 border: Border.all(color: _goldColor, width: 2),
               ),

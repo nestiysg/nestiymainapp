@@ -66,8 +66,8 @@ class _CurrencySearchSheetState extends State<_CurrencySearchSheet> {
         maxHeight: screenHeight * 0.8,
         minHeight: screenHeight * 0.8,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppTheme.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       padding: EdgeInsets.only(bottom: viewInsets.bottom),
@@ -79,7 +79,7 @@ class _CurrencySearchSheetState extends State<_CurrencySearchSheet> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.grey.shade300,
+              color: AppTheme.dividerColor,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -97,7 +97,7 @@ class _CurrencySearchSheetState extends State<_CurrencySearchSheet> {
                   onTap: () => Navigator.pop(context),
                   child: Icon(
                     Icons.close_rounded,
-                    color: Colors.grey.shade500,
+                    color: AppTheme.greyTint1,
                     size: 22,
                   ),
                 ),
@@ -112,14 +112,14 @@ class _CurrencySearchSheetState extends State<_CurrencySearchSheet> {
               autofocus: true,
               decoration: InputDecoration(
                 hintText: 'Search currency or country',
-                hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                hintStyle: TextStyle(color: AppTheme.greyTint1, fontSize: 14),
                 prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: Colors.grey.shade500,
+                  color: AppTheme.greyTint1,
                   size: 20,
                 ),
                 filled: true,
-                fillColor: Colors.grey.shade100,
+                fillColor: AppTheme.greyTint2,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
@@ -143,7 +143,7 @@ class _CurrencySearchSheetState extends State<_CurrencySearchSheet> {
             ),
           ),
           const SizedBox(height: 12),
-          Divider(height: 1, color: Colors.grey.shade200),
+          Divider(height: 1, color: AppTheme.dividerColor),
           Flexible(
             child: _filtered.isEmpty
                 ? Padding(
@@ -154,13 +154,13 @@ class _CurrencySearchSheetState extends State<_CurrencySearchSheet> {
                         Icon(
                           Icons.search_off_rounded,
                           size: 44,
-                          color: Colors.grey.shade400,
+                          color: AppTheme.greyTint1,
                         ),
                         const SizedBox(height: 12),
                         Text(
                           'No currencies found',
                           style: TextStyle(
-                            color: Colors.grey.shade500,
+                            color: AppTheme.greyTint1,
                             fontSize: 14,
                           ),
                         ),
@@ -171,7 +171,7 @@ class _CurrencySearchSheetState extends State<_CurrencySearchSheet> {
                     shrinkWrap: true,
                     itemCount: _filtered.length,
                     separatorBuilder: (_, __) =>
-                        Divider(height: 1, color: Colors.grey.shade100),
+                        Divider(height: 1, color: AppTheme.greyTint2),
                     itemBuilder: (context, index) {
                       final currency = _filtered[index];
                       final isSelected = currency == widget.selected;

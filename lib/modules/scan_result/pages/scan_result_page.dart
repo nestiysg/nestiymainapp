@@ -34,7 +34,7 @@ class ScanResultPage extends GetView<ScanResultController> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.inventory_2_outlined,
                       size: 56,
                       color: AppTheme.greyColor,
@@ -48,7 +48,7 @@ class ScanResultPage extends GetView<ScanResultController> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'The item from this notification is unavailable.',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 14, color: AppTheme.greyColor),
@@ -128,7 +128,7 @@ class ScanResultPage extends GetView<ScanResultController> {
                     children: [
                       Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppTheme.white,
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
@@ -170,9 +170,9 @@ class ScanResultPage extends GetView<ScanResultController> {
                                         const SizedBox(height: 4),
                                         Text(
                                           'ID: #${controller.scannedItem.itemCode}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 13,
-                                            color: Color(0xFF6C757D),
+                                            color: AppTheme.greyColor,
                                           ),
                                         ),
                                       ],
@@ -204,7 +204,7 @@ class ScanResultPage extends GetView<ScanResultController> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        const Text(
+                                        Text(
                                           'GROUP',
                                           style: TextStyle(
                                             fontSize: 12,
@@ -248,7 +248,7 @@ class ScanResultPage extends GetView<ScanResultController> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        const Text(
+                                        Text(
                                           'CURRENT QTY',
                                           style: TextStyle(
                                             fontSize: 12,
@@ -281,10 +281,10 @@ class ScanResultPage extends GetView<ScanResultController> {
                                                     .scannedItem
                                                     .unit
                                                     .capitalizeFirst,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   fontSize: 14,
                                                   fontWeight: FontWeight.w500,
-                                                  color: Color(0xFF6C757D),
+                                                  color: AppTheme.greyColor,
                                                 ),
                                               ),
                                             ],
@@ -305,7 +305,7 @@ class ScanResultPage extends GetView<ScanResultController> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
+                                  Text(
                                     'STOCK LEVEL',
                                     style: TextStyle(
                                       fontSize: 12,
@@ -321,14 +321,14 @@ class ScanResultPage extends GetView<ScanResultController> {
                                     children: [
                                       Text(
                                         'Limit: ${controller.scannedItem.lowStockLimit}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
                                           color: AppTheme.greyColor,
                                         ),
                                       ),
                                       Text(
                                         'Quantity: ${controller.scannedItem.currentStock}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
                                           color: AppTheme.greyColor,
                                         ),
@@ -344,7 +344,7 @@ class ScanResultPage extends GetView<ScanResultController> {
                                         controller.scannedItem.lowStockLimit,
                                       ),
                                       minHeight: 6,
-                                      backgroundColor: const Color(0xFFE9ECEF),
+                                      backgroundColor: AppTheme.greyTint2,
                                       valueColor: AlwaysStoppedAnimation<Color>(
                                         controller.scannedItem.lowStockLimit <
                                                 controller
@@ -369,21 +369,21 @@ class ScanResultPage extends GetView<ScanResultController> {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text(
+                                  Text(
                                     'Last updated',
                                     style: TextStyle(
                                       fontSize: 13,
-                                      color: Color(0xFF6C757D),
+                                      color: AppTheme.greyColor,
                                     ),
                                   ),
                                   Text(
                                     DateFormat(
                                       'MMM d, yyyy, h:mm a',
                                     ).format(controller.scannedItem.updatedAt),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500,
-                                      color: Color(0xFF6C757D),
+                                      color: AppTheme.greyColor,
                                     ),
                                   ),
                                 ],

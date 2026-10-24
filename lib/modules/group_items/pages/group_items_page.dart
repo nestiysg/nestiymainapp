@@ -9,6 +9,7 @@ import '../controllers/group_items_controller.dart';
 import '../../items/models/item_model.dart';
 import '../widgets/group_item_card.dart';
 import '../widgets/group_items_empty_state.dart';
+import '../../../shared/widgets/nestiy.dart';
 
 class GroupItemsPage extends GetView<GroupItemsController> {
   const GroupItemsPage({super.key});
@@ -157,6 +158,13 @@ class GroupItemsPage extends GetView<GroupItemsController> {
                   vertical: 12,
                 ),
               ),
+            ),
+            const NestiyTip(
+              id: 'group_items',
+              margin: EdgeInsets.fromLTRB(16, 0, 16, 12),
+              message:
+                  'Tap an item to change its stock, or scan its QR code from the Scan tab. '
+                  'Swipe left to delete. Items at their limit show up in Alerts.',
             ),
             _buildLowStockAlert(),
 
@@ -314,7 +322,7 @@ class GroupItemsPage extends GetView<GroupItemsController> {
                       );
                     },
                     separatorBuilder: (context, index) =>
-                        const Divider(height: 1, color: AppTheme.dividerColor),
+                        Divider(height: 1, color: AppTheme.dividerColor),
                   ),
                 );
               }),

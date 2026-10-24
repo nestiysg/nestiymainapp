@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../finance/models/finance_group_model.dart';
 import '../../finance/models/finance_period.dart';
 import '../controllers/finance_items_controller.dart';
+import '../../../theme/app_theme.dart';
 
 String _money(double amount, String currency) =>
     '$currency ${NumberFormat('#,##0.00').format(amount)}';
@@ -28,7 +29,7 @@ class FinanceBudgetBanner extends GetView<FinanceItemsController> {
 
   static const _okBg = Color(0xFFF0FDF4);
   static const _okBorder = Color(0xFFBBF7D0);
-  static const _okAccent = Color(0xFF15803D);
+  static Color get _okAccent => AppTheme.incomeColor;
   static const _okTitle = Color(0xFF14532D);
   static const _okSubtitle = Color(0xFF3F7A4E);
 
@@ -170,8 +171,8 @@ class FinanceBudgetBanner extends GetView<FinanceItemsController> {
 class _FinanceBudgetBannerShimmer extends StatelessWidget {
   const _FinanceBudgetBannerShimmer();
 
-  static const _bg = Color(0xFFF3F4F6);
-  static const _border = Color(0xFFE5E7EB);
+  static Color get _bg => AppTheme.greyTint2;
+  static Color get _border => AppTheme.dividerColor;
 
   @override
   Widget build(BuildContext context) {
@@ -267,10 +268,10 @@ class _ShimmerBoxState extends State<_ShimmerBox>
           shaderCallback: (bounds) => LinearGradient(
             begin: Alignment(start, 0),
             end: Alignment(end, 0),
-            colors: const [
-              Color(0xFFEAEAEA),
-              Color(0xFFF5F5F5),
-              Color(0xFFEAEAEA),
+            colors: [
+              AppTheme.dividerColor,
+              AppTheme.greyTint2,
+              AppTheme.dividerColor,
             ],
             stops: const [0.1, 0.45, 0.9],
           ).createShader(bounds),
@@ -279,7 +280,7 @@ class _ShimmerBoxState extends State<_ShimmerBox>
             width: widget.width,
             height: widget.height,
             decoration: BoxDecoration(
-              color: const Color(0xFFEAEAEA),
+              color: AppTheme.dividerColor,
               borderRadius: BorderRadius.circular(widget.radius),
             ),
           ),

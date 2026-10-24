@@ -59,8 +59,8 @@ class FinanceAlertCard extends StatelessWidget {
               const Spacer(),
               Container(
                 padding: const EdgeInsets.all(8),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(
+                  color: AppTheme.white,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -73,10 +73,10 @@ class FinanceAlertCard extends StatelessWidget {
           ),
           Text(
             '${overLimitSummaries.length} Groups out of budget',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: Colors.black,
+              color: AppTheme.textColor,
             ),
           ),
           const SizedBox(height: 12),
@@ -123,7 +123,7 @@ class _AlertRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFFEF2F2)),
       ),
@@ -144,10 +144,10 @@ class _AlertRow extends StatelessWidget {
               children: [
                 Text(
                   summary.group.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: Colors.black,
+                    color: AppTheme.textColor,
                   ),
                 ),
                 Text(

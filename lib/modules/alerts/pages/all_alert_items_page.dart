@@ -53,7 +53,7 @@ class AllAlertItemsPage extends GetView<AlertsController> {
         }
 
         if (alertItems.isEmpty) {
-          return const GroupItemsEmptyState(isSearchFiltered: false);
+          return const GroupItemsEmptyState(isSearchFiltered: false, allStocked: true);
         }
 
         return Column(
@@ -148,7 +148,7 @@ class AllAlertItemsPage extends GetView<AlertsController> {
                     );
                   },
                   separatorBuilder: (context, index) =>
-                      const Divider(height: 1, color: AppTheme.dividerColor),
+                      Divider(height: 1, color: AppTheme.dividerColor),
                 ),
               ),
             ),

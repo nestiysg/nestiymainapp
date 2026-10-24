@@ -45,13 +45,13 @@ class DeleteAccountPage extends GetView<DeleteAccountController> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Delete your account?',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
-                  color: Colors.black,
+                  color: AppTheme.textColor,
                 ),
               ),
               const SizedBox(height: 8),
@@ -98,9 +98,9 @@ class DeleteAccountPage extends GetView<DeleteAccountController> {
                       controller: controller.passwordController,
                       obscureText: true,
                       textInputAction: TextInputAction.done,
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.lock_outline_rounded,
-                        color: Color(0xFF94A3B8),
+                        color: AppTheme.greyTint1,
                       ),
                       validator: controller.validatePassword,
                       onFieldSubmitted: (_) => controller.deleteAccount(),

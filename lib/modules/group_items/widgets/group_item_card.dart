@@ -178,7 +178,7 @@ class GroupItemCard extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                             color: _highlightLowStock
                                 ? AppTheme.errorColor
-                                : Colors.black,
+                                : AppTheme.textColor,
                           ),
                         ),
                       ),

@@ -34,7 +34,7 @@ class UpcomingItemRow extends GetView<FinanceItemsController> {
         controller.group.value?.type == FinanceGroupType.expenses;
     final amountColor = isExpense
         ? AppTheme.accentColor
-        : const Color(0xFF15803D);
+        : AppTheme.incomeColor;
     final amountText =
         '${isExpense ? '-' : '+'} ${_money(occurrence.amount, occurrence.currency)}';
     final title = (occurrence.note ?? '').trim().isNotEmpty
