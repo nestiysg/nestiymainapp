@@ -92,11 +92,10 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
   List<_ProductListing> _items = const [];
   List<_Source> _sources = const [];
   // null = original order, true = cheapest first, false = priciest first.
-  // Cheapest first unless the person flips it. Shops in another currency
-  // can't be compared, so this is only a guide when currencies differ.
-  bool _sortAscending = true;
   DateTime? _searchedAt;
 
+  // The server already sends the shops cheapest first; this keeps that
+  // order even if an older server didn't.
   List<_ProductListing> get _displayedItems {
     final sorted = [..._items];
     sorted.sort((a, b) {
@@ -105,12 +104,31 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
       if (priceA == null && priceB == null) return 0;
       if (priceA == null) return 1;
       if (priceB == null) return -1;
-      return _sortAscending ? priceA.compareTo(priceB) : priceB.compareTo(priceA);
+      return priceA.compareTo(priceB);
     });
     return sorted;
   }
 
-  void _cycleSort() => setState(() => _sortAscending = !_sortAscending);
+  /// The shop's page for this product when the search found it; otherwise a
+  /// web search on the shop's own site (or for the shop and product), so a
+  /// tap always leads to the item.
+  String _shopUrl(_ProductListing item) {
+    final direct = item.sourceUrl;
+    if (direct != null && direct.isNotEmpty) return direct;
+    String key(String v) => v.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    final shop = key(item.retailer);
+    String? site;
+    for (final source in _sources) {
+      final host = Uri.tryParse(source.uri)?.host.replaceFirst('www.', '') ?? '';
+      final name = key(host.split('.').first);
+      if (name.length >= 3 && shop.isNotEmpty && (shop.contains(name) || name.contains(shop))) {
+        site = host;
+        break;
+      }
+    }
+    final query = site != null ? 'site:$site ${item.product}' : '${item.retailer} ${item.product}';
+    return Uri.https('www.google.com', '/search', {'q': query}).toString();
+  }
 
   String? get _searchedAgo {
     final at = _searchedAt;
@@ -203,21 +221,25 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
                     Expanded(
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.auto_awesome_rounded,
-                            size: 28,
-                            color: Color(0xFFD4A017),
-                          ),
+                          if (!_isLoading && _items.isNotEmpty)
+                            const NestiyImage(NestiyPose.talking, size: 52)
+                          else
+                            Icon(
+                              Icons.auto_awesome_rounded,
+                              size: 28,
+                              color: Color(0xFFD4A017),
+                            ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Ask Nestiy',
                                   style: TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w700,
+                                    color: AppTheme.textColor,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -315,44 +337,15 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
           child: Row(
             children: [
+              Icon(Icons.arrow_upward_rounded, size: 14, color: AppTheme.greyColor),
+              const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  _searchedAgo ?? '',
+                  ['Cheapest first', ?_searchedAgo].join(' · '),
                   style: TextStyle(fontSize: 12, color: AppTheme.greyColor),
-                ),
-              ),
-              InkWell(
-                onTap: _cycleSort,
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        _sortAscending
-                            ? Icons.arrow_upward_rounded
-                            : Icons.arrow_downward_rounded,
-                        size: 16,
-                        color: AppTheme.primaryColor,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        _sortAscending ? 'Cheapest first' : 'Most expensive first',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.primaryColor,
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
             ],
@@ -366,9 +359,7 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
               for (final item in _displayedItems)
                 _ListingTile(
                   item: item,
-                  onTap: item.sourceUrl == null
-                      ? null
-                      : () => _openLink(item.sourceUrl!),
+                  onTap: () => _openLink(_shopUrl(item)),
                 ),
             ],
           ),
@@ -399,29 +390,24 @@ class _ListingTile extends StatelessWidget {
   const _ListingTile({required this.item, required this.onTap});
 
   final _ProductListing item;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final hasLink = onTap != null;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
         color: AppTheme.backgroundColor,
         borderRadius: BorderRadius.circular(14),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(14, 14, 14, hasLink ? 10 : 14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  flex: 3,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -429,84 +415,35 @@ class _ListingTile extends StatelessWidget {
                         item.retailer,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.textColor),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         item.product,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppTheme.greyColor,
-                        ),
+                        style: TextStyle(fontSize: 12, color: AppTheme.greyColor),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 10),
-                Expanded(
-                  flex: 2,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 120),
                   child: Text(
                     item.displayPrice,
                     textAlign: TextAlign.right,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.primaryColor,
-                    ),
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.primaryColor),
                   ),
                 ),
+                const SizedBox(width: 6),
+                Icon(Icons.chevron_right_rounded, color: AppTheme.greyTint1),
               ],
             ),
           ),
-          if (hasLink)
-            InkWell(
-              onTap: onTap,
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.08),
-                  border: Border(
-                    top: BorderSide(
-                      color: AppTheme.primaryColor.withValues(alpha: 0.12),
-                    ),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.storefront_outlined,
-                      size: 14,
-                      color: AppTheme.primaryColor,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Visit Store',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.primaryColor,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.open_in_new_rounded,
-                      size: 12,
-                      color: AppTheme.primaryColor,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }
