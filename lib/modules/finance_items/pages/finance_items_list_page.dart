@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 import '../../../routes/app_routes.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../theme/app_theme.dart';
+import '../../finance/models/finance_group_model.dart';
 import '../controllers/finance_items_controller.dart';
 import '../models/finance_item_model.dart';
 import '../models/upcoming_entry.dart';
@@ -144,6 +146,13 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
                   );
                 }
 
+                // Newest-first transactions with each day's total above
+                // that day's rows. Search results are sorted by note or
+                // code instead of date, so they stay a plain list.
+                final current = controller.searchQuery.value.isEmpty
+                    ? _withDayTotals(items)
+                    : <Object>[...items];
+
                 final upcomingCount = upcoming.length;
                 // Only label the two groups when both are present —
                 // with nothing upcoming, the plain list needs no
@@ -160,7 +169,7 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
                         upcomingHeaderCount +
                         upcomingCount +
                         currentHeaderCount +
-                        items.length +
+                        current.length +
                         (controller.hasMore.value ? 1 : 0),
                     separatorBuilder: (context, index) =>
                         const Divider(height: 1, color: AppTheme.dividerColor),
@@ -187,7 +196,7 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
                         i -= currentHeaderCount;
                       }
 
-                      if (i == items.length) {
+                      if (i == current.length) {
                         controller.loadMore();
                         return Padding(
                           padding: const EdgeInsets.all(16),
@@ -201,7 +210,9 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
                         );
                       }
 
-                      return _deletableRow(context, items[i]);
+                      final row = current[i];
+                      if (row is _DayTotal) return _DayTotalRow(row);
+                      return _deletableRow(context, row as FinanceItemModel);
                     },
                   ),
                 );
@@ -209,6 +220,83 @@ class FinanceItemsListPage extends GetView<FinanceItemsController> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Inserts a [_DayTotal] before the first transaction of each day.
+/// Totals cover the transactions loaded so far; the last day on the
+/// screen grows as more pages load.
+List<Object> _withDayTotals(List<FinanceItemModel> items) {
+  final rows = <Object>[];
+  _DayTotal? day;
+  for (final item in items) {
+    final date = DateUtils.dateOnly(item.date);
+    if (day == null || day.date != date) {
+      day = _DayTotal(
+        date: date,
+        currency: item.currency,
+        isExpense: item.type == FinanceGroupType.expenses,
+      );
+      rows.add(day);
+    }
+    day.total += item.amount;
+    rows.add(item);
+  }
+  return rows;
+}
+
+class _DayTotal {
+  _DayTotal({required this.date, required this.currency, required this.isExpense});
+
+  final DateTime date;
+  final String currency;
+  final bool isExpense;
+  double total = 0;
+}
+
+/// The day's date and total, above that day's transactions.
+class _DayTotalRow extends StatelessWidget {
+  const _DayTotalRow(this.day);
+
+  final _DayTotal day;
+
+  static final _dateFormat = DateFormat('EEE, d MMM yyyy');
+  static final _amountFormat = NumberFormat('#,##0.00');
+
+  String get _label {
+    final today = DateUtils.dateOnly(DateTime.now());
+    if (day.date == today) return 'Today';
+    if (day.date == today.subtract(const Duration(days: 1))) return 'Yesterday';
+    return _dateFormat.format(day.date);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = day.isExpense ? AppTheme.accentColor : const Color(0xFF15803D);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      color: AppTheme.backgroundColor,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              _label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.greyColor,
+              ),
+            ),
+          ),
+          Text(
+            '${day.isExpense ? 'Spent' : 'Received'} '
+            '${day.currency} ${_amountFormat.format(day.total)}',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color),
+          ),
+        ],
       ),
     );
   }

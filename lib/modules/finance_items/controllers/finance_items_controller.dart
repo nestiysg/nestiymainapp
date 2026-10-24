@@ -17,7 +17,7 @@ class FinanceItemsController extends GetxController {
   final _api = FinanceApi();
 
   // ── Pagination ──────────────────────────────────────────────
-  static const int pageSize = 15;
+  static const int pageSize = 30;
   int _offset = 0;
   String _activeSearchTerm = '';
   _SearchField _activeSearchField = _SearchField.note;
