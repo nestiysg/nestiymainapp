@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-import '../../../api/photo_api.dart';
 import '../../../shared/widgets/custom_amount_adjust_dialog.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../shared/widgets/custom_button.dart';
 import '../../../theme/app_theme.dart';
 import '../controllers/scan_result_controller.dart';
+import '../../../shared/widgets/item_photo.dart';
+import '../../items/models/item_model.dart';
+import '../../../shared/services/family_service.dart';
 
 class ScanResultPage extends GetView<ScanResultController> {
   const ScanResultPage({super.key});
@@ -151,9 +153,7 @@ class ScanResultPage extends GetView<ScanResultController> {
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  _ItemThumbnail(
-                                    imageUrl: controller.scannedItem.imageUrl,
-                                  ),
+                                  _ItemThumbnail(item: controller.scannedItem),
                                   const SizedBox(width: 14),
                                   Expanded(
                                     child: Column(
@@ -399,13 +399,14 @@ class ScanResultPage extends GetView<ScanResultController> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      CustomButton(
-                        onPressed: controller.editItem,
-                        variant: ButtonVariant.secondary,
-                        label: 'Edit Item',
-                        prefixIcon: const Icon(Icons.edit_outlined, size: 20),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                      if (Get.find<FamilyService>().canEdit)
+                        CustomButton(
+                          onPressed: controller.editItem,
+                          variant: ButtonVariant.secondary,
+                          label: 'Edit Item',
+                          prefixIcon: const Icon(Icons.edit_outlined, size: 20),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       const SizedBox(height: 20),
                     ],
                   ),
@@ -439,52 +440,26 @@ class ScanResultPage extends GetView<ScanResultController> {
 }
 
 class _ItemThumbnail extends StatelessWidget {
-  const _ItemThumbnail({required this.imageUrl});
+  const _ItemThumbnail({required this.item});
 
-  final String? imageUrl;
+  final ItemModel item;
 
   static const double _size = 56;
 
   @override
   Widget build(BuildContext context) {
-    final hasImage = (imageUrl ?? '').isNotEmpty;
     return ClipRRect(
       borderRadius: BorderRadius.circular(6),
       child: Container(
         width: _size,
         height: _size,
         color: AppTheme.backgroundColor,
-        child: hasImage
-            ? Image.network(
-                imageUrl!,
-                fit: BoxFit.cover,
-                headers: PhotoApi.headers,
-                loadingBuilder: (_, child, progress) {
-                  if (progress == null) return child;
-                  return Center(
-                    child: SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppTheme.primaryColor,
-                      ),
-                    ),
-                  );
-                },
-                errorBuilder: (_, __, ___) => _placeholder(),
-              )
-            : _placeholder(),
-      ),
-    );
-  }
-
-  Widget _placeholder() {
-    return Center(
-      child: Icon(
-        Icons.inventory_2_outlined,
-        size: 26,
-        color: AppTheme.greyTint1,
+        child: ItemPhoto(
+          url: item.listImageUrl,
+          viewUrl: item.viewImageUrl,
+          title: item.name,
+          placeholderIcon: Icons.inventory_2_outlined,
+        ),
       ),
     );
   }

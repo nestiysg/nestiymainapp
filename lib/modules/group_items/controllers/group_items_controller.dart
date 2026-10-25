@@ -7,6 +7,7 @@ import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../items/models/item_model.dart';
 import '../widgets/group_item_card.dart';
+import '../../../shared/services/family_service.dart';
 
 enum _SearchField { name, code }
 
@@ -47,6 +48,8 @@ class GroupItemsController extends GetxController {
     if (args is Map && args['displayField'] is GroupItemCardField) {
       displayField = args['displayField'] as GroupItemCardField;
     }
+    // Family members can change quantities, not low-stock limits.
+    if (!Get.find<FamilyService>().canEdit) displayField = GroupItemCardField.quantity;
 
     if (groupId.isEmpty) {
       customSnackBar(text: 'This group could not be opened.', type: SnackBarType.error);
@@ -285,6 +288,8 @@ class GroupItemsController extends GetxController {
       unit: source.unit,
       qrCode: source.qrCode,
       imageUrl: source.imageUrl,
+      thumbUrl: source.thumbUrl,
+      largeUrl: source.largeUrl,
       photoId: source.photoId,
       isActive: source.isActive,
       createdAt: source.createdAt,

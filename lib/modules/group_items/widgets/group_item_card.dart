@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
-import '../../../api/photo_api.dart';
 import '../../../../theme/app_theme.dart';
 import '../../items/models/item_model.dart';
+import '../../../shared/widgets/item_photo.dart';
+import '../../../shared/services/family_service.dart';
 
 // Which numeric field the card shows (and adjusts via the +/- buttons).
 enum GroupItemCardField { quantity, limit }
@@ -54,7 +56,7 @@ class GroupItemCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // ── Thumbnail ─────────────────────────────────────
-          _Thumbnail(imageUrl: item.imageUrl),
+          _Thumbnail(item: item),
           const SizedBox(width: 10),
 
           // ── Item Details (Name + Code + Low Stock Badge) ──
@@ -182,8 +184,9 @@ class GroupItemCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
 
-              // ── Details Button ────────────────────────────────
-              GestureDetector(
+              // ── Details Button (not for family members) ─────────
+              if (Get.find<FamilyService>().canEdit)
+                GestureDetector(
                 onTap: onDetailsTap,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
@@ -216,52 +219,27 @@ class GroupItemCard extends StatelessWidget {
 }
 
 class _Thumbnail extends StatelessWidget {
-  const _Thumbnail({required this.imageUrl});
+  const _Thumbnail({required this.item});
 
-  final String? imageUrl;
+  final ItemModel item;
 
   static const double _size = 48;
 
+  // The small copy loads fast and stays on the phone; tap to see the photo full screen.
   @override
   Widget build(BuildContext context) {
-    final hasImage = (imageUrl ?? '').isNotEmpty;
     return ClipRRect(
       borderRadius: BorderRadius.circular(4),
       child: Container(
         width: _size,
         height: _size,
         color: AppTheme.backgroundColor,
-        child: hasImage
-            ? Image.network(
-                imageUrl!,
-                fit: BoxFit.cover,
-                headers: PhotoApi.headers,
-                loadingBuilder: (_, child, progress) {
-                  if (progress == null) return child;
-                  return Center(
-                    child: SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppTheme.primaryColor,
-                      ),
-                    ),
-                  );
-                },
-                errorBuilder: (_, __, ___) => _placeholder(),
-              )
-            : _placeholder(),
-      ),
-    );
-  }
-
-  Widget _placeholder() {
-    return Center(
-      child: Icon(
-        Icons.inventory_2_outlined,
-        size: 22,
-        color: AppTheme.greyTint1,
+        child: ItemPhoto(
+          url: item.listImageUrl,
+          viewUrl: item.viewImageUrl,
+          title: item.name,
+          placeholderIcon: Icons.inventory_2_outlined,
+        ),
       ),
     );
   }

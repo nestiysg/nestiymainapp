@@ -250,7 +250,7 @@ class CategoryLowStockController extends GetxController {
     // the cache before we screenshot, otherwise the PNG captures placeholders.
     await Future.wait(
       groupLowStockItems
-          .map((i) => i.imageUrl)
+          .map((i) => i.listImageUrl)
           .whereType<String>()
           .where((url) => url.isNotEmpty)
           .map((url) async {

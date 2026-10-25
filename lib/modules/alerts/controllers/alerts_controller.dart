@@ -136,6 +136,8 @@ class AlertsController extends GetxController {
                   unit: item.unit,
                   qrCode: item.qrCode,
                   imageUrl: item.imageUrl,
+                  thumbUrl: item.thumbUrl,
+                  largeUrl: item.largeUrl,
                   photoId: item.photoId,
                   isActive: item.isActive,
                   createdAt: item.createdAt,

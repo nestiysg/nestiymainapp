@@ -91,6 +91,7 @@ void main() {
         'lowStockLimit': 2,
         'isLowStock': true,
         'imageUrl': '/api/photos.php?action=get&id=p1',
+        'thumbUrl': '/api/photos.php?action=get&id=p1&size=thumb',
         'photoId': 'p1',
         'createdAt': 1700000000000,
         'updatedAt': 1700000000000,
@@ -100,6 +101,8 @@ void main() {
       expect(item.imageUrl, startsWith('https://'));
       expect(item.imageUrl, endsWith('/api/photos.php?action=get&id=p1'));
       expect(item.photoId, 'p1');
+      expect(item.listImageUrl, endsWith('&size=thumb'));
+      expect(item.viewImageUrl, item.imageUrl); // no large copy sent: the original
     });
 
     test('finance transaction', () {

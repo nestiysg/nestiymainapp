@@ -32,6 +32,16 @@
 				<string>com.googleusercontent.apps.482392428890-h7l1sv5142km8bhmul0oomqrrg1nhgja</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>com.nestiy.app.family</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>mygrocery</string>
+			</array>
+		</dict>
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
@@ -91,6 +101,8 @@
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
 </dict>
 </plist>

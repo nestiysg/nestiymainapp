@@ -94,7 +94,7 @@ class AddItemController extends GetxController {
       nameController.text = args.name;
       selectedUnit.value = args.unit;
       limitController.text = '${args.lowStockLimit}';
-      remoteImageUrl.value = args.imageUrl;
+      remoteImageUrl.value = args.viewImageUrl;
     } else if (args is Map<String, dynamic>) {
       _prefillGroupId = args['groupId']?.toString();
       itemCode = _generateItemCode();

@@ -10,6 +10,7 @@ import '../../items/models/item_model.dart';
 import '../widgets/group_item_card.dart';
 import '../widgets/group_items_empty_state.dart';
 import '../../../shared/widgets/nestiy.dart';
+import '../../../shared/services/family_service.dart';
 
 class GroupItemsPage extends GetView<GroupItemsController> {
   const GroupItemsPage({super.key});
@@ -128,12 +129,17 @@ class GroupItemsPage extends GetView<GroupItemsController> {
           title: controller.groupName,
           leadingOnTap: () => Get.back(),
         ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: controller.onAddItemTap,
-          backgroundColor: AppTheme.primaryColor,
-          shape: const CircleBorder(),
-          elevation: 2,
-          child: const Icon(Icons.add, color: Colors.white),
+        // Family members can only change quantities.
+        floatingActionButton: Obx(
+          () => !Get.find<FamilyService>().canEdit
+              ? const SizedBox.shrink()
+              : FloatingActionButton(
+                  onPressed: controller.onAddItemTap,
+                  backgroundColor: AppTheme.primaryColor,
+                  shape: const CircleBorder(),
+                  elevation: 2,
+                  child: const Icon(Icons.add, color: Colors.white),
+                ),
         ),
         body: Column(
           children: [
@@ -240,7 +246,9 @@ class GroupItemsPage extends GetView<GroupItemsController> {
                       final item = items[index];
                       return Dismissible(
                         key: Key(item.id),
-                        direction: DismissDirection.endToStart,
+                        direction: Get.find<FamilyService>().canEdit
+                            ? DismissDirection.endToStart
+                            : DismissDirection.none,
                         confirmDismiss: (direction) async {
                           final result = await showDialog<bool>(
                             context: context,

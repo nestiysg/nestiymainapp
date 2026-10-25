@@ -296,7 +296,7 @@ class ExportShoppingListPreview extends StatelessWidget {
                 0,
                 999,
               );
-              final imageUrl = item.imageUrl as String?;
+              final imageUrl = item.listImageUrl as String?;
               return Column(
                 children: [
                   Padding(

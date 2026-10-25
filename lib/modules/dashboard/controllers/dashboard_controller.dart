@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
+
 
 import '../../../api/api_client.dart';
 import '../../../api/grocery_api.dart';
 import '../../items/models/item_model.dart';
 import '../../../modules/home/controllers/nav_controller.dart';
 import '../../../shared/services/data_change_service.dart';
+import '../../../shared/services/family_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 
 class DashboardController extends GetxController {
@@ -48,6 +52,8 @@ class DashboardController extends GetxController {
   Future<void> fetchDashboardData() async {
     try {
       isLoading.value = true;
+      // Joined, left or removed from a family elsewhere? The list to show may have changed.
+      unawaited(Get.find<FamilyService>().refresh());
       final summary = await _api.summary();
       lowStockCount.value = summary.lowStockCount;
       totalItemsCount.value = summary.totalItems;

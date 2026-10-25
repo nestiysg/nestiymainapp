@@ -13,6 +13,7 @@ import '../widgets/groups_empty_state.dart';
 import '../widgets/low_stock_alert_card.dart';
 import '../widgets/quick_qr_scan_card.dart';
 import '../../../shared/widgets/nestiy.dart';
+import '../../../shared/services/family_service.dart';
 
 class GroupsPage extends GetView<GroupsController> {
   const GroupsPage({super.key});
@@ -76,23 +77,34 @@ class GroupsPage extends GetView<GroupsController> {
                                 Get.toNamed(Routes.CATEGORY_LOW_STOCK),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        _HeaderIconButton(
-                          icon: Icons.create_new_folder_outlined,
-                          onTap: () async {
-                            final created = await Get.toNamed(
-                              Routes.CREATE_GROUP,
-                            );
-                            if (created == true) controller.refresh();
-                          },
-                        ),
-                        const SizedBox(width: 8),
-                        _HeaderIconButton(
-                          icon: Icons.add_circle_outline,
-                          onTap: () async {
-                            final added = await Get.toNamed(Routes.ADD_ITEM);
-                            if (added == true) controller.refresh();
-                          },
+                        // Family members can only change quantities.
+                        Obx(
+                          () => !Get.find<FamilyService>().canEdit
+                              ? const SizedBox.shrink()
+                              : Row(
+                                  children: [
+                                    const SizedBox(width: 8),
+                                    _HeaderIconButton(
+                                      icon: Icons.create_new_folder_outlined,
+                                      tooltip: 'New group',
+                                      onTap: () async {
+                                        final created = await Get.toNamed(
+                                          Routes.CREATE_GROUP,
+                                        );
+                                        if (created == true) controller.refresh();
+                                      },
+                                    ),
+                                    const SizedBox(width: 8),
+                                    _HeaderIconButton(
+                                      icon: Icons.add_circle_outline,
+                                      tooltip: 'New item',
+                                      onTap: () async {
+                                        final added = await Get.toNamed(Routes.ADD_ITEM);
+                                        if (added == true) controller.refresh();
+                                      },
+                                    ),
+                                  ],
+                                ),
                         ),
                       ],
                     ),
@@ -114,6 +126,19 @@ class GroupsPage extends GetView<GroupsController> {
                     ),
                   ),
 
+                  Obx(() {
+                    final family = Get.find<FamilyService>();
+                    if (!family.isMember) return const SizedBox.shrink();
+                    return NestiyTip(
+                      id: 'family_member_${family.status.value?.owner?.id ?? 0}',
+                      pose: NestiyPose.wink,
+                      title: 'You’re in ${family.status.value?.owner?.displayName ?? 'a'}’s family',
+                      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      message:
+                          'As a member you can update how many of each item there are, for example after '
+                          'shopping. Ask the family owner or an admin to add or change items.',
+                    );
+                  }),
                   const NestiyTip(
                     id: 'grocery_groups',
                     margin: EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -177,7 +202,9 @@ class GroupsPage extends GetView<GroupsController> {
                           padding: const EdgeInsets.only(bottom: 12),
                           child: Dismissible(
                             key: Key(groupObj.id),
-                            direction: DismissDirection.endToStart,
+                            direction: Get.find<FamilyService>().canEdit
+                                ? DismissDirection.endToStart
+                                : DismissDirection.none,
                             confirmDismiss: (direction) async {
                               final result = await showDialog<bool>(
                                 context: context,

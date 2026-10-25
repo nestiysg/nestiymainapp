@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import '../../../api/photo_api.dart';
 import '../../items/models/item_model.dart';
 import '../../../shared/widgets/custom_button.dart';
 import '../../../theme/app_theme.dart';
 import '../controllers/category_low_stock_controller.dart';
 import 'find_in_stores_sheet.dart';
+import '../../../shared/widgets/item_photo.dart';
 
 class CategoryLowStockItemCard extends StatelessWidget {
   final ItemModel item;
@@ -38,7 +38,7 @@ class CategoryLowStockItemCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                _Thumbnail(imageUrl: item.imageUrl),
+                _Thumbnail(item: item),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -236,15 +236,15 @@ class _AskNestiyButton extends StatelessWidget {
 /// Item photo thumbnail, falling back to an inventory icon when no
 /// image was set (or it fails to load).
 class _Thumbnail extends StatelessWidget {
-  const _Thumbnail({required this.imageUrl});
+  const _Thumbnail({required this.item});
 
-  final String? imageUrl;
+  final ItemModel item;
 
   static const double _size = 48;
 
+  // The small copy loads fast and stays on the phone; tap to see the photo full screen.
   @override
   Widget build(BuildContext context) {
-    final hasImage = (imageUrl ?? '').isNotEmpty;
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: Container(
@@ -252,37 +252,12 @@ class _Thumbnail extends StatelessWidget {
         height: _size,
         padding: const EdgeInsets.all(4),
         color: AppTheme.backgroundColor,
-        child: hasImage
-            ? Image.network(
-                imageUrl!,
-                fit: BoxFit.cover,
-                headers: PhotoApi.headers,
-                loadingBuilder: (_, child, progress) {
-                  if (progress == null) return child;
-                  return Center(
-                    child: SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppTheme.primaryColor,
-                      ),
-                    ),
-                  );
-                },
-                errorBuilder: (_, __, ___) => _placeholder(),
-              )
-            : _placeholder(),
-      ),
-    );
-  }
-
-  Widget _placeholder() {
-    return Center(
-      child: Icon(
-        Icons.inventory_2_outlined,
-        color: AppTheme.greyTint1,
-        size: 18,
+        child: ItemPhoto(
+          url: item.listImageUrl,
+          viewUrl: item.viewImageUrl,
+          title: item.name,
+          placeholderIcon: Icons.inventory_2_outlined,
+        ),
       ),
     );
   }

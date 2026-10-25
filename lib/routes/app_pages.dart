@@ -28,6 +28,9 @@ import '../modules/items/pages/add_item_page.dart';
 import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/home_page.dart';
 import '../modules/onboarding/onboarding_page.dart';
+import '../modules/family/family_binding.dart';
+import '../modules/family/family_join_page.dart';
+import '../modules/family/family_page.dart';
 import '../modules/profile_settings/bindings/profile_settings_binding.dart';
 import '../modules/profile_settings/pages/profile_settings_page.dart';
 import '../modules/delete_account/bindings/delete_account_binding.dart';
@@ -54,6 +57,17 @@ abstract class AppPages {
       name: Routes.LOGIN,
       page: () => const LoginPage(),
       binding: AuthBinding(),
+    ),
+    GetPage(
+      name: Routes.FAMILY,
+      page: () => const FamilyPage(),
+      binding: FamilyBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: Routes.FAMILY_JOIN,
+      page: () => const FamilyJoinPage(),
+      middlewares: [AuthMiddleware()],
     ),
     GetPage(
       name: Routes.ONBOARDING,

@@ -6,6 +6,7 @@ import 'shared/services/storage_service.dart';
 import 'shared/services/theme_service.dart';
 import 'shared/services/tips_service.dart';
 import 'shared/services/data_change_service.dart';
+import 'shared/services/family_service.dart';
 
 Future<void> initDependencies() async {
   // Initialize Storage Service
@@ -31,4 +32,7 @@ Future<void> initDependencies() async {
 
   // Initialize Data Change Service
   Get.put<DataChangeService>(DataChangeService(), permanent: true);
+
+  // My Grocery family (role, invitation links)
+  Get.put<FamilyService>(FamilyService().init(), permanent: true);
 }
