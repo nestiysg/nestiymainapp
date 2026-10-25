@@ -38,8 +38,9 @@ class FamilyPage extends GetView<FamilyController> {
       ),
       body: Obx(() {
         final s = controller.status.value;
-        if (controller.isLoading.value && s == null)
+        if (controller.isLoading.value && s == null) {
           return const Center(child: CircularProgressIndicator());
+        }
         if (s == null) {
           return NestiyMessage(
             pose: NestiyPose.oops,
