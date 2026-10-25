@@ -56,13 +56,22 @@ class FamilyController extends GetxController {
   }
 
   /// The phone's share sheet: WhatsApp, email, SMS, social apps, copy and more.
-  Future<void> share(FamilyInvite invite) async {
-    await SharePlus.instance.share(
-      ShareParams(
-        text: invite.message,
-        subject: 'Join my family on My Grocery',
-      ),
-    );
+  /// [origin] is the Share button's place on screen: iOS needs it to open
+  /// the sheet and does nothing without it.
+  Future<void> share(FamilyInvite invite, {Rect? origin}) async {
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: invite.message,
+          subject: 'Join my family on My Grocery',
+          sharePositionOrigin: origin ?? const Rect.fromLTWH(0, 0, 100, 100),
+        ),
+      );
+    } catch (_) {
+      // No share sheet: hand over the link so the invitation can still be sent.
+      await Clipboard.setData(ClipboardData(text: invite.message));
+      customSnackBar(text: 'Sharing isn’t available, so the invitation was copied. Paste it into any app.');
+    }
   }
 
   Future<void> copyLink(FamilyInvite invite) async {

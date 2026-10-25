@@ -388,12 +388,20 @@ class FamilyPage extends GetView<FamilyController> {
                 ),
               ),
               const SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: () => controller.share(invite),
-                icon: const Icon(Icons.ios_share_rounded),
-                label: const Text('Share invitation'),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
+              Builder(
+                builder: (buttonContext) => ElevatedButton.icon(
+                  onPressed: () {
+                    final box = buttonContext.findRenderObject() as RenderBox?;
+                    controller.share(
+                      invite,
+                      origin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+                    );
+                  },
+                  icon: const Icon(Icons.ios_share_rounded),
+                  label: const Text('Share invitation'),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
