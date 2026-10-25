@@ -9,7 +9,7 @@ import 'grocery_summary_overview.dart';
 /// "Groceries" dashboard card — total items vs. out-of-stock, with a
 /// donut chart. Shares [DashboardController] with the Grocery tab's
 /// low-stock alert, so the numbers always stay in sync. No period
-/// filter and no top-group highlights, unlike the Finances card.
+/// filter and no top-group highlights.
 class GrocerySummarySection extends GetView<DashboardController> {
   const GrocerySummarySection({super.key, required this.onSeeAll});
 

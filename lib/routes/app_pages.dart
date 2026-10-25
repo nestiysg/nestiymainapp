@@ -9,13 +9,6 @@ import '../modules/auth/pages/move_account_page.dart';
 import '../modules/auth/pages/register_page.dart';
 import '../modules/dashboard/bindings/dashboard_binding.dart';
 import '../modules/dashboard/pages/dashboard_page.dart';
-import '../modules/finance/bindings/create_finance_group_binding.dart';
-import '../modules/finance/pages/create_finance_group_page.dart';
-import '../modules/finance/pages/recurring_rules_page.dart';
-import '../modules/finance_items/bindings/add_finance_item_binding.dart';
-import '../modules/finance_items/bindings/finance_items_binding.dart';
-import '../modules/finance_items/pages/add_finance_item_page.dart';
-import '../modules/finance_items/pages/finance_items_list_page.dart';
 import '../modules/groups/bindings/create_group_binding.dart';
 import '../modules/groups/bindings/groups_binding.dart';
 import '../modules/groups/pages/create_group_page.dart';
@@ -118,16 +111,6 @@ abstract class AppPages {
           binding: CreateGroupBinding(),
         ),
         GetPage(
-          name: Paths.CREATE_FINANCE_GROUP,
-          page: () => const CreateFinanceGroupPage(),
-          binding: CreateFinanceGroupBinding(),
-        ),
-        GetPage(
-          name: Paths.ADD_FINANCE_ITEM,
-          page: () => const AddFinanceItemPage(),
-          binding: AddFinanceItemBinding(),
-        ),
-        GetPage(
           name: Paths.ADD_ITEM,
           page: () => const AddItemPage(),
           binding: AddItemBinding(),
@@ -145,11 +128,6 @@ abstract class AppPages {
         GetPage(
           name: '/group-items/:groupId/:groupName/low-stock',
           page: () => const LowStockItemsPage(),
-        ),
-        GetPage(
-          name: '/finance-items/:groupId/:groupName',
-          page: () => const FinanceItemsListPage(),
-          binding: FinanceItemsBinding(),
         ),
         GetPage(
           name: Paths.SCAN,
@@ -181,10 +159,6 @@ abstract class AppPages {
           name: Paths.CATEGORY_LOW_STOCK,
           page: () => const CategoryLowStockPage(),
           binding: CategoryLowStockBinding(),
-        ),
-        GetPage(
-          name: Paths.RECURRING_RULES,
-          page: () => const RecurringRulesPage(),
         ),
       ],
     ),

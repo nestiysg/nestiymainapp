@@ -32,7 +32,7 @@ class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   final IconData? actionIcon;
   final Function? actionOnTap;
   // Optional second trailing icon, shown to the left of actionIcon —
-  // e.g. finance_items_list_page.dart uses actionIcon for "edit group"
+  // e.g. a list page uses actionIcon for "edit group"
   // and this for "recurring rules".
   final IconData? secondaryActionIcon;
   final Function? secondaryActionOnTap;

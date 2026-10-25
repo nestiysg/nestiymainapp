@@ -4,8 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nestiy_mobile_app/api/api_client.dart';
-import 'package:nestiy_mobile_app/modules/finance/models/finance_group_model.dart';
-import 'package:nestiy_mobile_app/modules/finance_items/models/finance_item_model.dart';
 import 'package:nestiy_mobile_app/modules/items/models/item_model.dart';
 
 void main() {
@@ -75,7 +73,7 @@ void main() {
       );
 
       await expectLater(
-        api.get('finance', 'rules'),
+        api.get('grocery', 'store_search'),
         throwsA(isA<ApiException>().having((e) => e.message, 'message', contains('latest update'))),
       );
     });
@@ -105,24 +103,5 @@ void main() {
       expect(item.viewImageUrl, item.imageUrl); // no large copy sent: the original
     });
 
-    test('finance transaction', () {
-      final item = FinanceItemModel.fromJson({
-        'id': 't1',
-        'itemCode': 'FTX-ABCD-1234',
-        'type': 'income',
-        'groupId': 'g1',
-        'currency': 'SGD',
-        'amount': 12,
-        'date': 1700000000000,
-        'isRecurring': true,
-        'recurringFrequency': 'weekly',
-        'billUrl': null,
-      });
-      expect(item.type, FinanceGroupType.income);
-      expect(item.amount, 12.0);
-      expect(item.recurringFrequency, BudgetResetFrequency.weekly);
-      expect(item.date, DateTime.fromMillisecondsSinceEpoch(1700000000000));
-      expect(item.billUrl, isNull);
-    });
   });
 }

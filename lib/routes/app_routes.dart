@@ -14,9 +14,7 @@ abstract class Paths {
   static const String DASHBOARD = '/dashboard';
   static const String GROUPS = '/groups';
   static const String CREATE_GROUP = '/create-group';
-  static const String CREATE_FINANCE_GROUP = '/create-finance-group';
   static const String ADD_ITEM = '/add-item';
-  static const String ADD_FINANCE_ITEM = '/add-finance-item';
   static const String ALL_ALERTS = '/all-alerts';
   static const String GROUP_ITEMS = '/group-items/:groupId/:groupName';
   static const String GROUP_LOW_STOCK =
@@ -29,7 +27,6 @@ abstract class Paths {
   static const String PROFILE = '/profile';
   static const String NOT_FOUND = '/notfound';
   static const String CATEGORY_LOW_STOCK = '/category-low-stock';
-  static const String RECURRING_RULES = '/recurring-rules';
 }
 
 // Full navigable routes — use these everywhere with Get.toNamed()
@@ -46,14 +43,10 @@ abstract class Routes {
   static const String DASHBOARD = Paths.HOME + Paths.DASHBOARD;
   static const String GROUPS = Paths.HOME + Paths.GROUPS;
   static const String CREATE_GROUP = Paths.HOME + Paths.CREATE_GROUP;
-  static const String CREATE_FINANCE_GROUP =
-      Paths.HOME + Paths.CREATE_FINANCE_GROUP;
   static const String ADD_ITEM = Paths.HOME + Paths.ADD_ITEM;
-  static const String ADD_FINANCE_ITEM = Paths.HOME + Paths.ADD_FINANCE_ITEM;
   static const String ALL_ALERTS = Paths.HOME + Paths.ALL_ALERTS;
   static const String CATEGORY_LOW_STOCK =
       Paths.HOME + Paths.CATEGORY_LOW_STOCK;
-  static const String RECURRING_RULES = Paths.HOME + Paths.RECURRING_RULES;
   static String groupItems(String groupId, String groupName) {
     final encodedName = Uri.encodeComponent(groupName);
     return '${Paths.HOME}/group-items/$groupId/$encodedName';
@@ -62,11 +55,6 @@ abstract class Routes {
   static String groupLowStock(String groupId, String groupName) {
     final encodedName = Uri.encodeComponent(groupName);
     return '${Paths.HOME}/group-items/$groupId/$encodedName/low-stock';
-  }
-
-  static String financeItems(String groupId, String groupName) {
-    final encodedName = Uri.encodeComponent(groupName);
-    return '${Paths.HOME}/finance-items/$groupId/$encodedName';
   }
 
   static const String SCAN = Paths.HOME + Paths.SCAN;

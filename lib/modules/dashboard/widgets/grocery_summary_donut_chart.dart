@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../theme/app_theme.dart';
 
 /// In-stock-vs-low-stock donut with a centered "In Stock N%" readout.
-/// Same CustomPainter dual-arc technique as FinanceSummaryDonutChart.
+/// A CustomPainter dual-arc donut.
 class GrocerySummaryDonutChart extends StatelessWidget {
   const GrocerySummaryDonutChart({
     super.key,

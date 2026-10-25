@@ -6,7 +6,6 @@ import 'package:get/get.dart';
 
 import '../../theme/theme.dart';
 import '../dashboard/pages/dashboard_page.dart';
-import '../finance/pages/finance_page.dart';
 import '../groups/pages/groups_page.dart';
 import '../settings/pages/settings_page.dart';
 import '../scan/bindings/scan_binding.dart';
@@ -20,7 +19,6 @@ class HomePage extends GetView<NavController> {
   static const _navItems = [
     _NavItem(label: 'Dashboard', assetPath: 'assets/images/home.svg'),
     _NavItem(label: 'Grocery', assetPath: 'assets/images/groups.svg'),
-    _NavItem(label: 'Finance', assetPath: 'assets/images/finance.svg'),
     _NavItem(label: 'Scan', assetPath: 'assets/images/qr.svg'),
     _NavItem(label: 'Settings', assetPath: 'assets/images/settings.svg'),
   ];
@@ -32,10 +30,8 @@ class HomePage extends GetView<NavController> {
       case 1:
         return const GroupsPage();
       case 2:
-        return const FinancePage();
-      case 3:
         return const ScanPage();
-      case 4:
+      case 3:
         return const SettingsPage();
       default:
         return const DashboardPage();
@@ -58,7 +54,7 @@ class HomePage extends GetView<NavController> {
         bottomNavigationBar: BottomNavigationBar(
           currentIndex: selectedIndex,
           onTap: (index) {
-            if (index == 3) {
+            if (index == 2) {
               Get.to(() => const ScanPage(), binding: ScanBinding());
               return;
             }

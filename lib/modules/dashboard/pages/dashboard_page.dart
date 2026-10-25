@@ -2,12 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 
-import '../../finance/controllers/finance_controller.dart';
 import '../../home/controllers/nav_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../controllers/dashboard_controller.dart';
-import '../widgets/finance_summary_section.dart';
-import '../widgets/finance_summary_shimmer.dart';
 import '../widgets/grocery_summary_section.dart';
 import '../widgets/grocery_summary_shimmer.dart';
 import '../../../shared/widgets/nestiy.dart';
@@ -98,29 +95,15 @@ class DashboardPage extends GetView<DashboardController> {
                 ),
                 const SizedBox(height: 16),
 
-                // Finances Section
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Obx(() {
-                    final financeController = Get.find<FinanceController>();
-                    final showShimmer =
-                        financeController.isLoading.value &&
-                        financeController.groupSummaries.isEmpty;
-
-                    if (showShimmer) {
-                      return const FinanceSummaryShimmer();
-                    }
-
-                    if (financeController.groupSummaries.isEmpty) {
-                      return const _FinanceEmptyState();
-                    }
-
-                    return FinanceSummarySection(
-                      onSeeAll: () => navController.changePage(2),
-                    );
-                  }),
+                // Budgets now live in the My Wallet app.
+                const NestiyTip(
+                  id: 'finance_moved',
+                  pose: NestiyPose.talking,
+                  margin: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  title: 'Budgets have moved',
+                  message:
+                      'Budgets and spending now have their own Nestiy app, My Wallet. Your data is safe on nestiy.com: sign in there with this same account.',
                 ),
-                const SizedBox(height: 16),
               ],
             ),
           ),
@@ -165,50 +148,6 @@ class _GroceryEmptyState extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'Add items to your grocery groups to see stock levels here.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: AppTheme.greyTint1),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FinanceEmptyState extends StatelessWidget {
-  const _FinanceEmptyState();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
-      decoration: BoxDecoration(
-        color: AppTheme.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const NestiyImage(NestiyPose.sleeping, size: 84),
-          const SizedBox(height: 10),
-          Text(
-            'No finance groups yet',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.greyColor,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Add a finance group to see your income and expenses here.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: AppTheme.greyTint1),
           ),

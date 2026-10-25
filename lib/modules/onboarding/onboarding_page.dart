@@ -40,8 +40,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
     ),
     _Slide(
       NestiyPose.working,
-      'Budgets made simple',
-      'Create budgets and income targets, add what you spend, and set bills or salary to repeat automatically.',
+      'Shop together',
+      'Invite your family from Settings. Admins can change everything; members update what’s in stock.',
     ),
     _Slide(
       NestiyPose.celebrate,
