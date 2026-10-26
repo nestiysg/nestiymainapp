@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/app_theme.dart';
+
 // ─────────────────────────────────────────────────────────────
 // CustomButton
-// A fully customizable button that covers primary, secondary,
-// text, and icon-only use-cases through the [variant] parameter.
+// The app's button: primary (a green gradient with a soft glow),
+// secondary (a tinted, outlined button) and text (a quiet pill). All
+// three are rounded, press down slightly when tapped and fade when
+// disabled.
 // ─────────────────────────────────────────────────────────────
 enum ButtonVariant { primary, secondary, text }
 
-class CustomButton extends StatelessWidget {
+class CustomButton extends StatefulWidget {
   // ── Required ──────────────────────────────────────────────
   final VoidCallback? onPressed;
 
@@ -26,6 +30,8 @@ class CustomButton extends StatelessWidget {
   final double height;
   final EdgeInsetsGeometry? padding;
   final BorderRadius? borderRadius;
+  // A solid colour instead of the green gradient (e.g. Apple's black,
+  // or red for a destructive action).
   final Color? backgroundColor;
   final Color? foregroundColor;
   final Color? borderColor;
@@ -55,7 +61,7 @@ class CustomButton extends StatelessWidget {
     this.backgroundColor,
     this.foregroundColor,
     this.borderColor,
-    this.borderWidth = 1.5,
+    this.borderWidth = 1.2,
     this.textStyle,
     this.elevation,
     this.isLoading = false,
@@ -67,120 +73,189 @@ class CustomButton extends StatelessWidget {
          'Provide either a label or a child.',
        );
 
-  bool get _isInteractive => !isLoading && !isDisabled && onPressed != null;
+  /// The primary gradient, light green at the top left to deep green.
+  static const gradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF4CAF50), Color(0xFF2E7D32)],
+  );
+
+  @override
+  State<CustomButton> createState() => _CustomButtonState();
+}
+
+class _CustomButtonState extends State<CustomButton> {
+  bool _pressed = false;
+
+  bool get _isInteractive =>
+      !widget.isLoading && !widget.isDisabled && widget.onPressed != null;
+
+  void _setPressed(bool value) {
+    if (_pressed != value) setState(() => _pressed = value);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final radius = borderRadius ?? BorderRadius.circular(8);
-    final effectivePadding =
-        padding ?? const EdgeInsets.symmetric(horizontal: 20, vertical: 12);
+    final w = widget;
+    final radius = w.borderRadius ?? BorderRadius.circular(16);
+    final isPrimary = w.variant == ButtonVariant.primary;
+    final isSecondary = w.variant == ButtonVariant.secondary;
+    final solid = w.backgroundColor;
 
-    Widget buttonContent = isLoading
+    final foreground =
+        w.foregroundColor ??
+        (isPrimary ? Colors.white : AppTheme.greenText);
+
+    // Primary: gradient (or the given colour) with a soft glow under it.
+    // Secondary: a light tint of green with a thin border. Text: nothing
+    // until pressed.
+    final decoration = BoxDecoration(
+      borderRadius: radius,
+      gradient: isPrimary && solid == null ? CustomButton.gradient : null,
+      color: isPrimary
+          ? solid
+          : isSecondary
+          ? (solid ?? AppTheme.primaryColor.withValues(alpha: 0.10))
+          : (_pressed ? AppTheme.primaryColor.withValues(alpha: 0.10) : solid),
+      border: isSecondary
+          ? Border.all(
+              color: w.borderColor ?? AppTheme.primaryColor.withValues(alpha: 0.45),
+              width: w.borderWidth,
+            )
+          : null,
+      boxShadow: isPrimary && _isInteractive && (w.elevation ?? 1) > 0
+          ? [
+              BoxShadow(
+                color: (solid ?? const Color(0xFF2E7D32)).withValues(alpha: _pressed ? 0.16 : 0.28),
+                blurRadius: _pressed ? 10 : 18,
+                spreadRadius: -6,
+                offset: Offset(0, _pressed ? 4 : 9),
+              ),
+            ]
+          : null,
+    );
+
+    final content = w.isLoading
         ? SizedBox(
-            height: loadingSize,
-            width: loadingSize,
+            height: w.loadingSize,
+            width: w.loadingSize,
             child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color:
-                  loadingColor ??
-                  (variant == ButtonVariant.primary
-                      ? Colors.white
-                      : theme.colorScheme.primary),
+              strokeWidth: 2.2,
+              color: w.loadingColor ?? foreground,
             ),
           )
-        : child ??
+        : w.child ??
               Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (prefixIcon != null) ...[
-                    prefixIcon!,
-                    SizedBox(width: iconSpacing),
+                  if (w.prefixIcon != null) ...[
+                    IconTheme.merge(
+                      data: IconThemeData(color: foreground, size: 20),
+                      child: w.prefixIcon!,
+                    ),
+                    SizedBox(width: w.iconSpacing),
                   ],
-                  Text(
-                    label!,
-                    // Buttons set their own text style, which doesn't inherit
-                    // the app font, so name it here.
-                    style:
-                        (textStyle ??
-                                const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ))
-                            .copyWith(fontFamily: textStyle?.fontFamily ?? 'Manrope'),
+                  Flexible(
+                    child: Text(
+                      w.label!,
+                      overflow: TextOverflow.ellipsis,
+                      // Buttons set their own text style, which doesn't
+                      // inherit the app font, so name it here.
+                      style: (w.textStyle ??
+                              const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.2,
+                              ))
+                          .copyWith(
+                            fontFamily: w.textStyle?.fontFamily ?? 'Manrope',
+                            color: w.textStyle?.color ?? foreground,
+                          ),
+                    ),
                   ),
-                  if (suffixIcon != null) ...[
-                    SizedBox(width: iconSpacing),
-                    suffixIcon!,
+                  if (w.suffixIcon != null) ...[
+                    SizedBox(width: w.iconSpacing),
+                    IconTheme.merge(
+                      data: IconThemeData(color: foreground, size: 20),
+                      child: w.suffixIcon!,
+                    ),
                   ],
                 ],
               );
 
-    final sizedContent = SizedBox(
-      width: width ?? double.infinity,
-      height: height,
-      child: _buildButton(
-        context: context,
-        radius: radius,
-        padding: effectivePadding,
-        child: buttonContent,
-      ),
-    );
-
-    return sizedContent;
-  }
-
-  Widget _buildButton({
-    required BuildContext context,
-    required BorderRadius radius,
-    required EdgeInsetsGeometry padding,
-    required Widget child,
-  }) {
-    final theme = Theme.of(context);
-
-    switch (variant) {
-      case ButtonVariant.secondary:
-        return OutlinedButton(
-          onPressed: _isInteractive ? onPressed : null,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: foregroundColor ?? theme.colorScheme.primary,
-            backgroundColor: backgroundColor,
-            padding: padding,
-            elevation: elevation ?? 0,
-            shape: RoundedRectangleBorder(borderRadius: radius),
-            side: BorderSide(
-              color: borderColor ?? theme.colorScheme.primary,
-              width: borderWidth,
+    return Semantics(
+      button: true,
+      enabled: _isInteractive,
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 150),
+        opacity: _isInteractive || w.isLoading ? 1 : 0.45,
+        child: AnimatedScale(
+          duration: const Duration(milliseconds: 120),
+          scale: _pressed ? 0.97 : 1,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: _isInteractive ? (_) => _setPressed(true) : null,
+            onTapUp: _isInteractive ? (_) => _setPressed(false) : null,
+            onTapCancel: () => _setPressed(false),
+            onTap: _isInteractive ? w.onPressed : null,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              width: w.width ?? double.infinity,
+              height: w.height,
+              padding:
+                  w.padding ?? const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              alignment: Alignment.center,
+              decoration: decoration,
+              child: content,
             ),
           ),
-          child: child,
-        );
+        ),
+      ),
+    );
+  }
+}
 
-      case ButtonVariant.text:
-        return TextButton(
-          onPressed: _isInteractive ? onPressed : null,
-          style: TextButton.styleFrom(
-            foregroundColor: foregroundColor ?? theme.colorScheme.primary,
-            backgroundColor: backgroundColor,
-            padding: padding,
-            shape: RoundedRectangleBorder(borderRadius: radius),
-          ),
-          child: child,
-        );
+/// The round "+" button for adding a transaction: the primary gradient
+/// with a soft glow.
+class AddFab extends StatelessWidget {
+  const AddFab({super.key, required this.onPressed, this.tooltip = 'Add'});
 
-      case ButtonVariant.primary:
-        return ElevatedButton(
-          onPressed: _isInteractive ? onPressed : null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: backgroundColor ?? theme.colorScheme.primary,
-            foregroundColor: foregroundColor ?? Colors.white,
-            padding: padding,
-            elevation: elevation ?? 0,
-            shape: RoundedRectangleBorder(borderRadius: radius),
+  final VoidCallback onPressed;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        child: Container(
+          width: 60,
+          height: 60,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: CustomButton.gradient,
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF2E7D32).withValues(alpha: 0.35),
+                blurRadius: 20,
+                spreadRadius: -4,
+                offset: const Offset(0, 10),
+              ),
+            ],
           ),
-          child: child,
-        );
-    }
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onPressed,
+              child: const Icon(Icons.add_rounded, color: Colors.white, size: 30),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -25,6 +25,7 @@ abstract class Paths {
   static const String DELETE_ACCOUNT = '/delete-account';
   static const String SETTINGS = '/settings';
   static const String PROFILE = '/profile';
+  static const String PRO = '/pro';
   static const String NOT_FOUND = '/notfound';
   static const String CATEGORY_LOW_STOCK = '/category-low-stock';
 }
@@ -63,6 +64,7 @@ abstract class Routes {
   static const String DELETE_ACCOUNT = Paths.HOME + Paths.DELETE_ACCOUNT;
   static const String SETTINGS = Paths.HOME + Paths.SETTINGS;
   static const String PROFILE = Paths.HOME + Paths.PROFILE;
+  static const String PRO = Paths.HOME + Paths.PRO;
   static const String NOT_FOUND = Paths.NOT_FOUND;
 }
 

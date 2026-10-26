@@ -7,6 +7,7 @@ import 'shared/services/theme_service.dart';
 import 'shared/services/tips_service.dart';
 import 'shared/services/data_change_service.dart';
 import 'shared/services/family_service.dart';
+import 'modules/pro/services/pro_service.dart';
 
 Future<void> initDependencies() async {
   // Initialize Storage Service
@@ -23,6 +24,9 @@ Future<void> initDependencies() async {
   final api = Get.put<ApiClient>(ApiClient(), permanent: true);
   final auth = Get.put<AuthService>(AuthService(api), permanent: true);
   await auth.restore();
+
+  // Free or Nestiy Pro (the same plan in every Nestiy product), and App Store subscriptions
+  Get.put<ProService>(ProService().init(), permanent: true);
 
   // Initialize Push Notifications
   await Get.putAsync<PushNotificationService>(

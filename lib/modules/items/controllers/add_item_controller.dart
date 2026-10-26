@@ -18,6 +18,7 @@ import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../groups/models/group_model.dart';
 import '../models/item_model.dart';
+import '../../pro/widgets/plan_limit_sheet.dart';
 
 class AddItemController extends GetxController {
   final _api = GroceryApi();
@@ -443,7 +444,8 @@ class AddItemController extends GetxController {
 
       // Notify listeners that data has changed
       Get.find<DataChangeService>().notifyDataChanged();
-    } catch (_) {
+    } catch (e) {
+      if (showIfPlanLimit(e)) return;
       customSnackBar(
         text: isEditMode
             ? 'Failed to update item. Please try again.'

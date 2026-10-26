@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 
 import '../../../../api/grocery_api.dart';
 import '../../../../shared/widgets/custom_snackbar.dart';
+import '../../pro/widgets/plan_limit_sheet.dart';
 
 class CreateGroupController extends GetxController {
   final formKey = GlobalKey<FormState>();
@@ -63,6 +64,7 @@ class CreateGroupController extends GetxController {
       Get.back(result: true);
       customSnackBar(text: 'Group created successfully');
     } catch (e) {
+      if (showIfPlanLimit(e)) return;
       customSnackBar(
         text: 'Failed to create group. Please try again.',
         type: SnackBarType.error,

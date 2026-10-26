@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../shared/widgets/custom_app_bar.dart';
+import '../../../shared/widgets/custom_button.dart';
 import '../../../shared/widgets/custom_amount_adjust_dialog.dart';
 import '../../../shared/widgets/custom_textfield.dart';
 import '../../../theme/app_theme.dart';
@@ -133,13 +134,7 @@ class GroupItemsPage extends GetView<GroupItemsController> {
         floatingActionButton: Obx(
           () => !Get.find<FamilyService>().canEdit
               ? const SizedBox.shrink()
-              : FloatingActionButton(
-                  onPressed: controller.onAddItemTap,
-                  backgroundColor: AppTheme.primaryColor,
-                  shape: const CircleBorder(),
-                  elevation: 2,
-                  child: const Icon(Icons.add, color: Colors.white),
-                ),
+              : AddFab(onPressed: controller.onAddItemTap, tooltip: 'Add item'),
         ),
         body: Column(
           children: [

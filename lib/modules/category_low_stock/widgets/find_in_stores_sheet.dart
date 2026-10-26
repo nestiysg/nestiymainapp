@@ -7,6 +7,7 @@ import '../../../api/grocery_api.dart';
 import '../../../routes/app_routes.dart';
 import '../../../shared/widgets/nestiy.dart';
 import '../../../theme/app_theme.dart';
+import '../../pro/widgets/plan_limit_sheet.dart';
 
 class _ProductListing {
   const _ProductListing({
@@ -168,6 +169,12 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
       });
     } on ApiException catch (e) {
       if (!mounted) return;
+      if (e.isPlanLimit) {
+        // this month's searches are used up: Nestiy explains, with the way to Pro
+        Navigator.of(context).pop();
+        showPlanLimit(e);
+        return;
+      }
       setState(() {
         _isLoading = false;
         if (e.code == 'needs_country') {

@@ -51,47 +51,58 @@ class HomePage extends GetView<NavController> {
           key: ValueKey(selectedIndex),
           child: _buildTabPage(selectedIndex),
         ),
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: selectedIndex,
-          onTap: (index) {
-            if (index == 2) {
-              Get.to(() => const ScanPage(), binding: ScanBinding());
-              return;
-            }
-
-            controller.changePage(index);
-          },
-          type: BottomNavigationBarType.fixed,
-          selectedItemColor: AppTheme.primaryColor,
-          unselectedItemColor: AppTheme.greyColor,
-          selectedLabelStyle: const TextStyle(
-            fontFamily: 'Manrope',
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-          ),
-          unselectedLabelStyle: const TextStyle(
-            fontFamily: 'Manrope',
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-          ),
-          items: navItems.asMap().entries.map((entry) {
-            final index = entry.key;
-            final item = entry.value;
-            return BottomNavigationBarItem(
-              icon: SvgPicture.asset(
-                item.assetPath,
-                width: 22,
-                height: 22,
-                colorFilter: ColorFilter.mode(
-                  selectedIndex == index
-                      ? AppTheme.primaryColor
-                      : AppTheme.greyColor,
-                  BlendMode.srcIn,
-                ),
+        // A thin line above the tabs instead of a shadow.
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                color: AppTheme.dividerColor.withValues(alpha: 0.7),
               ),
-              label: item.label,
-            );
-          }).toList(),
+            ),
+          ),
+          child: BottomNavigationBar(
+            elevation: 0,
+            currentIndex: selectedIndex,
+            onTap: (index) {
+              if (index == 2) {
+                Get.to(() => const ScanPage(), binding: ScanBinding());
+                return;
+              }
+
+              controller.changePage(index);
+            },
+            type: BottomNavigationBarType.fixed,
+            selectedItemColor: AppTheme.primaryColor,
+            unselectedItemColor: AppTheme.greyColor,
+            selectedLabelStyle: const TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+            unselectedLabelStyle: const TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+            items: navItems.asMap().entries.map((entry) {
+              final index = entry.key;
+              final item = entry.value;
+              return BottomNavigationBarItem(
+                icon: SvgPicture.asset(
+                  item.assetPath,
+                  width: 22,
+                  height: 22,
+                  colorFilter: ColorFilter.mode(
+                    selectedIndex == index
+                        ? AppTheme.primaryColor
+                        : AppTheme.greyColor,
+                    BlendMode.srcIn,
+                  ),
+                ),
+                label: item.label,
+              );
+            }).toList(),
+          ),
         ),
       );
     });

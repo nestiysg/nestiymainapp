@@ -60,7 +60,7 @@ class GroupsPage extends GetView<GroupsController> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'Grocery',
+                            'Groups',
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w700,
