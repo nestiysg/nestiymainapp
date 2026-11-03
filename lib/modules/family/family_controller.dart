@@ -6,7 +6,7 @@ import '../../api/api_client.dart';
 import '../../api/family_api.dart';
 import '../../shared/services/family_service.dart';
 import '../../shared/widgets/custom_snackbar.dart';
-import '../pro/widgets/plan_limit_sheet.dart';
+import '../membership/membership_notice.dart';
 
 class FamilyController extends GetxController {
   final _api = FamilyApi();
@@ -36,7 +36,7 @@ class FamilyController extends GetxController {
       _family.setStatus(await action());
       if (done.isNotEmpty) customSnackBar(text: done);
     } on ApiException catch (e) {
-      if (!showIfPlanLimit(e)) customSnackBar(text: e.message, type: SnackBarType.error);
+      if (!showIfLimitReached(e)) customSnackBar(text: e.message, type: SnackBarType.error);
     } finally {
       isBusy.value = false;
     }
@@ -49,7 +49,7 @@ class FamilyController extends GetxController {
     try {
       return await _api.invite(role);
     } on ApiException catch (e) {
-      if (!showIfPlanLimit(e)) customSnackBar(text: e.message, type: SnackBarType.error);
+      if (!showIfLimitReached(e)) customSnackBar(text: e.message, type: SnackBarType.error);
       return null;
     } finally {
       isBusy.value = false;

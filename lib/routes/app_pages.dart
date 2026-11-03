@@ -38,7 +38,6 @@ import '../modules/web_page/bindings/web_page_binding.dart';
 import '../modules/web_page/pages/web_page.dart';
 import '../modules/category_low_stock/bindings/category_low_stock_binding.dart';
 import '../modules/category_low_stock/pages/category_low_stock_page.dart';
-import '../modules/pro/pages/pro_page.dart';
 import 'app_routes.dart';
 import 'middleware/auth_middleware.dart';
 
@@ -154,10 +153,6 @@ abstract class AppPages {
           name: Paths.PROFILE,
           page: () => const ProfileSettingsPage(),
           binding: ProfileSettingsBinding(),
-        ),
-        GetPage(
-          name: Paths.PRO,
-          page: () => const ProPage(),
         ),
 
         GetPage(

@@ -1,38 +1,54 @@
-# My Grocery by Nestiy: App Store update (with Nestiy Pro subscriptions)
+# My Grocery by Nestiy: App Store update guide
 
 My Grocery is the app already on the App Store as **Nestiy** (bundle ID `com.nestiy.app`). This
-update renames it, removes Finance (now in My Wallet), and adds the Nestiy Pro subscriptions.
-Everything below is what to set up, paste or choose in App Store Connect
-(https://appstoreconnect.apple.com), in order. Use the newest TestFlight build.
+update renames it and removes Finance (now in the separate My Wallet app). Everything below is
+what to check, paste or choose in App Store Connect (https://appstoreconnect.apple.com), in order.
+Use the newest TestFlight build (the first without in-app purchases).
 
-Files you upload (all in this repo, folder `store/`):
+## The story for App Review
 
-| What | File(s) |
-| --- | --- |
-| App screenshots, iPhone 6.9" | `store/appstore/iphone-large/01-dashboard.png` … `09-pro.png` (1320 × 2868) |
-| App screenshots, iPhone 6.3" (optional) | `store/appstore/iphone/01-dashboard.png` … `09-pro.png` (1206 × 2622) |
-| App screenshots, iPad 13" | `store/appstore/ipad/01-dashboard.png` … `09-pro.png` (2064 × 2752) |
-| Subscription review screenshot | `store/review/nestiy-pro-iphone.png` (the same one for both subscriptions) |
+My Grocery is the **free mobile companion of nestiy.com**. It shows and edits the same grocery
+lists as the website, with the same Nestiy account. It has **no in-app purchases**. It never shows
+prices for Nestiy, plans, memberships or anything to buy from Nestiy, and it never points anywhere
+to buy. When an account reaches one of its limits, the app only says which limit was reached.
 
-The prices in the screenshots (S$9.98 / S$99.98) are the prices you set in step 3. The app
-always shows the real App Store price in the buyer's own currency.
+This fits Apple guideline **3.1.3(f), "Free stand-alone apps"**: a free app that goes with a paid
+web service needs no in-app purchase, as long as there's no purchasing inside the app and no call
+to action to buy outside it. Keep it that way in every update: no plans, memberships, Pro,
+"upgrade" or links to buy in the app, its screenshots or its App Store text. (Ask Nestiy shows
+**shop prices for groceries**; that's the feature, not a sale, and is fine.)
+
+## Files you upload (folder `store/`)
+
+| What | File(s) | Size |
+| --- | --- | --- |
+| Screenshots, iPhone 6.9" (required) | `store/appstore/iphone-large/01-dashboard.png` … `08-dark.png` | 1320 × 2868 |
+| Screenshots, iPhone 6.3" (optional) | `store/appstore/iphone/01-dashboard.png` … `08-dark.png` | 1206 × 2622 |
+| Screenshots, iPad 13" (required: the app is on iPad) | `store/appstore/ipad/01-dashboard.png` … `08-dark.png` | 2064 × 2752 |
+
+No review screenshots: there are no in-app purchases. Replace **all** the old screenshots,
+including any that show Finance or budgets.
+
+The app stays on iPad: it is already on the App Store for iPad, and Apple doesn't let an update
+take that away.
 
 ---
 
 ## Step 0. Before you start (checklist)
 
-- [ ] **Website v79 is live on nestiy.com.** It has My Grocery's free-plan limits, its App Store
-      subscriptions, Terms of Use 5.1 and Privacy Policy section 17 (My Grocery). Check:
-      https://www.nestiy.com/terms.html shows "5.1 Nestiy Pro subscriptions in the My Wallet and
-      My Grocery apps".
-- [ ] **Prices on nestiy.com:** Admin → Plans & pricing. If the plans were saved there before,
-      set Pro — 1 month to **9.98** and Pro — 12 months to **99.98** and click Save (saved plans
-      keep their own prices). Check the My Grocery limits too: family 1, groups 2, items / group
-      10, Ask Nestiy / month 10 (blank = no limit).
-- [ ] **Paid Apps agreement is active:** App Store Connect → Business → Agreements.
+- [ ] **Website v84 is live on nestiy.com.** Terms of Use no longer describe App Store
+      subscriptions, and Privacy Policy section 17 (My Grocery) says the app has no in-app
+      purchases. Check https://www.nestiy.com/terms.html: section 5 has only "5.1 One account,
+      every Nestiy product".
+- [ ] **Live `api/config.php`:** `com.nestiy.app` is in `apple_client_ids` (Sign in with Apple), and
+      both Google clients the app uses are in `google_app_client_ids`
+      (`482392428890-n358j9em…` and `482392428890-h7l1sv51…`).
 - [ ] **Demo account for App Review:** a normal (not admin) nestiy.com account you keep, e.g.
-      `appreview@nestiy.com`, on the **free plan**, with 2 grocery groups and a few items (some
-      below their limit, so the shopping list has something in it).
+      `appreview@nestiy.com`, with 2 grocery groups and a few items, some below their low-stock
+      limit so the shopping list has something in it. Sign in to it once on TestFlight to check.
+- [ ] **Sign-ins work on the TestFlight build:** email, Sign in with Apple and Sign in with Google.
+- [ ] **In-app purchases:** if you created `com.nestiy.app.pro.monthly` / `.yearly` in App Store
+      Connect, leave them unsubmitted (or remove them). Don't add any to this version.
 
 ---
 
@@ -46,52 +62,11 @@ always shows the real App Store price in the buyer's own currency.
 | Secondary category | Shopping |
 
 Renaming keeps the app's ratings, reviews and every existing user (it's the same bundle ID).
+No App Store Server Notifications URL is needed for this app.
 
-On the same page, **App Store Server Notifications**:
+## Step 2. Pricing and Availability
 
-| Field | Value |
-| --- | --- |
-| Production Server URL | `https://www.nestiy.com/api/billing.php?action=apple_notify` |
-| Sandbox Server URL | `https://www.nestiy.com/api/billing.php?action=apple_notify` |
-| Version | **Version 2 Notifications** |
-
----
-
-## Step 2. Nestiy Pro subscriptions (left menu → Monetization → Subscriptions)
-
-What Pro gives: My Grocery's free plan has 1 family member, 2 grocery groups, 10 items in each
-group and 10 Ask Nestiy searches a month; Pro has no limits. A family shares its owner's plan.
-Pro belongs to the Nestiy account, so it also works on nestiy.com and in every Nestiy app.
-
-### 2a. Subscription group
-
-Subscription Groups → **+** → Reference name `Nestiy Pro`. Localization → English (U.S.):
-Display Name `Nestiy Pro`, App Name Display Options "Use App Name".
-
-### 2b. The two subscriptions (in the group → Subscriptions → **+**)
-
-| Field | Monthly | Yearly |
-| --- | --- | --- |
-| Reference name | `Nestiy Pro Monthly` | `Nestiy Pro Yearly` |
-| Product ID (**must match exactly**) | `com.nestiy.app.pro.monthly` | `com.nestiy.app.pro.yearly` |
-| Subscription Duration | 1 Month | 1 Year |
-| Price | **SGD 9.98** (Apple fills the other countries) | **SGD 99.98** |
-| Family Sharing | Off | Off |
-| Display Name (35 max) | `Nestiy Pro Monthly` | `Nestiy Pro Yearly` |
-| Description (55 max) | `No limits in My Grocery and every Nestiy app` | `No limits in My Grocery and every Nestiy app` |
-| Review Screenshot | `store/review/nestiy-pro-iphone.png` | `store/review/nestiy-pro-iphone.png` |
-
-Review Notes for both:
-
-> Nestiy Pro removes My Grocery's free limits (1 family member, 2 grocery groups, 10 items in each group, and 10 Ask Nestiy price searches a month). It is sold in the app at Settings → Go Nestiy Pro, and when a free limit is reached the app shows a message with "See Nestiy Pro". Pro belongs to the user's Nestiy account, so it also applies on nestiy.com and in our other apps. To test: sign in with the demo account in the App Review Information, open Settings → Go Nestiy Pro, choose Monthly or Yearly and tap Subscribe. Restore purchases and Manage subscription are on the same page.
-
-### 2c. Levels, offers, sandbox
-
-- Subscription levels: **Yearly at level 1**, Monthly at level 2.
-- No free trial or offers needed.
-- Test in the sandbox (App Store Connect → Users and Access → Sandbox → Test Accounts; then on
-  the iPhone: Settings → App Store → Sandbox Account). Open My Grocery from TestFlight, Settings →
-  Go Nestiy Pro, Subscribe. You should see "Thank you! Nestiy Pro is on your account."
+Price: **Free**. Nothing else changes.
 
 ---
 
@@ -106,17 +81,17 @@ Every data type: *Used for* **App Functionality** only, *linked to the user* **Y
 | Contact Info | Email Address | The sign-in email (also shown to family members) |
 | User Content | Photos or Videos | Item photos the user adds |
 | User Content | Other User Content | Grocery groups and items |
-| Purchases | Purchase History | Nestiy Pro subscriptions (product, dates, transaction number from Apple) |
 | Identifiers | User ID | The Nestiy account ID |
 | Identifiers | Device ID | The notification token for "Running low" notifications |
 
-If **Financial Info** is still listed from when the app had Finance, remove it.
+Remove if they're still listed: **Financial Info** (from when the app had Finance), **Purchases**
+and **Payment Info**. Tracking: **No**. Then **Publish**.
 
 ---
 
 ## Step 4. Version page (left menu → iOS App → the new version)
 
-### 4a. Screenshots (drag in 01 to 09; replace the old ones)
+### 4a. Screenshots (drag in 01 to 08 for each device; replace the old ones)
 
 | # | Caption |
 | --- | --- |
@@ -128,7 +103,6 @@ If **Financial Info** is still listed from when the app had Finance, remove it.
 | 06 | Shop together as a family |
 | 07 | Add items in seconds |
 | 08 | Light and dark themes |
-| 09 | No limits with Nestiy Pro |
 
 ### 4b. What's New
 
@@ -138,20 +112,19 @@ Nestiy is now My Grocery, all about your home's groceries.
 • Ask Nestiy finds the cheapest shop for an item, cheapest first
 • Faster item photos; tap one to see it large
 • A fresh look, with light and dark themes
-• Nestiy Pro: no limits for you and your family
 Budgets and spending have moved to our new My Wallet app. They're safe on nestiy.com; sign in there with the same account.
 ```
 
 ### 4c. Promotional text (170 max)
 
 ```
-Know what's running low, get a ready shopping list, find the cheapest shop with Ask Nestiy, and share it all with your family.
+Your nestiy.com grocery lists on your phone: know what's running low, get a ready shopping list, find the cheapest shop and share it all with your family.
 ```
 
 ### 4d. Description (4000 max)
 
 ```
-My Grocery keeps track of what you have at home, with Nestiy, your friendly helper, by your side.
+My Grocery brings your nestiy.com grocery lists to your phone. Sign in with your Nestiy account (or create one for free) and keep track of what you have at home, with Nestiy, your friendly helper, by your side.
 
 KNOW WHAT'S RUNNING LOW
 • Group your groceries the way your home works: fridge, pantry, bathroom, cleaning
@@ -171,19 +144,13 @@ SHOP TOGETHER AS A FAMILY
 • Admins can change everything; members update what's in stock
 • "Running low" notifications for everyone in the family
 
-NESTIY PRO (OPTIONAL)
-• My Grocery is free to use. Nestiy Pro removes the free limits: unlimited family members, grocery groups, items and Ask Nestiy searches
-• Pro comes with your Nestiy account, so it's Pro on nestiy.com and in every Nestiy app too
-• Monthly or yearly subscription, charged to your Apple Account. It renews automatically unless you turn off auto-renew at least 24 hours before the period ends; manage or cancel it in your Apple Account settings
-
 ONE ACCOUNT, EVERYWHERE
+• The same Nestiy account and lists as nestiy.com
 • Sign in with Apple, Google or email
-• Your lists sync with nestiy.com
 • Light and dark themes
 • No ads, no tracking
 
 Terms of Use: https://www.nestiy.com/terms.html
-Apple's standard EULA: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://www.nestiy.com/privacy-policy.html
 
 Questions or ideas? Write to hello@nestiy.com.
@@ -195,28 +162,66 @@ Questions or ideas? Write to hello@nestiy.com.
 grocery,shopping list,pantry,stock,inventory,family,household,price,compare,fridge,groceries,home
 ```
 
-### 4f. Build and subscriptions
+### 4f. URLs and copyright
 
-- Build → **+** → the newest TestFlight build.
-- **In-App Purchases and Subscriptions** (below Build): tick **both** Nestiy Pro Monthly and
-  Nestiy Pro Yearly. Required: the first subscriptions are reviewed with the app version.
+| Field | Value |
+| --- | --- |
+| Support URL | `https://www.nestiy.com/#contact` |
+| Marketing URL (optional) | `https://www.nestiy.com` |
+| Copyright | `2026 Nestiy` |
 
-### 4g. App Review Information → Notes (paste)
+### 4g. Build
+
+Build → **+** → the newest TestFlight build. There is no "In-App Purchases and Subscriptions"
+section to fill in; if one shows, leave it empty.
+
+### 4h. App Review Information
+
+| Field | Value |
+| --- | --- |
+| Sign-in required | **Yes** |
+| User name / Password | the demo account (step 0) |
+| Contact | your name, phone and email |
+
+**Notes** (paste):
 
 ```
-My Grocery (formerly Nestiy) tracks home groceries. Accounts are shared with nestiy.com and our My Wallet app; the demo account above is on the free plan and has sample groups and items. Budgets and spending moved from this app to our separate My Wallet app; the app shows a one-time notice about it.
+My Grocery (formerly Nestiy) is the free mobile companion of nestiy.com: the same Nestiy account and the same grocery lists as the website. The demo account above has sample groups and items. Budgets and spending moved from this app to our separate My Wallet app; the app shows a one-time notice about it.
 
-Sign-in: email, Sign in with Apple and Sign in with Google. To delete an account: Settings → Delete Account.
+Sign-in: email, Sign in with Apple and Sign in with Google. A free account can be created in the app. To delete an account: Settings → Delete Account.
 
-Nestiy Pro (auto-renewing subscription, monthly or yearly): Settings → Go Nestiy Pro. It removes the free plan's limits (1 family member, 2 grocery groups, 10 items in each group, 10 Ask Nestiy searches a month). When a limit is reached the app explains it and offers "See Nestiy Pro". The Pro page shows each subscription's length and price, the auto-renewal terms, Restore purchases, Manage subscription, and links to our Terms of Use (nestiy.com/terms.html, section 5.1), Apple's standard EULA and our Privacy Policy. Purchases are verified on our server with Apple's signed transactions. A family shares its owner's plan.
+Account limits: the app contains no in-app purchases and no prices for our service, plans, memberships, or links or calls to action to buy anything (guideline 3.1.3(f)). Nestiy accounts have usage limits (1 family member, 2 grocery groups, 10 items in each group, and 10 Ask Nestiy searches a month), which the website sets for each account; a family shares its owner's limits. When one is reached, the app only shows a notice saying which limit was reached.
 
 Family: Settings → Family → Invite a family member makes a one-time code and link that can be shared with any app. The other person joins with their own Nestiy account.
 
-Ask Nestiy: on the shopping list, "Ask Nestiy" looks up shop prices for an item in the user's country (from their profile). Only the item name and country are sent to Google's Gemini.
+Ask Nestiy: on the shopping list, "Ask Nestiy" looks up shop prices for a grocery item in the user's country (from their profile), cheapest first, and opens the shop's page. Only the item name and country are sent to Google's Gemini. There are no ads and no tracking.
 ```
 
-Then **Add for Review** → **Submit to App Review**, and check the summary lists the version
-**and** both subscriptions.
+### 4i. Version Release
+
+Choose **"Manually release this version"**, then **Add for Review** → **Submit to App Review**.
+
+---
+
+## Step 5. What App Review checks, and how My Grocery meets it
+
+| Guideline | How My Grocery meets it |
+| --- | --- |
+| 2.1 App completeness | Demo account with sample data; all links open |
+| 2.3.1 Hidden features | The review notes list the account limits openly |
+| 2.3.3 Screenshots | Real app screens of the current version, with no Finance |
+| 3.1.1 / 3.1.3(f) Payments | Free companion to nestiy.com: nothing sold, no plans, memberships, purchase buttons, links or calls to action to buy. The limit notice only says which limit was reached |
+| 4.8 Login services | Sign in with Apple next to Google and email |
+| 5.1.1(v) Account deletion | Settings → Delete Account |
+| 5.1.1 Privacy policy | nestiy.com/privacy-policy.html, section 17 My Grocery |
+
+### If App Review writes back
+
+- **3.1.1 / 3.1.3 (payments)**: reply that My Grocery is a free companion app to nestiy.com
+  (3.1.3(f)): it contains no purchases and no calls to action to buy, and the limit notice only
+  says which limit was reached.
+- **2.1 "unable to sign in"**: check the demo account and `apple_client_ids`, then reply "Resolved".
+- Anything else: paste their message to me and I'll draft the reply and any fix.
 
 ---
 
@@ -224,9 +229,6 @@ Then **Add for Review** → **Submit to App Review**, and check the summary list
 
 ```bash
 flutter test test/store_screenshots_test.dart --update-goldens --dart-define=STORE_SHOTS=../store/raw
-mv store/raw/iphone-large/review-pro.png store/review/nestiy-pro-iphone.png
-mv store/raw/ipad/review-pro.png store/review/nestiy-pro-ipad.png
-rm store/raw/iphone/review-pro.png
 python3 store/frame.py
 ```
 

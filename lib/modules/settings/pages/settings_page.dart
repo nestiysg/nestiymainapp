@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import '../../../shared/constants/app_constants.dart';
 import '../../../routes/app_routes.dart';
 import '../../../shared/services/family_service.dart';
-import '../../pro/services/pro_service.dart';
 import '../../../shared/services/theme_service.dart';
 import '../../../shared/services/tips_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
@@ -79,8 +78,6 @@ class SettingsPage extends GetView<SettingsController> {
                         email: controller.email.value,
                         onTap: controller.openPersonalIdentity,
                       ),
-                      const SizedBox(height: 12),
-                      const _ProCard(),
                       const SizedBox(height: 28),
                       const _SectionTitle(title: 'FAMILY'),
                       const SizedBox(height: 12),
@@ -368,70 +365,6 @@ class _ThemeOption extends StatelessWidget {
 }
 
 /// Settings > Family: who shares the grocery list.
-/// Free or Nestiy Pro, and the way to the Pro page.
-class _ProCard extends StatelessWidget {
-  const _ProCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final pro = Get.find<ProService>();
-    return Obx(() {
-      final plan = pro.plan.value;
-      final isPro = plan?.isPro ?? false;
-      // nothing to show with an older website, or off iPhone/iPad for a free account
-      if (plan == null || (!isPro && !inAppPurchaseAvailable)) return const SizedBox.shrink();
-      final familyPlan = !plan.isFamilyOwner;
-      return Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
-          onTap: () => Get.toNamed(Routes.PRO),
-          child: Container(
-            padding: const EdgeInsets.all(AppConstants.defaultPadding),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
-              gradient: LinearGradient(
-                colors: [
-                  AppTheme.primaryColor.withValues(alpha: 0.22),
-                  AppTheme.primaryColor.withValues(alpha: 0.08),
-                ],
-              ),
-              border: Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.35)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.workspace_premium_rounded, color: AppTheme.primaryColor, size: 30),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        isPro ? (familyPlan ? 'Family: ${plan.name}' : plan.name) : (familyPlan ? 'Family plan: Free' : 'Go Nestiy Pro'),
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textColor),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        isPro
-                            ? 'No limits, in every Nestiy app.'
-                            : familyPlan
-                            ? 'Your family uses the owner’s plan.'
-                            : 'Unlimited family, groups, items and Ask Nestiy.',
-                        style: TextStyle(fontSize: 12, color: AppTheme.greyColor),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(Icons.chevron_right_rounded, color: AppTheme.greyColor),
-              ],
-            ),
-          ),
-        ),
-      );
-    });
-  }
-}
-
 class _FamilyCard extends StatelessWidget {
   const _FamilyCard();
 

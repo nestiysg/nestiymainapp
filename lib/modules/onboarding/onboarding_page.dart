@@ -25,7 +25,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     _Slide(
       NestiyPose.hello,
       'Hi, I’m Nestiy!',
-      'I’ll help you look after your home: what’s in stock, what to buy, and where your money goes.',
+      'I’ll help you look after your home: what’s in stock, what to buy, and where it’s cheapest.',
     ),
     _Slide(
       NestiyPose.pointing,

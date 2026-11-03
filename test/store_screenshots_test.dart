@@ -22,7 +22,6 @@ import 'package:nestiy_mobile_app/models/app_user.dart';
 import 'package:nestiy_mobile_app/modules/auth/services/auth_service.dart';
 import 'package:nestiy_mobile_app/modules/category_low_stock/widgets/find_in_stores_sheet.dart';
 import 'package:nestiy_mobile_app/modules/home/controllers/nav_controller.dart';
-import 'package:nestiy_mobile_app/modules/pro/services/pro_service.dart';
 import 'package:nestiy_mobile_app/routes/app_pages.dart';
 import 'package:nestiy_mobile_app/routes/app_routes.dart';
 import 'package:nestiy_mobile_app/shared/services/data_change_service.dart';
@@ -116,9 +115,6 @@ List<Map<String, dynamic>> get _groups => [
     },
 ];
 
-const _free = {'groceryFamily': 1, 'groceryGroups': 2, 'groceryItemsPerGroup': 10, 'grocerySearchesPerMonth': 10};
-const _unlimited = {'groceryFamily': null, 'groceryGroups': null, 'groceryItemsPerGroup': null, 'grocerySearchesPerMonth': null};
-
 final _family = {
   'ok': true,
   'role': 'owner',
@@ -177,50 +173,8 @@ Future<http.Response> _server(http.Request req) async {
       'searchedAt': _now,
       'cached': false,
     };
-  } else if (action == 'plan') {
-    body = {
-      'ok': true,
-      'familyRole': 'owner',
-      'plan': {
-        'id': 'free',
-        'name': 'Free',
-        'paid': false,
-        'unlimited': false,
-        'limits': _free,
-        'usage': {
-          'grocery': {'familyMembers': 1, 'groups': 2, 'mostItemsInGroup': 8, 'searchesThisMonth': 4},
-        },
-      },
-      'ownPlan': {'id': 'free', 'name': 'Free', 'paid': false, 'unlimited': false},
-    };
-  } else if (action == 'plans') {
-    body = {
-      'ok': true,
-      'free': _free,
-      'plans': [
-        {'id': 'pro-monthly', ..._unlimited, 'active': true},
-        {'id': 'pro-yearly', ..._unlimited, 'active': true},
-      ],
-    };
   }
   return http.Response(jsonEncode(body), 200, headers: {'content-type': 'application/json'});
-}
-
-/// The App Store's subscriptions, as a person in Singapore sees them.
-class _SampleStore implements ProStore {
-  @override
-  Future<List<StoreProduct>> products(Set<String> ids) async => const [
-    StoreProduct('com.nestiy.app.pro.monthly', 'Nestiy Pro Monthly', r'S$9.98'),
-    StoreProduct('com.nestiy.app.pro.yearly', 'Nestiy Pro Yearly', r'S$99.98'),
-  ];
-  @override
-  Stream<List<StorePurchase>> get purchases => const Stream.empty();
-  @override
-  Future<bool> buy(String productId, {required String accountToken}) async => false;
-  @override
-  Future<void> restore() async {}
-  @override
-  Future<void> finish(StorePurchase p) async {}
 }
 
 final _user = {'id': 1, 'email': 'ann@example.com', 'name': 'Ann Lee', 'role': 'user', 'country': 'SG'};
@@ -264,8 +218,6 @@ void main() {
         final api = Get.put(ApiClient(httpClient: MockClient(_server)), permanent: true)..token = 't';
         final auth = Get.put(AuthService(api), permanent: true);
         auth.user.value = AppUser.fromJson(_user);
-        debugInAppPurchaseAvailable = true;
-        Get.put(ProService(store: _SampleStore()).init(), permanent: true);
         Get.put(DataChangeService(), permanent: true);
         // No app links in a test: the family status is set straight away.
         Get.put(FamilyService(), permanent: true).setStatus(FamilyStatus.fromJson(_family));
@@ -348,19 +300,6 @@ void main() {
       testWidgets('08 dark', (tester) async {
         await start(tester, dark: true);
         await shot(tester, '08-dark');
-      });
-
-      testWidgets('09 nestiy pro', (tester) async {
-        await start(tester);
-        Get.toNamed(Routes.PRO);
-        await settle(tester);
-        await shot(tester, '09-pro');
-        // For App Review (each subscription needs a screenshot of where it's sold): scrolled
-        // to the Subscribe button and the renewal terms; not framed (store/review/).
-        final list = tester.state<ScrollableState>(find.byType(Scrollable).last);
-        list.position.jumpTo(list.position.maxScrollExtent);
-        await settle(tester);
-        await shot(tester, 'review-pro');
       });
     });
   }

@@ -28,7 +28,6 @@ SHOTS = {
     "06-family": ("Shop together\nas a family", "Invite family as admins or members", "celebrate"),
     "07-add-item": ("Add items\nin seconds", "Name, unit, limit and a photo", "talking"),
     "08-dark": ("Light and\ndark themes", "Easy on the eyes, day or night", "sleeping"),
-    "09-pro": ("No limits with\nNestiy Pro", "One account, Pro in every Nestiy app", "wink"),
 }
 
 DEVICES = {

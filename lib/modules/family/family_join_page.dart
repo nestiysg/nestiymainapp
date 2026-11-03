@@ -79,7 +79,10 @@ class _FamilyJoinPageState extends State<FamilyJoinPage> {
       );
     } on ApiException catch (e) {
       setState(() {
-        _error = e.message;
+        // a full family: say so, without the server's wording about plans
+        _error = e.isPlanLimit
+            ? 'This family is full. Ask the person who invited you to make room, then try again.'
+            : e.message;
         _invite = null;
       });
     } finally {

@@ -5,17 +5,21 @@ Its Finance part moved to the separate **My Wallet** app (`nestiysg/MyWallet`, `
 and is removed from this app; a closable Nestiy notice on the Dashboard points people there.
 Both apps use the same nestiy.com accounts and data.
 
-Nestiy Pro (website v79): the plan is account-wide, and a family works under its owner's plan.
-Free limits (1 family member, 2 grocery groups, 10 items per group, 10 Ask Nestiy searches a month)
-are set in nestiy.com Admin → Plans & pricing and enforced by grocery.php / family.php (402
-`plan_limit` → `showIfPlanLimit`). Auto-renewing App Store subscriptions
-`com.nestiy.app.pro.monthly` / `.yearly` (S$9.98 / S$99.98) in `lib/modules/pro/`: each purchase,
-renewal and restore goes to billing.php `apple_verify`. The look follows My Wallet (gradient
+Membership (owner's decision, Nov 2026, as My Wallet): **no in-app purchases and no talk of Pro, free
+plans, prices for Nestiy or buying anywhere in the app**, its screenshots or its App Store text. It is
+the free mobile companion of nestiy.com (App Review 3.1.3(f)); memberships are bought only on
+nestiy.com. Account limits (1 family member, 2 grocery groups, 10 items per group, 10 Ask Nestiy
+searches a month; a family shares its owner's limits; nestiy.com Admin → Plans & pricing) are enforced
+by grocery.php / family.php (402 `plan_limit`). Only then does the app show a notice
+(`lib/modules/membership/membership_notice.dart`, `showIfLimitReached`) saying which limit was
+reached, nothing more: never the server's own message, and no pointer to nestiy.com.
+`test/membership_notice_test.dart` checks no sales words appear. The look follows My Wallet (gradient
 buttons, `AddFab`, a thin line above the tabs).
 
 App Store: `store/APP_STORE_LISTING.md` has every App Store Connect answer. Screenshots are the real
 screens with sample data (`test/store_screenshots_test.dart` → `store/raw/`), framed with captions
-and Nestiy by `store/frame.py` → `store/appstore/{iphone,iphone-large,ipad}/`.
+and Nestiy by `store/frame.py` → `store/appstore/{iphone,iphone-large,ipad}/`. The app stays on
+iPad (it was already on the App Store for iPad).
 
 Uploads to TestFlight only with the owner's approval each time (the workflow runs from the Actions tab
 or a testflight-* tag, never on push).

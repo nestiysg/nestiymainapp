@@ -20,7 +20,7 @@ class ApiException implements Exception {
   bool get isUnauthorized => status == 401;
   bool get isNotFound => status == 404;
 
-  /// The free plan's limit was reached (`limit` says which); Nestiy Pro has none.
+  /// The account reached one of its limits (`limit` says which).
   bool get isPlanLimit => code == 'plan_limit';
 
   @override
