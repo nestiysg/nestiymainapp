@@ -153,7 +153,7 @@ class GroupItemCard extends StatelessWidget {
                         color: _highlightLowStock
                             ? AppTheme.errorColor.withValues(alpha: 0.08)
                             : AppTheme.backgroundColor,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: _highlightLowStock
                               ? AppTheme.errorColor.withValues(alpha: 0.3)
@@ -266,13 +266,13 @@ class _QuickActionButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 30,
-        height: 30,
+        width: 32,
+        height: 32,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
+          color: color.withValues(alpha: onTap == null ? 0.04 : 0.10),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: color.withValues(alpha: onTap == null ? 0.2 : 0.45), width: 1.2),
         ),
         child: Icon(icon, size: 16, color: color),
       ),
@@ -292,18 +292,19 @@ class _StepperButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 30,
-        height: 30,
+        width: 32,
+        height: 32,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: disabled
               ? AppTheme.backgroundColor
-              : AppTheme.primaryColor.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(4),
+              : AppTheme.primaryColor.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: disabled
                 ? AppTheme.dividerColor
-                : AppTheme.primaryColor.withValues(alpha: 0.3),
+                : AppTheme.primaryColor.withValues(alpha: 0.45),
+            width: 1.2,
           ),
         ),
         child: Icon(

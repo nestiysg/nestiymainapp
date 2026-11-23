@@ -108,9 +108,10 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
             if (group == null || items.isEmpty) return const SizedBox.shrink();
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: ElevatedButton.icon(
-                icon: const Icon(Icons.share),
-                label: const Text('Export Shopping List'),
+              child: CustomButton(
+                label: 'Export Shopping List',
+                prefixIcon: const Icon(Icons.share),
+                height: 48,
                 onPressed: () async {
                   showDialog(
                     context: context,
@@ -214,9 +215,6 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
                     },
                   );
                 },
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                ),
               ),
             );
           }),
@@ -245,7 +243,10 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
                 return const Center(child: CircularProgressIndicator());
               }
               if (items.isEmpty) {
-                return const GroupItemsEmptyState(isSearchFiltered: false, allStocked: true);
+                return const GroupItemsEmptyState(
+                  isSearchFiltered: false,
+                  allStocked: true,
+                );
               }
               return ListView.builder(
                 padding: const EdgeInsets.symmetric(vertical: 8),

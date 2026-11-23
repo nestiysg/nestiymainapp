@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../theme/app_theme.dart';
 import '../services/tips_service.dart';
+import '../../shared/widgets/custom_button.dart';
 
 /// Poses of Eggi, the Nestiy character this app shows (owner's decision,
 /// Nov 2026): 512 px copies of brand/eggi/webp in the website repo.
@@ -72,10 +73,7 @@ class _NestiyImageState extends State<NestiyImage> with SingleTickerProviderStat
     if (hover == null) return image;
     return AnimatedBuilder(
       animation: hover,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(0, -6 * Curves.easeInOut.transform(hover.value)),
-        child: child,
-      ),
+      builder: (context, child) => Transform.translate(offset: Offset(0, -6 * Curves.easeInOut.transform(hover.value)), child: child),
       child: image,
     );
   }
@@ -141,11 +139,7 @@ class NestiyTip extends StatelessWidget {
                             onTap: onAction,
                             child: Text(
                               actionLabel!,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.primaryColor,
-                              ),
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.primaryColor),
                             ),
                           ),
                         ),
@@ -227,7 +221,7 @@ class NestiyMessage extends StatelessWidget {
             ],
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 18),
-              ElevatedButton(onPressed: onAction, child: Text(actionLabel!)),
+              CustomButton(label: actionLabel!, height: 52, onPressed: onAction),
             ],
           ],
         ),

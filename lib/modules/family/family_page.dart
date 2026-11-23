@@ -9,6 +9,7 @@ import '../../shared/widgets/nestiy.dart';
 import '../../theme/app_theme.dart';
 import '../auth/services/auth_service.dart';
 import 'family_controller.dart';
+import '../../shared/widgets/custom_button.dart';
 
 const _roleInfo = {
   'admin': (
@@ -102,17 +103,13 @@ class FamilyPage extends GetView<FamilyController> {
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         child: Obx(
-          () => ElevatedButton.icon(
+          () => CustomButton(
+            label: full ? 'Your family is full' : 'Invite a family member',
+            prefixIcon: const Icon(Icons.person_add_alt_1_rounded),
+            height: 52,
             onPressed: full || controller.isBusy.value
                 ? null
                 : () => _invite(context),
-            icon: const Icon(Icons.person_add_alt_1_rounded),
-            label: Text(
-              full ? 'Your family is full' : 'Invite a family member',
-            ),
-            style: ElevatedButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-            ),
           ),
         ),
       ),
@@ -130,13 +127,12 @@ class FamilyPage extends GetView<FamilyController> {
         _SectionTitle('GOT AN INVITATION?'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: OutlinedButton.icon(
+          child: CustomButton(
+            label: 'Join a family',
+            prefixIcon: const Icon(Icons.group_add_outlined),
+            variant: ButtonVariant.secondary,
+            height: 50,
             onPressed: () => Get.toNamed(Routes.FAMILY_JOIN),
-            icon: const Icon(Icons.group_add_outlined),
-            label: const Text('Join a family'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(50),
-            ),
           ),
         ),
       ],
@@ -210,7 +206,12 @@ class FamilyPage extends GetView<FamilyController> {
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
         child: Obx(
-          () => OutlinedButton.icon(
+          () => CustomButton(
+            prefixIcon: Icon(Icons.logout_rounded, color: AppTheme.errorColor),
+            variant: ButtonVariant.secondary,
+            foregroundColor: AppTheme.errorColor,
+            borderColor: AppTheme.errorColor.withValues(alpha: 0.6),
+            height: 50,
             onPressed: controller.isBusy.value
                 ? null
                 : () async {
@@ -224,16 +225,9 @@ class FamilyPage extends GetView<FamilyController> {
                     );
                     if (ok) await controller.leave();
                   },
-            icon: Icon(Icons.logout_rounded, color: AppTheme.errorColor),
-            label: Text(
+            child: Text(
               'Leave family',
               style: TextStyle(color: AppTheme.errorColor),
-            ),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(50),
-              side: BorderSide(
-                color: AppTheme.errorColor.withValues(alpha: 0.6),
-              ),
             ),
           ),
         ),
@@ -389,29 +383,28 @@ class FamilyPage extends GetView<FamilyController> {
               ),
               const SizedBox(height: 16),
               Builder(
-                builder: (buttonContext) => ElevatedButton.icon(
+                builder: (buttonContext) => CustomButton(
+                  label: 'Share invitation',
+                  prefixIcon: const Icon(Icons.ios_share_rounded),
+                  height: 52,
                   onPressed: () {
                     final box = buttonContext.findRenderObject() as RenderBox?;
                     controller.share(
                       invite,
-                      origin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+                      origin: box == null
+                          ? null
+                          : box.localToGlobal(Offset.zero) & box.size,
                     );
                   },
-                  icon: const Icon(Icons.ios_share_rounded),
-                  label: const Text('Share invitation'),
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                  ),
                 ),
               ),
               const SizedBox(height: 10),
-              OutlinedButton.icon(
+              CustomButton(
+                label: 'Copy link',
+                prefixIcon: const Icon(Icons.link_rounded),
+                variant: ButtonVariant.secondary,
+                height: 50,
                 onPressed: () => controller.copyLink(invite),
-                icon: const Icon(Icons.link_rounded),
-                label: const Text('Copy link'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
-                ),
               ),
               const SizedBox(height: 10),
               Text(

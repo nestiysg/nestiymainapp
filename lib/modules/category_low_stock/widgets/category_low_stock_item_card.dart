@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../../items/models/item_model.dart';
 import '../../../shared/widgets/custom_button.dart';
@@ -171,88 +170,23 @@ class CategoryLowStockItemCard extends StatelessWidget {
   }
 }
 
-/// "Ask Nestiy" — an outlined button decorated with sparkle stars
-/// scattered around its corners, opening [FindInStoresSheet].
+/// "Ask Nestiy": opens [FindInStoresSheet]. My Wallet's secondary button style.
 class _AskNestiyButton extends StatelessWidget {
   const _AskNestiyButton({required this.onTap});
 
   final VoidCallback onTap;
 
-  static const _sparklePath =
-      'M7.5 0c.9 3.2 3.4 5.7 6.6 6.6-3.2.9-5.7 3.4-6.6 6.6C6.6 10 4.1 7.5.9 6.6 4.1 5.7 6.6 3.2 7.5 0Z';
-
-  static const _goldColor = Color(0xFFD4A017);
-
-  static String _sparkleSvg(String hexColor) =>
-      '<svg viewBox="0 0 15 15" xmlns="http://www.w3.org/2000/svg">'
-      '<path d="$_sparklePath" fill="$hexColor"/></svg>';
-
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Positioned(
-          left: -8,
-          top: -10,
-          child: IgnorePointer(
-            child: SvgPicture.string(
-              _sparkleSvg('#D4A017'),
-              width: 16,
-              height: 16,
-            ),
-          ),
-        ),
-        Positioned(
-          left: 10,
-          top: -12,
-          child: IgnorePointer(
-            child: SvgPicture.string(
-              _sparkleSvg('#E8C547'),
-              width: 12,
-              height: 12,
-            ),
-          ),
-        ),
-        Positioned(
-          right: -6,
-          bottom: -8,
-          child: IgnorePointer(
-            child: SvgPicture.string(_sparkleSvg('#E8C547'), width: 12),
-          ),
-        ),
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(11),
-            child: Container(
-              width: double.infinity,
-              height: 46,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppTheme.white,
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(color: _goldColor, width: 2),
-              ),
-              child: Text(
-                'Ask Nestiy',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.greyColor,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+    return CustomButton(
+      label: 'Ask Nestiy',
+      variant: ButtonVariant.secondary,
+      height: 46,
+      prefixIcon: const Icon(Icons.auto_awesome_rounded, size: 18),
+      onPressed: onTap,
     );
   }
 }
-
-/// Item photo thumbnail, falling back to an inventory icon when no
-/// image was set (or it fails to load).
 class _Thumbnail extends StatelessWidget {
   const _Thumbnail({required this.item});
 

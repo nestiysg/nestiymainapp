@@ -280,10 +280,11 @@ class _StepperButton extends StatelessWidget {
         height: 48,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: AppTheme.primaryColor.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
+          color: AppTheme.primaryColor.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: AppTheme.primaryColor.withValues(alpha: 0.3),
+            color: AppTheme.primaryColor.withValues(alpha: 0.45),
+            width: 1.2,
           ),
         ),
         child: Icon(icon, size: 20, color: AppTheme.primaryColor),

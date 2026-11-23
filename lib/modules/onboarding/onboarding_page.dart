@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../shared/services/tips_service.dart';
 import '../../shared/widgets/nestiy.dart';
 import '../../theme/app_theme.dart';
+import '../../shared/widgets/custom_button.dart';
 
 class _Slide {
   const _Slide(this.pose, this.title, this.message);
@@ -22,11 +23,7 @@ class OnboardingPage extends StatefulWidget {
 
 class _OnboardingPageState extends State<OnboardingPage> {
   static const _slides = [
-    _Slide(
-      NestiyPose.hello,
-      'Hi, I’m Eggi!',
-      'I’ll help you look after your home: what’s in stock, what to buy, and where it’s cheapest.',
-    ),
+    _Slide(NestiyPose.hello, 'Hi, I’m Eggi!', 'I’ll help you look after your home: what’s in stock, what to buy, and where it’s cheapest.'),
     _Slide(
       NestiyPose.pointing,
       'Keep track of groceries',
@@ -43,11 +40,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       'Shop together',
       'Invite your family from Settings. Admins can change everything; members update what’s in stock.',
     ),
-    _Slide(
-      NestiyPose.celebrate,
-      'You’re all set!',
-      'Look for my tips around the app. You can choose light or dark mode in Settings.',
-    ),
+    _Slide(NestiyPose.celebrate, 'You’re all set!', 'Look for my tips around the app. You can choose light or dark mode in Settings.'),
   ];
 
   final _pages = PageController();
@@ -100,7 +93,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     duration: const Duration(milliseconds: 200),
                     child: TextButton(
                       onPressed: _isLast ? null : _finish,
-                      child: Text('Skip', style: TextStyle(color: AppTheme.greyColor, fontWeight: FontWeight.w600)),
+                      child: Text(
+                        'Skip',
+                        style: TextStyle(color: AppTheme.greyColor, fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ),
                 ),
@@ -156,13 +152,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   child: SizedBox(
                     width: double.infinity,
                     height: 52,
-                    child: ElevatedButton(
-                      onPressed: _next,
-                      style: ElevatedButton.styleFrom(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      ),
-                      child: Text(_isLast ? 'Let’s go' : 'Next'),
-                    ),
+                    child: CustomButton(label: _isLast ? 'Let’s go' : 'Next', height: 52, onPressed: _next),
                   ),
                 ),
               ],

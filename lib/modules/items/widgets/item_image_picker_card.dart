@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../api/photo_api.dart';
 import '../../../shared/constants/app_constants.dart';
 import '../../../theme/app_theme.dart';
+import '../../../shared/widgets/custom_button.dart';
 
 class ItemImagePickerCard extends StatelessWidget {
   const ItemImagePickerCard({
@@ -150,9 +151,7 @@ class ItemImagePickerCard extends StatelessWidget {
     return Column(
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(
-            AppConstants.defaultBorderRadius,
-          ),
+          borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
           child: AspectRatio(
             aspectRatio: 16 / 10,
             child: Stack(
@@ -201,42 +200,24 @@ class ItemImagePickerCard extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: OutlinedButton.icon(
+              child: CustomButton(
+                label: 'Remove',
+                prefixIcon: const Icon(Icons.delete_outline_rounded, size: 18),
+                variant: ButtonVariant.secondary,
+                foregroundColor: AppTheme.errorColor,
+                borderColor: AppTheme.errorColor.withValues(alpha: 0.6),
+                height: 44,
                 onPressed: isUploading ? null : onRemove,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.errorColor,
-                  side: BorderSide(color: AppTheme.dividerColor),
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      AppConstants.defaultBorderRadius,
-                    ),
-                  ),
-                ),
-                icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                label: const Text('Remove'),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: OutlinedButton.icon(
-                onPressed: isUploading
-                    ? null
-                    : () => _showSourceSheet(context),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.primaryColor,
-                  side: BorderSide(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.4),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      AppConstants.defaultBorderRadius,
-                    ),
-                  ),
-                ),
-                icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-                label: const Text('Change'),
+              child: CustomButton(
+                label: 'Change',
+                prefixIcon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                variant: ButtonVariant.secondary,
+                height: 44,
+                onPressed: isUploading ? null : () => _showSourceSheet(context),
               ),
             ),
           ],

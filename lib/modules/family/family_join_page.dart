@@ -10,6 +10,7 @@ import '../../shared/widgets/custom_app_bar.dart';
 import '../../shared/widgets/custom_snackbar.dart';
 import '../../shared/widgets/nestiy.dart';
 import '../../theme/app_theme.dart';
+import '../../shared/widgets/custom_button.dart';
 
 /// Join a family with an invitation code (typed in, or from an invitation link).
 class FamilyJoinPage extends StatefulWidget {
@@ -156,11 +157,9 @@ class _FamilyJoinPageState extends State<FamilyJoinPage> {
                 onSubmitted: (_) => _check(),
               ),
               const SizedBox(height: 16),
-              ElevatedButton(
+              CustomButton(
+                height: 52,
                 onPressed: _busy ? null : _check,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                ),
                 child: _busy
                     ? const SizedBox(
                         width: 22,
@@ -205,11 +204,9 @@ class _FamilyJoinPageState extends State<FamilyJoinPage> {
                 ),
               ),
               const SizedBox(height: 22),
-              ElevatedButton(
+              CustomButton(
+                height: 52,
                 onPressed: _busy ? null : _join,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                ),
                 child: _busy
                     ? const SizedBox(
                         width: 22,
