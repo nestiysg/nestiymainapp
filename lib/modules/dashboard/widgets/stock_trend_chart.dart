@@ -5,22 +5,82 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../api/grocery_api.dart';
+import '../../../theme/app_theme.dart';
 
 /// The share of the grocery list that was stocked each day of the last 30 days (the owner's
-/// example, Nov 2026): a glowing light-green curve with a soft green fill on a dark grid, today's
-/// point ringed. Touch the graph to read a day. Days before anything was recorded are left out.
+/// example, Nov 2026): a glowing light-green curve with a soft green fill on a grid, today's
+/// point ringed. A near-white panel in the light theme, a dark one in the dark theme. Touch the graph to read a day. Days before anything was recorded are left out.
 class StockTrendChart extends StatefulWidget {
   const StockTrendChart({super.key, required this.days});
 
   final List<StockDay> days;
 
-  /// The trend's colours: light green, with a deeper green for the fill.
-  static const lineLight = Color(0xFFB9F6C6);
-  static const line = Color(0xFF6EE39A);
-  static const fill = Color(0xFF3CCB78);
-
   @override
   State<StockTrendChart> createState() => _StockTrendChartState();
+}
+
+/// The graph's colours for the light or dark theme (the same layout and greens in both).
+class _Look {
+  const _Look({
+    required this.panel,
+    required this.border,
+    required this.text,
+    required this.muted,
+    required this.grid,
+    required this.axis,
+    required this.line,
+    required this.lineEnd,
+    required this.fill,
+    required this.fillAlpha,
+    required this.glowAlpha,
+    required this.dot,
+    required this.dotRing,
+    required this.label,
+    required this.down,
+    required this.shadow,
+  });
+
+  final List<Color> panel;
+  final Color border, text, muted, grid, axis, line, lineEnd, fill, dot, dotRing, label, down;
+  final double fillAlpha, glowAlpha, shadow;
+
+  static const dark = _Look(
+    panel: [Color(0xFF26313A), Color(0xFF1C252C)],
+    border: Color(0x00000000),
+    text: Colors.white,
+    muted: Color(0x99FFFFFF),
+    grid: Color(0x12FFFFFF),
+    axis: Color(0x73FFFFFF),
+    line: Color(0xFF6EE39A),
+    lineEnd: Color(0xFFB9F6C6),
+    fill: Color(0xFF3CCB78),
+    fillAlpha: 0.55,
+    glowAlpha: 0.35,
+    dot: Colors.white,
+    dotRing: Color(0xD9FFFFFF),
+    label: Color(0xFF6EE39A),
+    down: Color(0xFFFF8A80),
+    shadow: 0.12,
+  );
+
+  static const light = _Look(
+    panel: [Color(0xFFFFFFFF), Color(0xFFF0FAF3)],
+    border: Color(0x2643A047),
+    text: Color(0xFF1B2A22),
+    muted: Color(0xFF6B7A72),
+    grid: Color(0x0F000000),
+    axis: Color(0x66000000),
+    line: Color(0xFF3FC173),
+    lineEnd: Color(0xFF86DFA6),
+    fill: Color(0xFF5FD38A),
+    fillAlpha: 0.38,
+    glowAlpha: 0.28,
+    dot: Color(0xFF3FC173),
+    dotRing: Color(0xFF3FC173),
+    label: Color(0xFF2E9E5B),
+    down: Color(0xFFE5534B),
+    shadow: 0.06,
+  );
 }
 
 class _StockTrendChartState extends State<StockTrendChart> {
@@ -43,17 +103,20 @@ class _StockTrendChartState extends State<StockTrendChart> {
     final start = first < 0 ? null : _days[first].percent;
     final change = today != null && start != null && first < _days.length - 1 ? today - start : null;
     final shown = _selected != null ? _days[_selected!] : null;
-    const white = Colors.white;
+    final look = AppTheme.isDark ? _Look.dark : _Look.light;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 12, 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF26313A), Color(0xFF1C252C)],
-        ),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 14, offset: const Offset(0, 6))],
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: look.panel),
+        border: Border.all(color: look.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: look.shadow),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,18 +130,18 @@ class _StockTrendChartState extends State<StockTrendChart> {
                   children: [
                     Text(
                       shown == null ? 'STOCKED TODAY' : 'STOCKED ON ${DateFormat('d MMM').format(shown.date).toUpperCase()}',
-                      style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: StockTrendChart.line),
+                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: look.label),
                     ),
                     const SizedBox(height: 2),
                     Text.rich(
                       TextSpan(
                         text: _pct((shown ?? (_days.isEmpty ? null : _days.last))?.percent),
-                        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: white, height: 1.05),
+                        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: look.text, height: 1.05),
                         children: [
                           if ((shown ?? (_days.isEmpty ? null : _days.last))?.total case final t? when t > 0)
                             TextSpan(
                               text: '  ${(shown ?? _days.last).inStock} of $t items',
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: white.withValues(alpha: 0.6)),
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: look.muted),
                             ),
                         ],
                       ),
@@ -86,7 +149,12 @@ class _StockTrendChartState extends State<StockTrendChart> {
                   ],
                 ),
               ),
-              if (change != null && shown == null) _ChangeChip(change: change, since: first == 0 ? 'in 30 days' : 'since ${DateFormat('d MMM').format(_days[first].date)}'),
+              if (change != null && shown == null)
+                _ChangeChip(
+                  look: look,
+                  change: change,
+                  since: first == 0 ? 'in 30 days' : 'since ${DateFormat('d MMM').format(_days[first].date)}',
+                ),
             ],
           ),
           const SizedBox(height: 10),
@@ -102,7 +170,7 @@ class _StockTrendChartState extends State<StockTrendChart> {
               }),
               child: CustomPaint(
                 size: Size(box.maxWidth, 150),
-                painter: _ChartPainter(days: _days, selected: _selected),
+                painter: _ChartPainter(days: _days, selected: _selected, look: look),
               ),
             ),
           ),
@@ -113,18 +181,15 @@ class _StockTrendChartState extends State<StockTrendChart> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _axis(DateFormat('d MMM').format(_days.first.date)),
-                  _axis(DateFormat('d MMM').format(_days[_days.length ~/ 2].date)),
-                  _axis('Today'),
+                  _axis(DateFormat('d MMM').format(_days.first.date), look),
+                  _axis(DateFormat('d MMM').format(_days[_days.length ~/ 2].date), look),
+                  _axis('Today', look),
                 ],
               ),
             ),
           if (first < 0 || first >= _days.length - 1) ...[
             const SizedBox(height: 6),
-            Text(
-              'Eggi started keeping this graph today. It fills in day by day.',
-              style: TextStyle(fontSize: 11.5, color: white.withValues(alpha: 0.6)),
-            ),
+            Text('Eggi started keeping this graph today. It fills in day by day.', style: TextStyle(fontSize: 11.5, color: look.muted)),
           ],
         ],
       ),
@@ -133,11 +198,12 @@ class _StockTrendChartState extends State<StockTrendChart> {
 
   static String _pct(double? p) => p == null ? '–' : '${p.round()}%';
 
-  Widget _axis(String t) => Text(t, style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.55)));
+  Widget _axis(String t, _Look look) => Text(t, style: TextStyle(fontSize: 11, color: look.muted));
 }
 
 class _ChangeChip extends StatelessWidget {
-  const _ChangeChip({required this.change, required this.since});
+  const _ChangeChip({required this.look, required this.change, required this.since});
+  final _Look look;
   final double change;
 
   /// "in 30 days", or "since 16 Nov" while the graph is younger than that.
@@ -146,7 +212,7 @@ class _ChangeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final up = change >= 0;
-    final color = up ? StockTrendChart.line : const Color(0xFFFF8A80);
+    final color = up ? look.label : look.down;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(20)),
@@ -166,10 +232,11 @@ class _ChangeChip extends StatelessWidget {
 }
 
 class _ChartPainter extends CustomPainter {
-  _ChartPainter({required this.days, this.selected});
+  _ChartPainter({required this.days, this.selected, required this.look});
 
   final List<StockDay> days;
   final int? selected;
+  final _Look look;
 
   // Room for the 0 / 50 / 100% labels on the left.
   static const double left = 30;
@@ -186,7 +253,7 @@ class _ChartPainter extends CustomPainter {
 
     // Grid: 6 columns, 4 rows, faint.
     final grid = Paint()
-      ..color = Colors.white.withValues(alpha: 0.07)
+      ..color = look.grid
       ..strokeWidth = 1;
     for (var i = 0; i <= 6; i++) {
       final gx = left + w * i / 6;
@@ -200,7 +267,7 @@ class _ChartPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: '$p%',
-          style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Colors.white.withValues(alpha: 0.45)),
+          style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: look.axis),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -229,11 +296,7 @@ class _ChartPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           Offset(0, top),
           Offset(0, top + h),
-          [
-            StockTrendChart.fill.withValues(alpha: 0.55),
-            StockTrendChart.fill.withValues(alpha: 0.18),
-            StockTrendChart.fill.withValues(alpha: 0.0),
-          ],
+          [look.fill.withValues(alpha: look.fillAlpha), look.fill.withValues(alpha: look.fillAlpha / 3), look.fill.withValues(alpha: 0.0)],
           const [0, 0.55, 1],
         ),
     );
@@ -243,7 +306,7 @@ class _ChartPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 7
-        ..color = StockTrendChart.line.withValues(alpha: 0.35)
+        ..color = look.line.withValues(alpha: look.glowAlpha)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
     );
     canvas.drawPath(
@@ -252,7 +315,7 @@ class _ChartPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round
-        ..shader = ui.Gradient.linear(Offset(pts.first.dx, 0), Offset(pts.last.dx, 0), [StockTrendChart.line, StockTrendChart.lineLight]),
+        ..shader = ui.Gradient.linear(Offset(pts.first.dx, 0), Offset(pts.last.dx, 0), [look.line, look.lineEnd]),
     );
 
     if (selected != null && days[selected!].percent != null) {
@@ -261,7 +324,7 @@ class _ChartPainter extends CustomPainter {
         Offset(px, top),
         Offset(px, top + h),
         Paint()
-          ..color = Colors.white.withValues(alpha: 0.35)
+          ..color = look.axis
           ..strokeWidth = 1,
       );
       _ringDot(canvas, Offset(px, y(days[selected!].percent!)));
@@ -270,13 +333,13 @@ class _ChartPainter extends CustomPainter {
     }
   }
 
-  /// A white point with a glowing ring around it, as in the example.
+  /// A point with a glowing ring around it, as in the example (white on dark, green on light).
   void _ringDot(Canvas canvas, Offset c) {
     canvas.drawCircle(
       c,
       11,
       Paint()
-        ..color = StockTrendChart.lineLight.withValues(alpha: 0.35)
+        ..color = look.lineEnd.withValues(alpha: 0.4)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
     );
     canvas.drawCircle(
@@ -285,9 +348,9 @@ class _ChartPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
-        ..color = Colors.white.withValues(alpha: 0.85),
+        ..color = look.dotRing,
     );
-    canvas.drawCircle(c, 3.5, Paint()..color = Colors.white);
+    canvas.drawCircle(c, 3.5, Paint()..color = look.dot);
   }
 
   /// A smooth curve through the points that never overshoots them (monotone cubic,
@@ -324,5 +387,5 @@ class _ChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ChartPainter old) => old.selected != selected || old.days != days;
+  bool shouldRepaint(covariant _ChartPainter old) => old.selected != selected || old.days != days || old.look != look;
 }
