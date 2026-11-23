@@ -1,0 +1,121 @@
+# Builds My Grocery for Google Play: a signed Android App Bundle (.aab) to download from this
+# run's "Artifacts" and upload in Google Play Console (Test and release → Production or a testing
+# track → Create new release). It never uploads anything to Google Play by itself, and it only
+# runs from the Actions tab ("Run workflow").
+#
+# Needs these repository secrets (Settings → Secrets and variables → Actions) for the Google Play
+# upload key. For an app already on Google Play it must be the SAME upload key used before
+# (Play Console → Test and release → App integrity → App signing shows the upload key's
+# fingerprint; this run prints the fingerprint of the key it used, to compare):
+#   ANDROID_KEYSTORE_BASE64     the upload keystore file (.jks or .keystore), base64
+#   ANDROID_KEYSTORE_PASSWORD   the keystore's password
+#   ANDROID_KEY_ALIAS           the key's alias inside it (often "upload")
+#   ANDROID_KEY_PASSWORD        the key's password (often the same as the keystore's)
+# Without them the bundle is signed with a throwaway debug key and named "...-NOT-FOR-PLAY":
+# that only shows the app builds.
+#
+# Version: the name comes from pubspec.yaml (e.g. 2.0.0); the version code is 200 + this
+# workflow's run number, or the number you type when you run it. Google Play needs every upload
+# to have a higher version code than the last one.
+name: Android App Bundle
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'Version code (leave empty for 200 + run number). Must be higher than the last one on Google Play.'
+        required: false
+        default: ''
+
+concurrency:
+  group: android-aab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.4
+          cache: true
+
+      - name: Version
+        id: version
+        env:
+          INPUT_CODE: ${{ github.event.inputs.version_code }}
+        run: |
+          name=$(grep -E '^version:' pubspec.yaml | sed -E 's/version: *([^+ ]+).*/\1/')
+          code="${INPUT_CODE:-$((200 + GITHUB_RUN_NUMBER))}"
+          if ! [[ "$code" =~ ^[0-9]+$ ]] || [ "$code" -lt 1 ] || [ "$code" -gt 2100000000 ]; then
+            echo "::error::The version code must be a whole number from 1 to 2100000000."
+            exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Building version $name ($code)"
+
+      - name: Install the upload key
+        id: key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::warning::The Google Play upload key secrets aren't set, so this bundle is signed with a debug key and can't be uploaded to Google Play. Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD, then run again."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          cat > android/key.properties <<PROPS
+          storeFile=$RUNNER_TEMP/upload.jks
+          storePassword=$STORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          PROPS
+          sed -i 's/^ *//' android/key.properties
+          echo "Upload key fingerprint (compare with Play Console → App integrity → Upload key certificate):"
+          keytool -list -v -keystore "$RUNNER_TEMP/upload.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" | grep -E 'SHA1:|SHA256:' || {
+            echo "::error::The keystore couldn't be opened with these secrets (wrong password or alias?)."
+            exit 1
+          }
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build the app bundle
+        run: |
+          flutter --version
+          flutter pub get
+          flutter build appbundle --release --build-name=${{ steps.version.outputs.name }} --build-number=${{ steps.version.outputs.code }}
+
+      - name: Name the bundle
+        id: out
+        run: |
+          suffix=""
+          [ "${{ steps.key.outputs.signed }}" = "true" ] || suffix="-NOT-FOR-PLAY"
+          file="my-grocery-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}${suffix}.aab"
+          mkdir -p dist
+          cp build/app/outputs/bundle/release/app-release.aab "dist/$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.out.outputs.file }}
+          path: dist/${{ steps.out.outputs.file }}
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Remove the upload key
+        if: always()
+        run: rm -f android/key.properties "$RUNNER_TEMP/upload.jks"
