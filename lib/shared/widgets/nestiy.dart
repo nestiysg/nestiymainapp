@@ -4,8 +4,9 @@ import 'package:get/get.dart';
 import '../../theme/app_theme.dart';
 import '../services/tips_service.dart';
 
-/// Poses of Nestiy, the Nestiy character (official 3D renders, see the
-/// brand guide in the website repo: brand/NESTIY_CHARACTER.md).
+/// Poses of Eggi, the Nestiy character this app shows (owner's decision,
+/// Nov 2026): 512 px copies of brand/eggi/webp in the website repo.
+/// The earlier character's images stay in assets/nestiy/ but aren't bundled.
 enum NestiyPose {
   front,
   hello,
@@ -20,7 +21,7 @@ enum NestiyPose {
   flying,
   working;
 
-  String get asset => 'assets/nestiy/$name.webp';
+  String get asset => 'assets/eggi/$name.webp';
 }
 
 /// Nestiy in a pose. [float] adds a gentle hover (off when the phone asks
@@ -65,7 +66,7 @@ class _NestiyImageState extends State<NestiyImage> with SingleTickerProviderStat
       height: widget.size,
       fit: BoxFit.contain,
       gaplessPlayback: true,
-      semanticLabel: 'Nestiy',
+      semanticLabel: 'Eggi',
     );
     final hover = _hover;
     if (hover == null) return image;
@@ -128,7 +129,7 @@ class NestiyTip extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title ?? 'Tip from Nestiy',
+                        title ?? 'Tip from Eggi',
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppTheme.textColor),
                       ),
                       const SizedBox(height: 3),

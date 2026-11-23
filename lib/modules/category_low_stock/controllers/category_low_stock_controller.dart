@@ -94,7 +94,7 @@ class CategoryLowStockController extends GetxController {
     required BuildContext context,
     required ItemModel item,
   }) async {
-    if (item.currentStock >= item.lowStockLimit) return;
+    if (!item.isNeeded) return;
 
     final confirmed = await _showMarkShoppedDialog(
       context: context,
@@ -102,7 +102,7 @@ class CategoryLowStockController extends GetxController {
     );
     if (!confirmed) return;
 
-    final nextQty = item.lowStockLimit;
+    final nextQty = shoppedQuantity(item);
 
     try {
       await _api.setStock(item.id, currentStock: nextQty);
@@ -203,15 +203,15 @@ class CategoryLowStockController extends GetxController {
                         ),
                         const TextSpan(text: ' to '),
                         TextSpan(
-                          text: '${item.lowStockLimit}',
+                          text: '${shoppedQuantity(item)}',
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             color: AppTheme.primaryColor,
                           ),
                         ),
-                        const TextSpan(
+                        TextSpan(
                           text:
-                              ' (the low-stock limit) and remove it from the shopping list.',
+                              item.isLowStock ? ' (the low-stock limit) and remove it from the shopping list.' : ' and remove it from the shopping list.',
                         ),
                       ],
                     ),
@@ -291,4 +291,9 @@ class CategoryLowStockController extends GetxController {
       );
     }
   }
+
+  /// The stock after shopping: up to the low-stock limit, or, for an item that is only running
+  /// out (enough left today), one more limit's worth (at least 1), so it counts as a restock.
+  static int shoppedQuantity(ItemModel item) =>
+      item.currentStock < item.lowStockLimit ? item.lowStockLimit : item.currentStock + (item.lowStockLimit < 1 ? 1 : item.lowStockLimit);
 }

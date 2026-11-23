@@ -20,6 +20,17 @@ class ItemModel {
   final String? thumbUrl;
   final String? largeUrl;
   final String? photoId;
+
+  /// How long the item lasts (website v113): the last restock, the usual days between restocks
+  /// ([usageDays]: the person's own number when set, else worked out from the restocks; null
+  /// until there are two), when it should run out, and whether it's running out now (then it's
+  /// on the shopping list too).
+  final DateTime? lastFilledAt;
+  final int? usageDays;
+  final int? usageDaysEstimated;
+  final int? usageDaysManual;
+  final DateTime? runOutAt;
+  final bool isRunningOut;
   final bool isActive;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -42,6 +53,12 @@ class ItemModel {
     this.thumbUrl,
     this.largeUrl,
     this.photoId,
+    this.lastFilledAt,
+    this.usageDays,
+    this.usageDaysEstimated,
+    this.usageDaysManual,
+    this.runOutAt,
+    this.isRunningOut = false,
     this.isActive = true,
     required this.createdAt,
     required this.updatedAt,
@@ -52,6 +69,12 @@ class ItemModel {
     String? category,
     int? currentStock,
   }) => ItemModel(
+    lastFilledAt: lastFilledAt,
+    usageDays: usageDays,
+    usageDaysEstimated: usageDaysEstimated,
+    usageDaysManual: usageDaysManual,
+    runOutAt: runOutAt,
+    isRunningOut: isRunningOut,
     id: id,
     itemCode: itemCode,
     name: name,
@@ -78,6 +101,9 @@ class ItemModel {
   String? get listImageUrl => thumbUrl ?? imageUrl;
   String? get viewImageUrl => largeUrl ?? imageUrl;
 
+  /// On the shopping list: low on stock, or running out by how long it usually lasts.
+  bool get isNeeded => isLowStock || isRunningOut;
+
   /// From the nestiy.com API (grocery.php). [imageUrl] is a full address;
   /// load it with the sign-in token (ApiClient.photoHeaders).
   factory ItemModel.fromJson(Map<String, dynamic> j) => ItemModel(
@@ -98,7 +124,15 @@ class ItemModel {
     thumbUrl: j['thumbUrl'] == null ? null : AppConfig.absolute(j['thumbUrl'] as String),
     largeUrl: j['largeUrl'] == null ? null : AppConfig.absolute(j['largeUrl'] as String),
     photoId: j['photoId'] as String?,
+    lastFilledAt: _date(j['lastFilledAt']),
+    usageDays: (j['usageDays'] as num?)?.toInt(),
+    usageDaysEstimated: (j['usageDaysEstimated'] as num?)?.toInt(),
+    usageDaysManual: (j['usageDaysManual'] as num?)?.toInt(),
+    runOutAt: _date(j['runOutAt']),
+    isRunningOut: j['isRunningOut'] == true,
     createdAt: DateTime.fromMillisecondsSinceEpoch((j['createdAt'] as num?)?.toInt() ?? 0),
     updatedAt: DateTime.fromMillisecondsSinceEpoch((j['updatedAt'] as num?)?.toInt() ?? 0),
   );
+
+  static DateTime? _date(dynamic v) => v is num ? DateTime.fromMillisecondsSinceEpoch(v.toInt()) : null;
 }

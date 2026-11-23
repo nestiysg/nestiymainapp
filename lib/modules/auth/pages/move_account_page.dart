@@ -76,7 +76,7 @@ class MoveAccountPage extends GetView<MoveAccountController> {
       const SizedBox(height: 24),
       _title('Updating your account'),
       const SizedBox(height: 8),
-      _body('Hi! I’m Nestiy. I’m moving your lists and budgets to nestiy.com, so you can use them on the website too. This only happens once, and nothing is lost.'),
+      _body('Hi! I’m Eggi. I’m moving your lists and budgets to nestiy.com, so you can use them on the website too. This only happens once, and nothing is lost.'),
       const SizedBox(height: 24),
       const CircularProgressIndicator(),
     ],

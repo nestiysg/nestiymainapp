@@ -9,6 +9,7 @@ import '../widgets/grocery_summary_section.dart';
 import '../widgets/grocery_summary_shimmer.dart';
 import '../../../shared/widgets/nestiy.dart';
 import '../../auth/services/auth_service.dart';
+import '../../../routes/app_routes.dart';
 
 class DashboardPage extends GetView<DashboardController> {
   const DashboardPage({super.key});
@@ -70,6 +71,16 @@ class DashboardPage extends GetView<DashboardController> {
                   child: _NestiyGreeting(
                     onTap: () => navController.changePage(1),
                   ),
+                ),
+
+                // Back from shopping: scan the receipt (once there are items to match).
+                Obx(
+                  () => controller.totalItemsCount.value == 0
+                      ? const SizedBox.shrink()
+                      : const Padding(
+                          padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          child: _ReceiptCard(),
+                        ),
                 ),
 
                 // Groceries Section
@@ -183,7 +194,7 @@ class _NestiyGreeting extends GetView<DashboardController> {
         message = 'Let me check your home…';
         pose = NestiyPose.thinking;
       } else if (total == 0) {
-        message = 'I’m Nestiy, your home helper. Start by adding a grocery group, and I’ll watch your stock for you.';
+        message = 'I’m Eggi, your home helper. Start by adding a grocery group, and I’ll watch your stock for you.';
         pose = NestiyPose.hello;
       } else if (low > 0) {
         message = low == 1
@@ -225,5 +236,61 @@ class _NestiyGreeting extends GetView<DashboardController> {
         ),
       );
     });
+  }
+}
+
+/// "Back from shopping?" Opens the receipt scan.
+class _ReceiptCard extends StatelessWidget {
+  const _ReceiptCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppTheme.white,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        key: const ValueKey('dashboard-receipt'),
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => Get.toNamed(Routes.RECEIPT_SCAN),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.35)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.receipt_long_rounded, color: AppTheme.primaryColor),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Back from shopping?',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textColor),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Scan your receipt and Eggi updates your stock.',
+                      style: TextStyle(fontSize: 12, color: AppTheme.greyColor),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: AppTheme.greyColor),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

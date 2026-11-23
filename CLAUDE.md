@@ -16,6 +16,17 @@ reached, nothing more: never the server's own message, and no pointer to nestiy.
 `test/membership_notice_test.dart` checks no sales words appear. The look follows My Wallet (gradient
 buttons, `AddFab`, a thin line above the tabs).
 
+Character: **Eggi** (owner's decision, Nov 2026, as the website): `assets/eggi/<pose>.webp`, 512 px
+copies of `brand/eggi/webp` in the website repo, shown through `NestiyImage` (`NestiyPose`). The app's
+texts call the character Eggi; "Ask Nestiy" and the Nestiy account keep the brand name. The earlier
+character's images stay in `assets/nestiy/` (never delete a character's files) but aren't bundled.
+
+Receipt scan and run-out reminders (website v113): `lib/modules/receipt/` sends a receipt photo to
+grocery.php `receipt_scan` (Gemini matches its lines to the items); the person checks the list and
+confirms before `receipt_apply` adds the quantities. Each item has `usageDays` (learnt from restocks,
+or set by owner/admins in `usage_sheet.dart`) and `isRunningOut`; running-out items are on the
+shopping list (`ItemModel.isNeeded`) and the server's daily job sends "Running out soon".
+
 App Store: `store/APP_STORE_LISTING.md` has every App Store Connect answer. Screenshots are the real
 screens with sample data (`test/store_screenshots_test.dart` → `store/raw/`), framed with captions
 and Nestiy by `store/frame.py` → `store/appstore/{iphone,iphone-large,ipad}/`. The app stays on
@@ -47,8 +58,7 @@ is the same artwork reframed as a full square, plus Android adaptive layers; reb
 **Whenever you create or change graphics** (icons, splash screens, illustrations, empty states,
 onboarding, store artwork), read the brand guide first and use Nestiy as described there.
 
-In the app, Nestiy is in `assets/nestiy/<pose>.webp`: 512 px copies of the official 3D renders
-(`brand/nestiy/3d/` in the website and Smart Office repos). Show it through
+In the app, the character (Eggi) is in `assets/eggi/<pose>.webp`. Show it through
 `lib/shared/widgets/nestiy.dart`: `NestiyImage`, `NestiyTip` (closable guidance) and
-`NestiyMessage` (empty, loading and error states). Add a pose by copying another official render;
-don't redraw the character.
+`NestiyMessage` (empty, loading and error states). Add a pose by copying another official render
+from `brand/eggi/` in the website repo; don't redraw the character.

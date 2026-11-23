@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:get/get.dart';
 
 import '../modules/groups/models/group_model.dart';
@@ -112,8 +114,78 @@ class GroceryApi {
     );
   }
 
+  /// Sets how many days the item usually lasts; null goes back to working it out from its restocks.
+  Future<ItemModel> setUsageDays(String id, int? days) async {
+    final r = await _api.post('grocery', 'item_usage', {'id': id, 'usageDays': days});
+    return ItemModel.fromJson((r['item'] as Map).cast<String, dynamic>());
+  }
+
+  /// Gemini reads a receipt photo and matches its lines to the family's items. Changes nothing.
+  Future<ReceiptScan> scanReceipt(File photo) async =>
+      ReceiptScan.fromJson(await _api.upload('grocery', 'receipt_scan', field: 'photo', file: photo));
+
+  /// Adds the confirmed quantities to the stock (a restock for each item).
+  Future<List<ItemModel>> applyReceipt(Map<String, int> quantities) async {
+    final r = await _api.post('grocery', 'receipt_apply', {
+      'items': [for (final e in quantities.entries) {'id': e.key, 'quantity': e.value}],
+    });
+    return _items(r);
+  }
+
   /// Live shop listings for an item in the account's country ({items, sources}).
   /// Throws ApiException with code `needs_country` when the account has no country.
   Future<Map<String, dynamic>> findInStores(String itemName) =>
       _api.get('grocery', 'find_in_stores', query: {'itemName': itemName}, timeout: const Duration(seconds: 120));
+}
+
+/// One of the family's items found on a receipt.
+class ReceiptMatch {
+  const ReceiptMatch({
+    required this.itemId,
+    required this.name,
+    required this.unit,
+    required this.groupName,
+    required this.currentStock,
+    required this.lowStockLimit,
+    required this.quantity,
+    required this.lines,
+  });
+
+  final String itemId;
+  final String name;
+  final String unit;
+  final String groupName;
+  final int currentStock;
+  final int lowStockLimit;
+
+  /// How many were bought, as read from the receipt (the person can change it).
+  final int quantity;
+
+  /// The receipt lines that matched, as printed.
+  final List<String> lines;
+
+  factory ReceiptMatch.fromJson(Map<String, dynamic> j) => ReceiptMatch(
+    itemId: j['itemId'] as String,
+    name: (j['name'] as String?) ?? '',
+    unit: (j['unit'] as String?) ?? 'pcs',
+    groupName: (j['groupName'] as String?) ?? '',
+    currentStock: (j['currentStock'] as num?)?.toInt() ?? 0,
+    lowStockLimit: (j['lowStockLimit'] as num?)?.toInt() ?? 0,
+    quantity: ((j['quantity'] as num?)?.toInt() ?? 1).clamp(1, 9999),
+    lines: [for (final l in (j['lines'] as List? ?? const [])) '$l'],
+  );
+}
+
+/// What a receipt scan found: the family's items on it, and the lines that match none.
+class ReceiptScan {
+  const ReceiptScan({this.store = '', this.matches = const [], this.unmatched = const []});
+  final String store;
+  final List<ReceiptMatch> matches;
+  final List<String> unmatched;
+
+  factory ReceiptScan.fromJson(Map<String, dynamic> j) => ReceiptScan(
+    store: (j['store'] as String?) ?? '',
+    matches: [for (final m in (j['matches'] as List? ?? const [])) ReceiptMatch.fromJson((m as Map).cast<String, dynamic>())],
+    unmatched: [for (final l in (j['unmatched'] as List? ?? const [])) '$l'],
+  );
 }

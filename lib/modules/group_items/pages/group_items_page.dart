@@ -295,6 +295,7 @@ class GroupItemsPage extends GetView<GroupItemsController> {
                               item: item,
                               hideCategoryChip: true,
                               displayField: controller.displayField,
+                              onUsageTap: () => controller.onUsageTap(item),
                               onValueTap: () => _openAmountDialog(
                                 context: context,
                                 item: item,

@@ -93,13 +93,10 @@ class AlertsController extends GetxController {
       // nestiy.com works out "low on stock" and may send a "Running low" notification.
       final saved = await _api.setStock(item.id, currentStock: nextQty, lowStockLimit: nextLimit);
 
-      _syncLocalAlertItem(
-        itemId: item.id,
-        currentStock: nextQty,
-        lowStockLimit: nextLimit,
-        isLowStock: saved.isLowStock,
-        updatedAt: saved.updatedAt,
-      );
+      allAlertItems.assignAll([
+        for (final i in allAlertItems)
+          if (i.id != saved.id) i else if (saved.isNeeded) saved.copyWith(groupName: i.groupName, category: i.category),
+      ]);
 
       // Notify listeners that data has changed
       Get.find<DataChangeService>().notifyDataChanged();
@@ -109,46 +106,6 @@ class AlertsController extends GetxController {
         type: SnackBarType.error,
       );
     }
-  }
-
-  void _syncLocalAlertItem({
-    required String itemId,
-    required int currentStock,
-    required int lowStockLimit,
-    required bool isLowStock,
-    required DateTime updatedAt,
-  }) {
-    final updatedAlerts = allAlertItems
-        .map(
-          (item) => item.id == itemId
-              ? ItemModel(
-                  id: item.id,
-                  itemCode: item.itemCode,
-                  name: item.name,
-                  category: item.category,
-                  nameLowercase: item.nameLowercase,
-                  groupId: item.groupId,
-                  groupCode: item.groupCode,
-                  groupName: item.groupName,
-                  currentStock: currentStock,
-                  lowStockLimit: lowStockLimit,
-                  isLowStock: isLowStock,
-                  unit: item.unit,
-                  qrCode: item.qrCode,
-                  imageUrl: item.imageUrl,
-                  thumbUrl: item.thumbUrl,
-                  largeUrl: item.largeUrl,
-                  photoId: item.photoId,
-                  isActive: item.isActive,
-                  createdAt: item.createdAt,
-                  updatedAt: updatedAt,
-                )
-              : item,
-        )
-        .where((item) => item.isLowStock)
-        .toList();
-
-    allAlertItems.assignAll(updatedAlerts);
   }
 
   void onItemCardTap(ItemModel item) {

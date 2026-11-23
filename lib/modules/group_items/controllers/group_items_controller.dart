@@ -6,6 +6,7 @@ import '../../../api/grocery_api.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../items/models/item_model.dart';
+import '../../items/widgets/usage_sheet.dart';
 import '../widgets/group_item_card.dart';
 import '../../../shared/services/family_service.dart';
 
@@ -207,13 +208,7 @@ class GroupItemsController extends GetxController {
       // nestiy.com works out "low on stock" and may send a "Running low" notification.
       final saved = await _api.setStock(item.id, currentStock: nextQty, lowStockLimit: nextLimit);
 
-      _syncLocalItem(
-        itemId: item.id,
-        currentStock: nextQty,
-        lowStockLimit: nextLimit,
-        isLowStock: saved.isLowStock,
-        updatedAt: saved.updatedAt,
-      );
+      replaceItem(saved);
 
       await fetchLowStockCount();
 
@@ -227,74 +222,24 @@ class GroupItemsController extends GetxController {
     }
   }
 
-  void _syncLocalItem({
-    required String itemId,
-    required int currentStock,
-    required int lowStockLimit,
-    required bool isLowStock,
-    required DateTime updatedAt,
-  }) {
-    final updatedVisibleItems = items
-        .map(
-          (item) => item.id == itemId
-              ? _copyItem(
-                  item,
-                  currentStock: currentStock,
-                  lowStockLimit: lowStockLimit,
-                  isLowStock: isLowStock,
-                  updatedAt: updatedAt,
-                )
-              : item,
-        )
-        .toList();
-
-    final updatedLowStockItems = lowStockItems
-        .map(
-          (item) => item.id == itemId
-              ? _copyItem(
-                  item,
-                  currentStock: currentStock,
-                  lowStockLimit: lowStockLimit,
-                  isLowStock: isLowStock,
-                  updatedAt: updatedAt,
-                )
-              : item,
-        )
-        .where((item) => item.isLowStock)
-        .toList();
-
-    items.assignAll(updatedVisibleItems);
-    lowStockItems.assignAll(updatedLowStockItems);
+  /// Puts the server's copy of an item in the lists (keeping the group name it was shown with).
+  void replaceItem(ItemModel saved) {
+    ItemModel keep(ItemModel old) => saved.copyWith(groupName: old.groupName, category: old.category);
+    items.assignAll([for (final i in items) i.id == saved.id ? keep(i) : i]);
+    lowStockItems.assignAll([
+      for (final i in lowStockItems)
+        if (i.id != saved.id) i else if (saved.isNeeded) keep(i),
+    ]);
   }
 
-  ItemModel _copyItem(
-    ItemModel source, {
-    int? currentStock,
-    int? lowStockLimit,
-    bool? isLowStock,
-    DateTime? updatedAt,
-  }) {
-    return ItemModel(
-      id: source.id,
-      itemCode: source.itemCode,
-      name: source.name,
-      category: source.category,
-      nameLowercase: source.nameLowercase,
-      groupId: source.groupId,
-      groupCode: source.groupCode,
-      currentStock: currentStock ?? source.currentStock,
-      lowStockLimit: lowStockLimit ?? source.lowStockLimit,
-      isLowStock: isLowStock ?? source.isLowStock,
-      unit: source.unit,
-      qrCode: source.qrCode,
-      imageUrl: source.imageUrl,
-      thumbUrl: source.thumbUrl,
-      largeUrl: source.largeUrl,
-      photoId: source.photoId,
-      isActive: source.isActive,
-      createdAt: source.createdAt,
-      updatedAt: updatedAt ?? source.updatedAt,
-    );
+  /// How long the item lasts: shows it, and lets the owner or an admin change it.
+  Future<void> onUsageTap(ItemModel item) async {
+    final saved = await showUsageSheet(item);
+    if (saved != null) {
+      replaceItem(saved);
+      await fetchLowStockCount();
+      Get.find<DataChangeService>().notifyDataChanged();
+    }
   }
 
   void onItemCardTap(ItemModel item) {

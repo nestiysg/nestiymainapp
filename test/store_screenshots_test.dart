@@ -22,6 +22,7 @@ import 'package:nestiy_mobile_app/models/app_user.dart';
 import 'package:nestiy_mobile_app/modules/auth/services/auth_service.dart';
 import 'package:nestiy_mobile_app/modules/category_low_stock/widgets/find_in_stores_sheet.dart';
 import 'package:nestiy_mobile_app/modules/home/controllers/nav_controller.dart';
+import 'package:nestiy_mobile_app/modules/receipt/receipt_scan_page.dart';
 import 'package:nestiy_mobile_app/routes/app_pages.dart';
 import 'package:nestiy_mobile_app/routes/app_routes.dart';
 import 'package:nestiy_mobile_app/shared/services/data_change_service.dart';
@@ -76,6 +77,9 @@ const _sample = [
   ('cleaning', 'Laundry Liquid', 'bottle', 2, 1),
 ];
 
+// Days each item usually lasts (Greek Yoghurt is running out though its stock looks fine).
+const _usage = {'Fresh Milk 2L': 5, 'Free-range Eggs': 9, 'Greek Yoghurt': 6, 'Cheddar Cheese': 21, 'Butter': 18, 'Bananas': 6};
+
 Map<String, dynamic> _item(int i) {
   final (g, name, unit, stock, limit) = _sample[i];
   return {
@@ -97,6 +101,14 @@ Map<String, dynamic> _item(int i) {
     'photoId': null,
     'createdAt': _now - i * 3600000,
     'updatedAt': _now,
+    // how long it lasts: learnt from restocks for most items
+    if (_usage[name] case final days?) ...{
+      'lastFilledAt': _now - (days - 1) * 86400000,
+      'usageDays': days,
+      'usageDaysEstimated': days,
+      'runOutAt': _now + 86400000,
+      'isRunningOut': name == 'Greek Yoghurt',
+    },
   };
 }
 
@@ -150,6 +162,20 @@ Future<http.Response> _server(http.Request req) async {
       'totalItems': _items.length,
       'lowStockCount': low.length,
       'lowStock': low.take(4).toList(),
+    };
+  } else if (action == 'receipt_scan') {
+    Map<String, dynamic> m(int i, int qty, String line) {
+      final it = _items[i];
+      return {
+        'itemId': it['id'], 'name': it['name'], 'unit': it['unit'], 'groupName': it['groupName'],
+        'currentStock': it['currentStock'], 'lowStockLimit': it['lowStockLimit'], 'quantity': qty, 'lines': [line],
+      };
+    }
+    body = {
+      'ok': true,
+      'store': 'FairPrice',
+      'matches': [m(0, 2, 'MEIJI FRESH MILK 2L'), m(1, 1, 'PASAR FR EGGS 10S'), m(6, 1, 'BERTOLLI OLIVE OIL 500ML'), m(10, 6, 'BANANA CAVENDISH')],
+      'unmatched': ['FP PLASTIC BAG', 'DARK CHOC 100G'],
     };
   } else if (action == 'find_in_stores') {
     Map<String, dynamic> l(String shop, String product, double price, String url) => {
@@ -295,6 +321,16 @@ void main() {
         Get.toNamed(Routes.ADD_ITEM);
         await settle(tester);
         await shot(tester, '07-add-item');
+      });
+
+      testWidgets('09 receipt', (tester) async {
+        await start(tester);
+        final photo = File('${Directory.systemTemp.path}/store_receipt.jpg')..writeAsBytesSync([0xFF, 0xD8, 0xFF, 0xD9]);
+        Get.to(() => ReceiptScanPage(picker: (_) async => photo));
+        await settle(tester);
+        await tester.tap(find.byKey(const ValueKey('receipt-camera')));
+        await settle(tester);
+        await shot(tester, '09-receipt');
       });
 
       testWidgets('08 dark', (tester) async {

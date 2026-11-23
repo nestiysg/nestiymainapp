@@ -7,6 +7,7 @@ import '../../group_items/widgets/group_items_empty_state.dart';
 import '../../../theme/app_theme.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../controllers/category_low_stock_controller.dart';
+import '../../../routes/app_routes.dart';
 
 class CategoryLowStockPage extends GetView<CategoryLowStockController> {
   static final GlobalKey _shareKey = GlobalKey();
@@ -20,6 +21,11 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
         leadingIcon: Icons.arrow_back,
         title: 'Shopping List',
         leadingOnTap: () => Get.back(),
+        // Back from the shops: scan the receipt to restock what was bought.
+        actionIcon: Icons.receipt_long_rounded,
+        actionOnTap: () => Get.toNamed(Routes.RECEIPT_SCAN)?.then((changed) {
+          if (changed == true) controller.fetchGroups();
+        }),
       ),
       body: Column(
         children: [

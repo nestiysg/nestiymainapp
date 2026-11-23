@@ -5,7 +5,7 @@
 
 Writes store/appstore/{iphone,iphone-large,ipad}/NN-name.png at the sizes App Store Connect asks for
 (iPhone 6.3" Dynamic Island: 1206 x 2622; iPhone 6.9": 1320 x 2868; iPad 13": 2064 x 2752).
-Nestiy is the official 3D render (store/nestiy, 600 px copies of brand/nestiy/3d in the website repo).
+The character is Eggi (store/eggi, 600 px copies of brand/eggi/png in the website repo).
 """
 
 from pathlib import Path
@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "store" / "raw"
 OUT = ROOT / "store" / "appstore"
-POSES = ROOT / "store" / "nestiy"
+POSES = ROOT / "store" / "eggi"
 FONT = ROOT / "assets" / "fonts"
 
 # file -> (headline, subline, Nestiy pose)
@@ -28,6 +28,7 @@ SHOTS = {
     "06-family": ("Shop together\nas a family", "Invite family as admins or members", "celebrate"),
     "07-add-item": ("Add items\nin seconds", "Name, unit, limit and a photo", "talking"),
     "08-dark": ("Light and\ndark themes", "Easy on the eyes, day or night", "sleeping"),
+    "09-receipt": ("Scan the\nreceipt", "Eggi updates your stock after you shop", "wink"),
 }
 
 DEVICES = {
@@ -114,7 +115,7 @@ def frame(device, name):
     # Nestiy beside the headline, in the room to its right
     room = (margin + cfg["screen_w"]) - box[2] - int(cfg["h1"] * 0.4)
     n = min(cfg["nestiy"], room, int((sub_y - y) * 1.15))
-    pic = Image.open(POSES / f"nestiy-{pose}.png").convert("RGBA")
+    pic = Image.open(POSES / f"eggi-{pose}.png").convert("RGBA")
     pic.thumbnail((n, n), Image.LANCZOS)
     sy = sub_bottom + int(cfg["h2"] * 1.3)
 

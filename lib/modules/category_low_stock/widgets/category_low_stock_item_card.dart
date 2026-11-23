@@ -13,7 +13,10 @@ class CategoryLowStockItemCard extends StatelessWidget {
 
   const CategoryLowStockItemCard({super.key, required this.item});
 
-  int get needed => (item.lowStockLimit - item.currentStock).clamp(0, 999);
+  // A running-out item with enough left today still needs a restock's worth.
+  int get needed => item.isLowStock
+      ? (item.lowStockLimit - item.currentStock).clamp(0, 999)
+      : CategoryLowStockController.shoppedQuantity(item) - item.currentStock;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +72,21 @@ class CategoryLowStockItemCard extends StatelessWidget {
                           color: AppTheme.greyColor,
                         ),
                       ),
+                      if (item.isRunningOut && !item.isLowStock) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Icon(Icons.schedule_rounded, size: 14, color: AppTheme.warningAccent),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                'Running out soon',
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.warningAccent),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),

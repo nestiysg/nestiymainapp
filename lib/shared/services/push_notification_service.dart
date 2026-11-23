@@ -127,6 +127,12 @@ class PushNotificationService extends GetxService with WidgetsBindingObserver {
     final itemId = _extractValue(payload, ['itemId', 'productId', 'id']);
     final qrCode = _extractValue(payload, ['qrCode', 'qr', 'code']);
 
+    // "Running out soon" for several items opens the shopping list.
+    if (payload['type'] == 'shopping_list') {
+      _pendingPayload = {'type': 'shopping_list'};
+      _flushPendingPayload();
+      return;
+    }
     if (itemId == null && qrCode == null) return;
 
     _pendingPayload = {
@@ -155,6 +161,10 @@ class PushNotificationService extends GetxService with WidgetsBindingObserver {
     }
 
     _pendingPayload = null;
+    if (payload['type'] == 'shopping_list') {
+      Get.toNamed(Routes.CATEGORY_LOW_STOCK);
+      return;
+    }
     Get.toNamed(Routes.SCAN_RESULT, arguments: payload);
   }
 

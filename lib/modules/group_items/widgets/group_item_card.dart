@@ -5,6 +5,7 @@ import '../../../../theme/app_theme.dart';
 import '../../items/models/item_model.dart';
 import '../../../shared/widgets/item_photo.dart';
 import '../../../shared/services/family_service.dart';
+import '../../items/widgets/usage_sheet.dart';
 
 // Which numeric field the card shows (and adjusts via the +/- buttons).
 enum GroupItemCardField { quantity, limit }
@@ -20,6 +21,7 @@ class GroupItemCard extends StatelessWidget {
     this.onDecrement,
     this.onReset,
     this.onFillToLimit,
+    this.onUsageTap,
     this.hideLowStockBadge = false,
     this.hideCategoryChip = false,
   });
@@ -34,6 +36,8 @@ class GroupItemCard extends StatelessWidget {
   // Quantity-display mode: quick actions to zero out or fill to the limit.
   final VoidCallback? onReset;
   final VoidCallback? onFillToLimit;
+  // How long the item lasts: opens the sheet to see or change it.
+  final VoidCallback? onUsageTap;
   final bool hideLowStockBadge;
   final bool hideCategoryChip;
 
@@ -115,6 +119,7 @@ class GroupItemCard extends StatelessWidget {
                     ),
                   ),
                 ],
+                if (onUsageTap != null) _UsageLine(item: item, onTap: onUsageTap!),
               ],
             ),
           ),
@@ -305,6 +310,42 @@ class _StepperButton extends StatelessWidget {
           icon,
           size: 16,
           color: disabled ? AppTheme.greyTint1 : AppTheme.primaryColor,
+        ),
+      ),
+    );
+  }
+}
+
+/// "Lasts about 7 days · runs out 3 Dec" (or "Running out soon"); while Eggi is
+/// still learning, a quiet prompt for those who can set it.
+class _UsageLine extends StatelessWidget {
+  const _UsageLine({required this.item, required this.onTap});
+  final ItemModel item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = usageLabel(item);
+    if (label == null && !Get.find<FamilyService>().canEdit) return const SizedBox.shrink();
+    final warn = item.isRunningOut;
+    final color = warn ? AppTheme.warningAccent : AppTheme.greyColor;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8, bottom: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(warn ? Icons.schedule_rounded : Icons.hourglass_bottom_rounded, size: 14, color: color),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                label ?? 'How long does it last?',
+                style: TextStyle(fontSize: 12, fontWeight: warn ? FontWeight.w700 : FontWeight.w500, color: color),
+              ),
+            ),
+          ],
         ),
       ),
     );
