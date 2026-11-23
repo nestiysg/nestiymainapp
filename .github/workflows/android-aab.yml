@@ -29,6 +29,10 @@ on:
   # also when a tag named android-<anything> is pushed (e.g. android-2.0.0-201)
   push:
     tags: ['android-*']
+    # and when this file changes on the app's branch: a check that the app still builds for
+    # Android (it uploads nothing anywhere; without the key secrets it's a NOT-FOR-PLAY bundle)
+    branches: ['claude/eloquent-keller-t5mqko']
+    paths: ['.github/workflows/android-aab.yml']
 
 concurrency:
   group: android-aab-${{ github.ref }}
