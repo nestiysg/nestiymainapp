@@ -26,6 +26,8 @@ grocery.php `receipt_scan` (Gemini matches its lines to the items); the person c
 confirms before `receipt_apply` adds the quantities. Each item has `usageDays` (learnt from restocks,
 or set by owner/admins in `usage_sheet.dart`) and `isRunningOut`; running-out items are on the
 shopping list (`ItemModel.isNeeded`) and the server's daily job sends "Running out soon".
+The Dashboard shows the last 30 days of how much of the list was stocked (`stock_trend_chart.dart`,
+grocery.php `stock_history`): a glowing light-green curve on a dark grid, as the owner's example.
 
 App Store: `store/APP_STORE_LISTING.md` has every App Store Connect answer. Screenshots are the real
 screens with sample data (`test/store_screenshots_test.dart` → `store/raw/`), framed with captions

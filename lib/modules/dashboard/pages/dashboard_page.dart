@@ -42,23 +42,13 @@ class DashboardPage extends GetView<DashboardController> {
                           color: AppTheme.primaryColor.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Center(
-                          child: SvgPicture.asset(
-                            'assets/images/logo.svg',
-                            height: 24,
-                            width: 24,
-                          ),
-                        ),
+                        child: Center(child: SvgPicture.asset('assets/images/logo.svg', height: 24, width: 24)),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           'My Grocery',
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.textColor,
-                          ),
+                          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppTheme.textColor),
                         ),
                       ),
                     ],
@@ -68,28 +58,21 @@ class DashboardPage extends GetView<DashboardController> {
                 // Nestiy says hello and what needs attention.
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  child: _NestiyGreeting(
-                    onTap: () => navController.changePage(1),
-                  ),
+                  child: _NestiyGreeting(onTap: () => navController.changePage(1)),
                 ),
 
                 // Back from shopping: scan the receipt (once there are items to match).
                 Obx(
                   () => controller.totalItemsCount.value == 0
                       ? const SizedBox.shrink()
-                      : const Padding(
-                          padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-                          child: _ReceiptCard(),
-                        ),
+                      : const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 16), child: _ReceiptCard()),
                 ),
 
                 // Groceries Section
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Obx(() {
-                    final showShimmer =
-                        controller.isLoading.value &&
-                        controller.totalItemsCount.value == 0;
+                    final showShimmer = controller.isLoading.value && controller.totalItemsCount.value == 0;
 
                     if (showShimmer) {
                       return const GrocerySummaryShimmer();
@@ -99,9 +82,7 @@ class DashboardPage extends GetView<DashboardController> {
                       return const _GroceryEmptyState();
                     }
 
-                    return GrocerySummarySection(
-                      onSeeAll: () => navController.changePage(1),
-                    );
+                    return GrocerySummarySection(onSeeAll: () => navController.changePage(1));
                   }),
                 ),
                 const SizedBox(height: 16),
@@ -135,13 +116,7 @@ class _GroceryEmptyState extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.white,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6, offset: const Offset(0, 2))],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -150,11 +125,7 @@ class _GroceryEmptyState extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             'No grocery items yet',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.greyColor,
-            ),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppTheme.greyColor),
           ),
           const SizedBox(height: 4),
           Text(
@@ -263,10 +234,7 @@ class _ReceiptCard extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                decoration: BoxDecoration(color: AppTheme.primaryColor.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
                 child: const Icon(Icons.receipt_long_rounded, color: AppTheme.primaryColor),
               ),
               const SizedBox(width: 12),
@@ -279,10 +247,7 @@ class _ReceiptCard extends StatelessWidget {
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textColor),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      'Scan your receipt and Eggi updates your stock.',
-                      style: TextStyle(fontSize: 12, color: AppTheme.greyColor),
-                    ),
+                    Text('Scan your receipt and Eggi updates your stock.', style: TextStyle(fontSize: 12, color: AppTheme.greyColor)),
                   ],
                 ),
               ),

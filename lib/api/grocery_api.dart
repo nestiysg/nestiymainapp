@@ -114,6 +114,13 @@ class GroceryApi {
     );
   }
 
+  /// The share of the list that was stocked on each of the last [days] days (oldest first, today
+  /// last; website v113). An older website answers with an error: callers show no graph.
+  Future<List<StockDay>> stockHistory({int days = 30}) async {
+    final r = await _api.get('grocery', 'stock_history', query: {'days': '$days'});
+    return [for (final d in (r['days'] as List? ?? const [])) StockDay.fromJson((d as Map).cast<String, dynamic>())];
+  }
+
   /// Sets how many days the item usually lasts; null goes back to working it out from its restocks.
   Future<ItemModel> setUsageDays(String id, int? days) async {
     final r = await _api.post('grocery', 'item_usage', {'id': id, 'usageDays': days});
@@ -187,5 +194,22 @@ class ReceiptScan {
     store: (j['store'] as String?) ?? '',
     matches: [for (final m in (j['matches'] as List? ?? const [])) ReceiptMatch.fromJson((m as Map).cast<String, dynamic>())],
     unmatched: [for (final l in (j['unmatched'] as List? ?? const [])) '$l'],
+  );
+}
+
+/// One day of the stock graph: how many items were stocked (not low) of how many.
+/// [percent] is null for days before anything was recorded.
+class StockDay {
+  const StockDay(this.date, this.percent, {this.total, this.inStock});
+  final DateTime date;
+  final double? percent;
+  final int? total;
+  final int? inStock;
+
+  factory StockDay.fromJson(Map<String, dynamic> j) => StockDay(
+    DateTime.parse(j['date'] as String),
+    (j['percent'] as num?)?.toDouble(),
+    total: (j['total'] as num?)?.toInt(),
+    inStock: (j['inStock'] as num?)?.toInt(),
   );
 }

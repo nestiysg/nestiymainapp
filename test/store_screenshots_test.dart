@@ -163,6 +163,22 @@ Future<http.Response> _server(http.Request req) async {
       'lowStockCount': low.length,
       'lowStock': low.take(4).toList(),
     };
+  } else if (action == 'stock_history') {
+    // a month of ups and downs, shopping every week or so, ending at today's 68%
+    const pct = [52, 55, 61, 58, 50, 47, 72, 78, 74, 70, 66, 60, 57, 81, 84, 80, 76, 71, 66, 63, 86, 88, 84, 79, 75, 72, 70, 74, 71, 68];
+    final today = DateTime.now();
+    body = {
+      'ok': true,
+      'days': [
+        for (var i = 0; i < 30; i++)
+          {
+            'date': DateTime(today.year, today.month, today.day - 29 + i).toIso8601String().substring(0, 10),
+            'total': 19,
+            'inStock': (pct[i] * 19 / 100).round(),
+            'percent': pct[i],
+          },
+      ],
+    };
   } else if (action == 'receipt_scan') {
     Map<String, dynamic> m(int i, int qty, String line) {
       final it = _items[i];

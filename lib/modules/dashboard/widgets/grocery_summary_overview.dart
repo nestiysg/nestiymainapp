@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/dashboard_controller.dart';
-import 'grocery_summary_donut_chart.dart';
+import 'stock_trend_chart.dart';
 import 'grocery_summary_totals_column.dart';
 
-/// The 3D ring (in stock vs needed) with the totals under it.
+/// The last 30 days of how much of the list was stocked, with the totals under it.
 class GrocerySummaryOverview extends GetView<DashboardController> {
   const GrocerySummaryOverview({super.key});
 
@@ -18,8 +18,8 @@ class GrocerySummaryOverview extends GetView<DashboardController> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          GrocerySummaryDonutChart(totalItems: total, lowStockItems: lowStock),
-          const SizedBox(height: 6),
+          // an older website keeps no history: then only the totals show
+          if (controller.stockHistory.isNotEmpty) ...[StockTrendChart(days: controller.stockHistory.toList()), const SizedBox(height: 14)],
           GrocerySummaryTotalsColumn(totalItems: total, outOfStock: lowStock, horizontal: true),
         ],
       );

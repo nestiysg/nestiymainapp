@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 
-
 import '../../../api/api_client.dart';
 import '../../../api/grocery_api.dart';
 import '../../items/models/item_model.dart';
@@ -18,6 +17,9 @@ class DashboardController extends GetxController {
   final lowStockCount = 0.obs;
   final lowStockItems = <ItemModel>[].obs;
   final totalItemsCount = 0.obs;
+
+  /// The last 30 days of the stocked share, for the graph (empty with an older website).
+  final stockHistory = <StockDay>[].obs;
 
   late final Worker _navWorker;
   late final Worker _dataChangeWorker;
@@ -58,6 +60,11 @@ class DashboardController extends GetxController {
       lowStockCount.value = summary.lowStockCount;
       totalItemsCount.value = summary.totalItems;
       lowStockItems.assignAll(summary.lowStock.take(4));
+      try {
+        stockHistory.assignAll(await _api.stockHistory());
+      } catch (_) {
+        stockHistory.clear(); // an older website: no graph, the rest still shows
+      }
     } on ApiException catch (e) {
       customSnackBar(text: 'Failed to load dashboard: ${e.message}', type: SnackBarType.error);
     } catch (e) {
