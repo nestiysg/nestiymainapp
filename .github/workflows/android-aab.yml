@@ -1,7 +1,7 @@
 # Builds My Grocery for Google Play: a signed Android App Bundle (.aab) to download from this
 # run's "Artifacts" and upload in Google Play Console (Test and release → Production or a testing
 # track → Create new release). It never uploads anything to Google Play by itself, and it only
-# runs from the Actions tab ("Run workflow").
+# runs from the Actions tab ("Run workflow") or for a pushed android-* tag.
 #
 # Needs these repository secrets (Settings → Secrets and variables → Actions) for the Google Play
 # upload key. For an app already on Google Play it must be the SAME upload key used before
@@ -26,6 +26,9 @@ on:
         description: 'Version code (leave empty for 200 + run number). Must be higher than the last one on Google Play.'
         required: false
         default: ''
+  # also when a tag named android-<anything> is pushed (e.g. android-2.0.0-201)
+  push:
+    tags: ['android-*']
 
 concurrency:
   group: android-aab-${{ github.ref }}
@@ -52,7 +55,7 @@ jobs:
       - name: Version
         id: version
         env:
-          INPUT_CODE: ${{ github.event.inputs.version_code }}
+          INPUT_CODE: ${{ github.event.inputs.version_code || '' }}
         run: |
           name=$(grep -E '^version:' pubspec.yaml | sed -E 's/version: *([^+ ]+).*/\1/')
           code="${INPUT_CODE:-$((200 + GITHUB_RUN_NUMBER))}"
