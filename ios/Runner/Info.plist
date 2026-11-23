@@ -52,9 +52,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>This app needs camera access to scan QR codes and take photos of inventory items.</string>
+	<string>My Grocery uses the camera to scan item QR codes, take photos of your items, and scan a receipt after shopping to update your stock.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This app needs photo library access to read QR codes and attach photos to inventory items.</string>
+	<string>My Grocery uses your photos to read item QR codes, attach photos to your items, and scan a receipt after shopping to update your stock.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

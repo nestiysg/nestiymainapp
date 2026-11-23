@@ -1,9 +1,25 @@
-# My Grocery by Nestiy: App Store update guide
+# My Grocery by Nestiy: App Store submission guide
 
-My Grocery is the app already on the App Store as **Nestiy** (bundle ID `com.nestiy.app`). This
-update renames it and removes Finance (now in the separate My Wallet app). Everything below is
-what to check, paste or choose in App Store Connect (https://appstoreconnect.apple.com), in order.
-Use the newest TestFlight build (the first without in-app purchases).
+Everything to check, paste or choose in App Store Connect (https://appstoreconnect.apple.com), in
+order. My Grocery is the app already on the App Store as **Nestiy** (bundle ID `com.nestiy.app`,
+iPhone and iPad). This update is **version 2.0.0**: it renames the app, moves Finance to the
+separate My Wallet app, and adds families, receipt scanning, run-out reminders and Eggi. Use the
+newest TestFlight build (**116 or later**: the first with the receipt wording in the camera and
+photo permission texts). It needs nestiy.com **website v113** live first.
+
+## Version 2.0.0: what to change in App Store Connect
+
+1. App Store tab → **+** next to "iOS App" → version `2.0.0`.
+2. **App Information** (Step 1): new name and subtitle.
+3. **What's New in This Version** (Step 5c).
+4. **Screenshots**: delete all the old ones (they show Nestiy and Finance) and upload the new
+   **01 to 09** for iPhone 6.9" and iPad 13" (Step 5a). Featuring artwork: upload the Header and
+   Search Results images (Step 5a+).
+5. **App Privacy**: update it as in Step 3 (remove Financial Info, Purchases, Payment Info), then
+   **Publish** it before submitting.
+6. **Build**: choose the newest build (Step 5g). Review notes: paste the text in Step 5i.
+7. Make sure nestiy.com runs website **v113** before you press Submit (receipt scan, run-out
+   reminders and the Dashboard graph need it).
 
 ## The story for App Review
 
@@ -16,7 +32,7 @@ This fits Apple guideline **3.1.3(f), "Free stand-alone apps"**: a free app that
 web service needs no in-app purchase, as long as there's no purchasing inside the app and no call
 to action to buy outside it. Keep it that way in every update: no plans, memberships, Pro,
 "upgrade" or links to buy in the app, its screenshots or its App Store text. (Ask Nestiy shows
-**shop prices for groceries**; that's the feature, not a sale, and is fine.)
+**shop prices for groceries**: that's the feature, not a sale, and is fine.)
 
 ## Files you upload (folder `store/`)
 
@@ -25,30 +41,41 @@ to action to buy outside it. Keep it that way in every update: no plans, members
 | Screenshots, iPhone 6.9" (required) | `store/appstore/iphone-large/01-dashboard.png` … `09-receipt.png` | 1320 × 2868 |
 | Screenshots, iPhone 6.3" (optional) | `store/appstore/iphone/01-dashboard.png` … `09-receipt.png` | 1206 × 2622 |
 | Screenshots, iPad 13" (required: the app is on iPad) | `store/appstore/ipad/01-dashboard.png` … `09-receipt.png` | 2064 × 2752 |
+| Featuring artwork, Header | `store/featuring/header-5244x2950.png` | 5244 × 2950 |
+| Featuring artwork, Search Results | `store/featuring/search-results-3840x1646.png` | 3840 × 1646 |
+| App icon (only if a form asks; normally it comes from the build) | `store/appstore/app-icon-1024.png` | 1024 × 1024 |
 
-No review screenshots: there are no in-app purchases. Replace **all** the old screenshots,
-including any that show Finance or budgets.
-
-The app stays on iPad: it is already on the App Store for iPad, and Apple doesn't let an update
-take that away.
+No review screenshots: there are no in-app purchases. The app stays on iPad: it is already on the
+App Store for iPad, and Apple doesn't let an update take that away.
 
 ---
 
 ## Step 0. Before you start (checklist)
 
-- [ ] **Website v84 is live on nestiy.com.** Terms of Use no longer describe App Store
-      subscriptions, and Privacy Policy section 17 (My Grocery) says the app has no in-app
-      purchases. Check https://www.nestiy.com/terms.html: section 5 has only "5.1 One account,
-      every Nestiy product".
+- [ ] **Website v113 is live on nestiy.com** (merged as WebSite#58; upload the zip after a backup).
+      Open the My Grocery Dashboard once afterwards: the 30-day graph should show today.
+      Check https://www.nestiy.com/privacy-policy.html: section 17 "My Grocery" mentions the
+      receipt scan and says the app has no in-app purchases.
 - [ ] **Live `api/config.php`:** `com.nestiy.app` is in `apple_client_ids` (Sign in with Apple), and
-      both Google clients the app uses are in `google_app_client_ids`
-      (`482392428890-n358j9em…` and `482392428890-h7l1sv51…`).
+      both Google clients the app uses are in `google_app_client_ids` (`482392428890-n358j9em…`
+      and `482392428890-h7l1sv51…`).
+- [ ] **The daily job runs** (Admin → System check → "Daily job"): it sends "Running out soon".
+- [ ] **On the TestFlight build, sign in all three ways:** Sign in with Apple, Google and email.
+      Sign in with Apple failing is the most common rejection.
 - [ ] **Demo account for App Review:** a normal (not admin) nestiy.com account you keep, e.g.
-      `appreview@nestiy.com`, with 2 grocery groups and a few items, some below their low-stock
-      limit so the shopping list has something in it. Sign in to it once on TestFlight to check.
-- [ ] **Sign-ins work on the TestFlight build:** email, Sign in with Apple and Sign in with Google.
-- [ ] **In-app purchases:** if you created `com.nestiy.app.pro.monthly` / `.yearly` in App Store
-      Connect, leave them unsubmitted (or remove them). Don't add any to this version.
+      `appreview@nestiy.com`, with a strong password. Give it **2 grocery groups** (e.g. Fridge,
+      Pantry) with **8–10 items each** (the free limits are 2 groups and 10 items a group), a few
+      below their low-stock limit so the shopping list has something in it, and **1 family
+      member** (a second account you keep). Include **Fresh Milk, Eggs and Rice**: the review notes
+      ask the reviewer to scan a receipt with those. Sign in to it once on TestFlight to check.
+- [ ] **Try the receipt scan once** on TestFlight with a real receipt from your shop: the items it
+      finds, then Update.
+- [ ] **Links in the app open** (Settings): About Us, Privacy Policy, Contact Support.
+- [ ] **https://www.nestiy.com/#contact** shows the contact form and email (it's the Support URL).
+- [ ] **No subscriptions or in-app purchases:** if you created `com.nestiy.app.pro.monthly` /
+      `.yearly` in App Store Connect, leave them unsubmitted (or remove them). Don't add any to
+      this version.
+- [ ] **Agreements:** App Store Connect → Business → Agreements. Nothing "Pending".
 
 ---
 
@@ -58,42 +85,83 @@ take that away.
 | --- | --- |
 | Name (30 max) | `My Grocery by Nestiy` |
 | Subtitle (30 max) | `Home stock & shopping list` |
-| Primary category | Food & Drink (or keep the current one) |
+| Primary category | Food & Drink |
 | Secondary category | Shopping |
+| Content rights | "No, it does not contain, show, or access third-party content" |
+| Age rating | 4+ (step 4) |
 
-Renaming keeps the app's ratings, reviews and every existing user (it's the same bundle ID).
-No App Store Server Notifications URL is needed for this app.
+Renaming keeps the app's ratings, reviews and every existing user (it's the same bundle ID). No App
+Store Server Notifications needed (nothing is sold in the app).
 
-## Step 2. Pricing and Availability
+---
 
-Price: **Free**. Nothing else changes.
+## Step 2. Pricing and Availability (left menu → Monetization → Pricing and Availability)
+
+- Price: **Free** (USD 0). No in-app purchases.
+- Availability: keep as it is (or all countries and regions).
 
 ---
 
 ## Step 3. App Privacy (left menu → App Privacy)
 
-Privacy Policy URL: `https://www.nestiy.com/privacy-policy.html` (section 17 is My Grocery).
-Every data type: *Used for* **App Functionality** only, *linked to the user* **Yes**, *tracking* **No**.
+- **Privacy Policy URL:** `https://www.nestiy.com/privacy-policy.html` (section 17 is My Grocery)
+- **Do you or your third-party partners collect data from this app?** Yes
+
+Choose these data types. For **every** one the answers are the same:
+*Used for:* **App Functionality** only. *Linked to the user's identity:* **Yes**. *Used for tracking:* **No**.
 
 | Category | Data type | Why |
 | --- | --- | --- |
 | Contact Info | Name | The account's display name (also shown to family members) |
 | Contact Info | Email Address | The sign-in email (also shown to family members) |
-| User Content | Photos or Videos | Item photos the user adds |
-| User Content | Other User Content | Grocery groups and items |
+| User Content | Photos or Videos | Item photos the user adds, and receipt photos the user scans (read on our server, not kept) |
+| User Content | Other User Content | Grocery groups and items, how long items last, restock history |
 | Identifiers | User ID | The Nestiy account ID |
-| Identifiers | Device ID | The notification token for "Running low" notifications |
+| Identifiers | Device ID | The notification token for "Running low" and "Running out soon" notifications |
 
 Remove if they're still listed: **Financial Info** (from when the app had Finance), **Purchases**
-and **Payment Info**. Tracking: **No**. Then **Publish**.
+and **Payment Info**. Do **not** choose: Location, Contacts, Browsing/Search History, Health,
+Usage Data, Diagnostics, Advertising Data.
+- Location: Ask Nestiy uses the country in the account's profile, not the phone's location.
+- Purchases, Payment Info: the app sells nothing and handles no payments.
+
+**Tracking:** No (no ads, no tracking SDKs, no data brokers). Then **Publish**.
 
 ---
 
-## Step 4. Version page (left menu → iOS App → the new version)
+## Step 4. Age Rating (App Information → Age Rating → Edit)
 
-### 4a. Screenshots (drag in 01 to 09 for each device; replace the old ones)
+Answer **None** / **No** to everything:
 
-| # | Caption |
+| Question | Answer |
+| --- | --- |
+| Parental controls, age assurance | No |
+| Unrestricted web access | No (in-app pages are only nestiy.com's About, Privacy Policy and contact form; shop pages open in Safari) |
+| User-generated content shared with others | No (a grocery list is shared only with family members the owner invites) |
+| Messaging or chat | No |
+| Advertising | No |
+| Violence, sexual content, profanity, horror, drugs, alcohol, tobacco | None |
+| Medical or wellness topics | No |
+| Gambling, simulated gambling, contests, loot boxes | None / No |
+
+Result: **4+**.
+
+---
+
+## Step 5. Version page (left menu → iOS App → 2.0.0 Prepare for Submission)
+
+### 5a. Screenshots
+
+Delete the old screenshots, then upload **01 to 09** in order (drag them in; App Store Connect
+keeps the file order).
+
+| Tab in App Store Connect | Folder | Size | |
+| --- | --- | --- | --- |
+| iPhone 6.9" (or "iPhone with Dynamic Island, large") | `store/appstore/iphone-large/` | 1320 × 2868 | required |
+| iPhone 6.3" | `store/appstore/iphone/` | 1206 × 2622 | optional (App Store Connect scales the 6.9" ones) |
+| iPad 13" | `store/appstore/ipad/` | 2064 × 2752 | required (the app runs on iPad) |
+
+| # | Caption on the image |
 | --- | --- |
 | 01 | Know what's running low |
 | 02 | Groceries, neatly grouped |
@@ -105,35 +173,48 @@ and **Payment Info**. Tracking: **No**. Then **Publish**.
 | 08 | Light and dark themes |
 | 09 | Scan the receipt |
 
-### 4b. What's New
+No App Preview video needed.
+
+### 5a+. Header and Search Results artwork
+
+In the artwork box with the **Header** and **Search Results** tabs:
+- **Header** tab → **Upload** → `store/featuring/header-5244x2950.png`
+- **Search Results** tab → **Upload** → `store/featuring/search-results-3840x1646.png`
+
+Then **Preview** to check the crop. The artwork has no text: Eggi celebrating, the basket icon
+artwork, soft green bubbles and the Dashboard's glowing stock line. The important parts are in the
+middle, so Apple's crops keep them. To make them again: `python3 store/feature_art.py`.
+
+### 5b. Promotional text (170 max)
+
+```
+Know what's running low, scan your receipt to restock in one tap, get reminded before things run out, and share your grocery list with your family.
+```
+
+### 5c. What's New in This Version
 
 ```
 Nestiy is now My Grocery, all about your home's groceries.
 • Scan your receipt after shopping: Eggi finds your items on it and, once you confirm, updates your stock
 • Eggi learns how long each item lasts and reminds you before it runs out
-• Meet Eggi, your new home helper
+• A 30-day graph of how well stocked your home has been
 • Share your list with family: invite them as admins or members
 • Ask Nestiy finds the cheapest shop for an item, cheapest first
 • Faster item photos; tap one to see it large
-• A fresh look, with light and dark themes
+• Meet Eggi, a fresh look, and light and dark themes
 Budgets and spending have moved to our new My Wallet app. They're safe on nestiy.com; sign in there with the same account.
 ```
 
-### 4c. Promotional text (170 max)
-
-```
-Your nestiy.com grocery lists on your phone: know what's running low, get a ready shopping list, find the cheapest shop and share it all with your family.
-```
-
-### 4d. Description (4000 max)
+### 5d. Description (4000 max)
 
 ```
 My Grocery brings your nestiy.com grocery lists to your phone. Sign in with your Nestiy account (or create one for free) and keep track of what you have at home, with Eggi, your friendly helper, by your side.
 
 KNOW WHAT'S RUNNING LOW
 • Group your groceries the way your home works: fridge, pantry, bathroom, cleaning
-• Give each item a low-stock limit; Nestiy tells you when it runs low
+• Give each item a low-stock limit, and Eggi tells you when it runs low
 • Update stock in a tap, or scan an item's QR code
+• A 30-day graph shows how well stocked your home has been
 
 SCAN THE RECEIPT AFTER YOU SHOP
 • Take a photo of your receipt: Eggi finds your items on it
@@ -165,16 +246,16 @@ ONE ACCOUNT, EVERYWHERE
 Terms of Use: https://www.nestiy.com/terms.html
 Privacy Policy: https://www.nestiy.com/privacy-policy.html
 
-Questions or ideas? Write to hello@nestiy.com.
+Questions or ideas? Write to hello@nestiy.com. We'd love to hear from you.
 ```
 
-### 4e. Keywords (100 max)
+### 5e. Keywords (100 max, comma separated, no spaces after commas)
 
 ```
-grocery,shopping list,pantry,stock,inventory,family,household,price,compare,fridge,groceries,home
+grocery,shopping list,pantry,stock,inventory,receipt,family,household,fridge,groceries,home,price
 ```
 
-### 4f. URLs and copyright
+### 5f. URLs and copyright
 
 | Field | Value |
 | --- | --- |
@@ -182,70 +263,116 @@ grocery,shopping list,pantry,stock,inventory,family,household,price,compare,frid
 | Marketing URL (optional) | `https://www.nestiy.com` |
 | Copyright | `2026 Nestiy` |
 
-### 4g. Build
+### 5g. Build
 
-Build → **+** → the newest TestFlight build. There is no "In-App Purchases and Subscriptions"
-section to fill in; if one shows, leave it empty.
+Build → **+** → choose the newest build (**116 or later**, version 2.0.0). It won't ask about
+encryption: `ITSAppUsesNonExemptEncryption` is NO in the app (only the standard HTTPS built into
+iOS).
 
-### 4h. App Review Information
+There is no "In-App Purchases and Subscriptions" section to fill in. If App Store Connect shows
+one, leave it empty.
+
+### 5h. General App Information
+
+- App icon: from the build.
+- Version: `2.0.0`
+- Copyright: `2026 Nestiy`
+- Routing app coverage file: none.
+
+### 5i. App Review Information
 
 | Field | Value |
 | --- | --- |
 | Sign-in required | **Yes** |
-| User name / Password | the demo account (step 0) |
-| Contact | your name, phone and email |
+| User name | the demo account email (step 0), e.g. `appreview@nestiy.com` |
+| Password | its password |
+| Contact: first and last name, phone, email | yours |
+| Attachment | none needed |
 
 **Notes** (paste):
 
 ```
-My Grocery (formerly Nestiy) is the free mobile companion of nestiy.com: the same Nestiy account and the same grocery lists as the website. The demo account above has sample groups and items. Budgets and spending moved from this app to our separate My Wallet app; the app shows a one-time notice about it.
+My Grocery (formerly "Nestiy") is the free mobile companion of nestiy.com: it shows and edits the same grocery lists as the website, with the same Nestiy account (also shared with our My Wallet app). The demo account above has sample groups and items. Budgets and spending moved from this app to our separate My Wallet app; the Dashboard shows a one-time notice about it.
 
-Sign-in: email, Sign in with Apple and Sign in with Google. A free account can be created in the app. To delete an account: Settings → Delete Account.
+Sign-in: email, Sign in with Apple and Sign in with Google are on the sign-in screen. New users can also create a free account in the app. To delete an account: Settings → Delete Account.
 
-Account limits: the app contains no in-app purchases and no prices for our service, plans, memberships, or links or calls to action to buy anything (guideline 3.1.3(f)). Nestiy accounts have usage limits (1 family member, 2 grocery groups, 10 items in each group, and 10 Ask Nestiy searches a month), which the website sets for each account; a family shares its owner's limits. When one is reached, the app only shows a notice saying which limit was reached.
+Account limits: the app contains no in-app purchases and no prices for our service, plans, memberships, or links or calls to action to buy anything (guideline 3.1.3(f)). Nestiy accounts have usage limits (1 family member, 2 grocery groups, 10 items in each group, and 10 Ask Nestiy searches a month), which the website sets for each account; a family shares its owner's limits. The demo account is at its group limit, so adding a third group shows the notice. When a limit is reached, the app only shows a notice saying which limit was reached.
 
-Family: Settings → Family → Invite a family member makes a one-time code and link that can be shared with any app. The other person joins with their own Nestiy account.
+Receipt scan: Dashboard → "Back from shopping?" (or the receipt button at the top of the Shopping List). The photo is sent to our server, where Google's Gemini reads it and matches its lines to the user's items; the photo isn't kept. The app shows the matches for the user to check and change, and the stock is updated only after they confirm. To test it, photograph any supermarket receipt that lists milk, eggs or rice (the demo account has these items).
 
-Receipt scan: Dashboard → "Back from shopping?" (or the receipt button on the Shopping List). The photo is sent to our server, where Google's Gemini reads it and matches its lines to the user's items; the photo isn't kept. The app shows the matches for the user to check, and the stock changes only after they confirm.
+How long items last: the app learns from restocks how long each item lasts (shown on each item, and the owner can change it). A few days before an item should run out, it goes on the shopping list and our server sends a "Running out soon" notification. The Dashboard shows a 30-day graph of how much of the list was stocked.
 
-How long items last: the app learns from restocks how long each item lasts (shown on each item, and changeable), and the server sends a "Running out soon" notification and puts the item on the shopping list a few days before.
+Family: Settings → Family → Invite a family member makes a one-time code and link that can be shared with any app. The other person joins with their own Nestiy account; admins can change everything, members only update quantities.
 
-Ask Nestiy: on the shopping list, "Ask Nestiy" looks up shop prices for a grocery item in the user's country (from their profile), cheapest first, and opens the shop's page. Only the item name and country are sent to Google's Gemini. There are no ads and no tracking.
+Ask Nestiy: on the Shopping List, "Ask Nestiy" looks up shop prices for a grocery item in the account's country (from the profile), cheapest first; tapping a shop opens its page in Safari. Only the item name and country are sent to Google's Gemini.
+
+Notifications ("Running low" and "Running out soon") are sent by our server through Firebase Cloud Messaging. There are no ads and no tracking.
 ```
 
-### 4i. Version Release
+### 5j. Version Release
 
-Choose **"Manually release this version"**, then **Add for Review** → **Submit to App Review**.
+Choose **"Manually release this version"**, so you pick the launch day after approval.
+
+Then **Add for Review** (top right) → **Submit to App Review**.
 
 ---
 
-## Step 5. What App Review checks, and how My Grocery meets it
+## Step 6. Export compliance
+
+Nothing to answer: `ITSAppUsesNonExemptEncryption` is `NO` in the app.
+
+---
+
+## Step 7. What App Review checks, and how My Grocery meets it
 
 | Guideline | How My Grocery meets it |
 | --- | --- |
-| 2.1 App completeness | Demo account with sample data; all links open |
-| 2.3.1 Hidden features | The review notes list the account limits openly |
+| 2.1 App completeness | Demo account with sample data; all links open; no placeholder content |
+| 2.3.1 Hidden features | The review notes list the account limits and every feature openly |
 | 2.3.3 Screenshots | Real app screens of the current version, with no Finance |
-| 3.1.1 / 3.1.3(f) Payments | Free companion to nestiy.com: nothing sold, no plans, memberships, purchase buttons, links or calls to action to buy. The limit notice only says which limit was reached |
+| 3.1.1 / 3.1.3(f) Payments | A free companion app to nestiy.com: nothing is sold in the app, and no prices for our service, plans, memberships, purchase buttons, links or calls to action to buy. The limit notice only says which limit was reached |
+| 4.2 Minimum functionality | Native lists, QR scanning, receipt scanning, notifications, family sharing |
 | 4.8 Login services | Sign in with Apple next to Google and email |
-| 5.1.1(v) Account deletion | Settings → Delete Account |
-| 5.1.1 Privacy policy | nestiy.com/privacy-policy.html, section 17 My Grocery |
-
-### If App Review writes back
-
-- **3.1.1 / 3.1.3 (payments)**: reply that My Grocery is a free companion app to nestiy.com
-  (3.1.3(f)): it contains no purchases and no calls to action to buy, and the limit notice only
-  says which limit was reached.
-- **2.1 "unable to sign in"**: check the demo account and `apple_client_ids`, then reply "Resolved".
-- Anything else: paste their message to me and I'll draft the reply and any fix.
+| 5.1.1(v) Account deletion | Settings → Delete Account deletes the account and its data |
+| 5.1.1 Purpose strings | Camera and Photos texts say they're for QR codes, item photos and receipts |
+| 5.1.1 Privacy policy | nestiy.com/privacy-policy.html, section 17 My Grocery (covers the receipt scan) |
 
 ---
 
-## Making the screenshots again (after the app changes)
+## Step 8. After you submit
+
+### If App Review writes back
+
+Answer in App Store Connect → the app → **App Review** (the message thread). Review is paused until
+you reply.
+- **2.1 "We were unable to sign in"**: check the demo account works and Sign in with Apple is set
+  (`apple_client_ids`). Reply "Resolved" with the account details again.
+- **3.1.1 / 3.1.3 (payments)**: reply that My Grocery is a free companion app to nestiy.com
+  (3.1.3(f)): it contains no purchases and no calls to action to buy, and the limit notice only
+  says which limit was reached. Ask Nestiy shows shop prices for groceries, which isn't a sale.
+- **5.1.1 / 5.1.2 about the receipt photo**: reply with the receipt paragraph from the notes (the
+  user takes the photo; it's read on our server to match the user's own items and isn't kept;
+  nothing changes until the user confirms; Privacy Policy section 17 says so).
+- **4.0 / 2.3 about the new name**: reply that the app is the same product, renamed "My Grocery"
+  because the budgets part moved to the separate My Wallet app.
+- Anything else: paste their message to me and I'll draft the reply and any fix.
+
+### If review is slow (more than 2–3 days in "Waiting for Review")
+
+1. Look for an unanswered message from Apple on the app's **App Review** page, and in your email
+   (the Apple Account that owns the developer account).
+2. Check **Business → Agreements** for anything pending.
+3. If nothing is waiting on you, ask for an expedited review:
+   https://developer.apple.com/contact/app-store/?topic=expedite (use it sparingly).
+
+---
+
+## Making the screenshots and artwork again (after the app changes)
 
 ```bash
 flutter test test/store_screenshots_test.dart --update-goldens --dart-define=STORE_SHOTS=../store/raw
 python3 store/frame.py
+python3 store/feature_art.py
 ```
 
 `store/raw/` has the same screens without captions.
