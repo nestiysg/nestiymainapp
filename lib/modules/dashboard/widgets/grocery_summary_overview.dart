@@ -5,7 +5,7 @@ import '../controllers/dashboard_controller.dart';
 import 'grocery_summary_donut_chart.dart';
 import 'grocery_summary_totals_column.dart';
 
-/// Totals column + donut chart, side by side.
+/// The 3D ring (in stock vs needed) with the totals under it.
 class GrocerySummaryOverview extends GetView<DashboardController> {
   const GrocerySummaryOverview({super.key});
 
@@ -15,17 +15,12 @@ class GrocerySummaryOverview extends GetView<DashboardController> {
       final total = controller.totalItemsCount.value;
       final lowStock = controller.lowStockCount.value;
 
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: GrocerySummaryTotalsColumn(
-              totalItems: total,
-              outOfStock: lowStock,
-            ),
-          ),
-          const SizedBox(width: 14),
           GrocerySummaryDonutChart(totalItems: total, lowStockItems: lowStock),
+          const SizedBox(height: 6),
+          GrocerySummaryTotalsColumn(totalItems: total, outOfStock: lowStock, horizontal: true),
         ],
       );
     });

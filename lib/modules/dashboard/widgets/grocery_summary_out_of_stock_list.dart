@@ -24,12 +24,7 @@ class GrocerySummaryOutOfStockList extends GetView<DashboardController> {
           const SizedBox(height: 8),
           Text(
             'OUT OF STOCK',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.4,
-              color: AppTheme.greyColor,
-            ),
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.4, color: AppTheme.greyColor),
           ),
           const SizedBox(height: 8),
           ...items.map(
@@ -53,10 +48,7 @@ class _OutOfStockItemRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.accentColor.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(14),
-      ),
+      decoration: BoxDecoration(color: AppTheme.accentColor.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(14)),
       child: Row(
         children: [
           _Thumbnail(item: item),
@@ -67,19 +59,12 @@ class _OutOfStockItemRow extends StatelessWidget {
               children: [
                 Text(
                   item.name,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.textColor,
-                  ),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.textColor),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  item.groupName ?? item.groupCode,
-                  style: TextStyle(fontSize: 11, color: AppTheme.greyColor),
-                ),
+                Text(item.groupName ?? item.groupCode, style: TextStyle(fontSize: 11, color: AppTheme.greyColor)),
               ],
             ),
           ),
@@ -89,17 +74,10 @@ class _OutOfStockItemRow extends StatelessWidget {
             children: [
               Text(
                 '${item.currentStock} ${item.unit.capitalizeFirst}',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.accentColor,
-                ),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppTheme.accentColor),
               ),
               const SizedBox(height: 2),
-              Text(
-                'Limit: ${item.lowStockLimit} ${item.unit.capitalizeFirst}',
-                style: TextStyle(fontSize: 11, color: AppTheme.greyColor),
-              ),
+              Text('Limit: ${item.lowStockLimit} ${item.unit.capitalizeFirst}', style: TextStyle(fontSize: 11, color: AppTheme.greyColor)),
             ],
           ),
         ],
@@ -127,12 +105,7 @@ class _Thumbnail extends StatelessWidget {
         height: _size,
         padding: const EdgeInsets.all(4),
         color: AppTheme.backgroundColor,
-        child: ItemPhoto(
-          url: item.listImageUrl,
-          viewUrl: item.viewImageUrl,
-          title: item.name,
-          placeholderIcon: Icons.inventory_2_outlined,
-        ),
+        child: ItemPhoto(url: item.listImageUrl, viewUrl: item.viewImageUrl, title: item.name, placeholderIcon: Icons.inventory_2_outlined),
       ),
     );
   }

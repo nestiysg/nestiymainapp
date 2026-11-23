@@ -27,21 +27,13 @@ class GrocerySummarySection extends GetView<DashboardController> {
             children: [
               Text(
                 'Groceries',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.textColor,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppTheme.textColor),
               ),
               GestureDetector(
                 onTap: onSeeAll,
                 child: Text(
                   'See All',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppTheme.primaryColor,
-                  ),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppTheme.primaryColor),
                 ),
               ),
             ],
@@ -52,20 +44,11 @@ class GrocerySummarySection extends GetView<DashboardController> {
           decoration: BoxDecoration(
             color: AppTheme.white,
             borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6, offset: const Offset(0, 2))],
           ),
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              GrocerySummaryOverview(),
-              GrocerySummaryOutOfStockList(),
-            ],
+            children: [GrocerySummaryOverview(), GrocerySummaryOutOfStockList()],
           ),
         ),
       ],
