@@ -4,8 +4,9 @@ Everything to check, paste or choose in App Store Connect (https://appstoreconne
 order. My Grocery is the app already on the App Store as **Nestiy** (bundle ID `com.nestiy.app`,
 iPhone and iPad). This update is **version 2.0.0**: it renames the app, moves Finance to the
 separate My Wallet app, and adds families, receipt scanning, run-out reminders and Eggi. Use the
-newest TestFlight build (**116 or later**: the first with the receipt wording in the camera and
-photo permission texts). It needs nestiy.com **website v113** live first.
+newest TestFlight build (**119 or later**: Available / Not available items, new items from a
+receipt, the Groups tab and the shopping list on the Dashboard). It needs nestiy.com **website
+v116** live first.
 
 ## Version 2.0.0: what to change in App Store Connect
 
@@ -18,8 +19,8 @@ photo permission texts). It needs nestiy.com **website v113** live first.
 5. **App Privacy**: update it as in Step 3 (remove Financial Info, Purchases, Payment Info), then
    **Publish** it before submitting.
 6. **Build**: choose the newest build (Step 5g). Review notes: paste the text in Step 5i.
-7. Make sure nestiy.com runs website **v113** before you press Submit (receipt scan, run-out
-   reminders and the Dashboard graph need it).
+7. Make sure nestiy.com runs website **v116** before you press Submit (receipt scan, new items from
+   a receipt, run-out reminders, the Dashboard graph and the right item counts need it).
 
 ## The story for App Review
 
@@ -52,7 +53,8 @@ App Store for iPad, and Apple doesn't let an update take that away.
 
 ## Step 0. Before you start (checklist)
 
-- [ ] **Website v113 is live on nestiy.com** (merged as WebSite#58; upload the zip after a backup).
+- [ ] **Website v116 is live on nestiy.com** (merged as WebSite#61, which includes v113–v115;
+      upload the zip after a backup).
       Open the My Grocery Dashboard once afterwards: the 30-day graph should show today.
       Check https://www.nestiy.com/privacy-policy.html: section 17 "My Grocery" mentions the
       receipt scan and says the app has no in-app purchases.
@@ -117,7 +119,7 @@ Choose these data types. For **every** one the answers are the same:
 | User Content | Photos or Videos | Item photos the user adds, and receipt photos the user scans (read on our server, not kept) |
 | User Content | Other User Content | Grocery groups and items, how long items last, restock history |
 | Identifiers | User ID | The Nestiy account ID |
-| Identifiers | Device ID | The notification token for "Running low" and "Running out soon" notifications |
+| Identifiers | Device ID | The notification token for "Not available" and "Running out soon" notifications |
 
 Remove if they're still listed: **Financial Info** (from when the app had Finance), **Purchases**
 and **Payment Info**. Do **not** choose: Location, Contacts, Browsing/Search History, Health,
@@ -236,7 +238,7 @@ ASK NESTIY: CHEAPEST SHOP FIRST
 SHOP TOGETHER AS A FAMILY
 • Invite family by WhatsApp, Messages, email or a link
 • Admins can change everything; members mark what's available
-• "Running low" notifications for everyone in the family
+• "Not available" notifications for everyone in the family
 
 ONE ACCOUNT, EVERYWHERE
 • The same Nestiy account and lists as nestiy.com
@@ -266,7 +268,7 @@ grocery,shopping list,pantry,stock,inventory,receipt,family,household,fridge,gro
 
 ### 5g. Build
 
-Build → **+** → choose the newest build (**116 or later**, version 2.0.0). It won't ask about
+Build → **+** → choose the newest build (**119 or later**, version 2.0.0). It won't ask about
 encryption: `ITSAppUsesNonExemptEncryption` is NO in the app (only the standard HTTPS built into
 iOS).
 
@@ -299,6 +301,8 @@ Sign-in: email, Sign in with Apple and Sign in with Google are on the sign-in sc
 
 Account limits: the app contains no in-app purchases and no prices for our service, plans, memberships, or links or calls to action to buy anything (guideline 3.1.3(f)). Nestiy accounts have usage limits (1 family member, 2 grocery groups, 10 items in each group, and 10 Ask Nestiy searches a month), which the website sets for each account; a family shares its owner's limits. The demo account is at its group limit, so adding a third group shows the notice. When a limit is reached, the app only shows a notice saying which limit was reached.
 
+Items are simply marked Available or Not available (Groups tab → a group → tap the status); anything not available or running out is on the Shopping List (the cart at the top of the Dashboard).
+
 Receipt scan: Dashboard → "Back from shopping?" (or the receipt button at the top of the Shopping List). The photo is sent to our server, where Google's Gemini reads it and matches its lines to the user's items; the photo isn't kept. The app shows the matches for the user to check; lines that match nothing can be added as new items to a group the user picks. Nothing changes until they confirm. To test it, photograph any supermarket receipt that lists milk, eggs or rice (the demo account has these items).
 
 How long items last: the app learns from restocks how long each item lasts (shown on each item, and the owner can change it). A few days before an item should run out, it goes on the shopping list and our server sends a "Running out soon" notification. The Dashboard shows a 30-day graph of how much of the list was stocked.
@@ -307,7 +311,7 @@ Family: Settings → Family → Invite a family member makes a one-time code and
 
 Ask Nestiy: on the Shopping List, "Ask Nestiy" looks up shop prices for a grocery item in the account's country (from the profile), cheapest first; tapping a shop opens its page in Safari. Only the item name and country are sent to Google's Gemini.
 
-Notifications ("Running low" and "Running out soon") are sent by our server through Firebase Cloud Messaging. There are no ads and no tracking.
+Notifications ("Not available" and "Running out soon") are sent by our server through Firebase Cloud Messaging. There are no ads and no tracking.
 ```
 
 ### 5j. Version Release
