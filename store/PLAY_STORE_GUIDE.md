@@ -10,7 +10,7 @@ My Wallet app, and adds families, receipt scanning, run-out reminders and Eggi.
 | Build | `ios-testflight.yml` (uploads to TestFlight) | `android-aab.yml` ("Android App Bundle"): builds a signed `.aab` you download and upload yourself |
 | Signing | Apple certificate | Upload key (`my-grocery-upload.jks`); Google signs the app for users |
 | Store answers | `store/APP_STORE_LISTING.md` | this file (plus the App Store texts it points to) |
-| Images | `store/appstore/iphone*/`, `ipad/` | `store/appstore/android/` (1080 × 2160), `store/play/` (icon, feature graphic) |
+| Images | `store/appstore/iphone*/`, `ipad/` | `store/appstore/android/` (phone, 1080 × 2160), `android-tablet/` (10", 1600 × 2560), `store/play/` (icon, feature graphic) |
 
 The app sells nothing and has no buy links (the free companion of nestiy.com), so Google Play
 Billing isn't needed. Keep it that way, as on the App Store.
@@ -69,7 +69,8 @@ Play Console → **Grow users → Store presence → Main store listing** (or "S
 | App icon (512 × 512) | `store/play/app-icon-512.png` |
 | Feature graphic (1024 × 500) | `store/play/feature-graphic-1024x500.png` |
 | Phone screenshots (2–8) | `store/appstore/android/`: delete the old ones (they show Nestiy and Finance), then upload 8 of the 9; suggested **01, 02, 03, 04, 05, 06, 07, 09** (or swap one for 08-dark) |
-| Tablet screenshots (7" and 10") | optional: leave empty, or delete the old Finance ones |
+| 10-inch tablet screenshots | `store/appstore/android-tablet/` (1600 × 2560): delete the old ones, upload 8 of the 9 (same choice as the phone) |
+| 7-inch tablet screenshots | optional: the same `android-tablet/` images work, or leave empty (delete old Finance ones) |
 | Video | none |
 
 **Save.** The new name and listing show only after Google reviews the update (Step 7).
@@ -154,6 +155,6 @@ upload key's), then try again (no new build needed).
 
 ```
 flutter test test/store_screenshots_test.dart --update-goldens --dart-define=STORE_SHOTS=../store/raw
-python3 store/frame.py          # store/appstore/{iphone,iphone-large,ipad,android}/
+python3 store/frame.py          # store/appstore/{iphone,iphone-large,ipad,android,android-tablet}/
 python3 store/feature_art.py    # store/featuring/ and store/play/
 ```

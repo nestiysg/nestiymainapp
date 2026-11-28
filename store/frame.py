@@ -3,7 +3,7 @@
     flutter test test/store_screenshots_test.dart --update-goldens --dart-define=STORE_SHOTS=../store/raw
     python3 store/frame.py
 
-Writes store/appstore/{iphone,iphone-large,ipad,android}/NN-name.png at the sizes App Store Connect (and Google Play, android) asks for
+Writes store/appstore/{iphone,iphone-large,ipad,android,android-tablet}/NN-name.png at the sizes App Store Connect (and Google Play, android) asks for
 (iPhone 6.3" Dynamic Island: 1206 x 2622; iPhone 6.9": 1320 x 2868; iPad 13": 2064 x 2752).
 The character is Eggi (store/eggi, 600 px copies of brand/eggi/png in the website repo).
 """
@@ -38,6 +38,8 @@ DEVICES = {
     "ipad": dict(size=(2064, 2752), screen_w=1620, pad=110, radius=60, h1=120, h2=58, nestiy=330, status=2),
     # Google Play phone screenshots (2:1 at most): an Android status bar, no iPhone look.
     "android": dict(size=(1080, 2160), screen_w=830, pad=80, radius=56, h1=76, h2=36, nestiy=210, status=2.7, android=True),
+    # Google Play 10-inch tablet screenshots (portrait, 1600 x 2560)
+    "android-tablet": dict(size=(1600, 2560), screen_w=1260, pad=100, radius=48, h1=104, h2=50, nestiy=290, status=2, android=True),
 }
 
 INK = (17, 46, 34)
