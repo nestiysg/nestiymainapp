@@ -12,6 +12,7 @@ import '../widgets/group_card.dart';
 import '../widgets/groups_empty_state.dart';
 import '../widgets/low_stock_alert_card.dart';
 import '../widgets/quick_qr_scan_card.dart';
+import '../../../shared/widgets/header_icon_button.dart';
 import '../../../shared/widgets/nestiy.dart';
 import '../../../shared/services/family_service.dart';
 
@@ -56,22 +57,13 @@ class GroupsPage extends GetView<GroupsController> {
                             style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppTheme.textColor),
                           ),
                         ),
-                        Obx(
-                          () => _HeaderIconButton(
-                            icon: Icons.shopping_cart_outlined,
-                            tooltip: 'Shopping list',
-                            badge: dashboardController.lowStockCount.value,
-                            onTap: () => Get.toNamed(Routes.CATEGORY_LOW_STOCK),
-                          ),
-                        ),
-                        // Family members can only change quantities.
+                        // Family members can only mark items available or not.
                         Obx(
                           () => !Get.find<FamilyService>().canEdit
                               ? const SizedBox.shrink()
                               : Row(
                                   children: [
-                                    const SizedBox(width: 8),
-                                    _HeaderIconButton(
+                                    HeaderIconButton(
                                       icon: Icons.create_new_folder_outlined,
                                       tooltip: 'New group',
                                       onTap: () async {
@@ -80,7 +72,7 @@ class GroupsPage extends GetView<GroupsController> {
                                       },
                                     ),
                                     const SizedBox(width: 8),
-                                    _HeaderIconButton(
+                                    HeaderIconButton(
                                       icon: Icons.add_circle_outline,
                                       tooltip: 'New item',
                                       onTap: () async {
@@ -219,61 +211,5 @@ class GroupsPage extends GetView<GroupsController> {
         ),
       ),
     );
-  }
-}
-
-class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({this.icon, this.assetPath, this.tooltip, this.badge = 0, required this.onTap})
-    : assert(icon != null || assetPath != null);
-
-  final IconData? icon;
-  final String? assetPath;
-  final String? tooltip;
-
-  /// A small red count in the corner (e.g. items on the shopping list).
-  final int badge;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final button = InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(color: AppTheme.primaryColor.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
-        child: Center(
-          child: icon != null ? Icon(icon, color: AppTheme.primaryColor, size: 22) : SvgPicture.asset(assetPath!, height: 24, width: 24),
-        ),
-      ),
-    );
-    final withBadge = badge <= 0
-        ? button
-        : Stack(
-            clipBehavior: Clip.none,
-            children: [
-              button,
-              Positioned(
-                right: -4,
-                top: -4,
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 18),
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                  decoration: BoxDecoration(
-                    color: AppTheme.accentColor,
-                    borderRadius: BorderRadius.circular(9),
-                    border: Border.all(color: AppTheme.backgroundColor, width: 1.5),
-                  ),
-                  child: Text(
-                    badge > 99 ? '99+' : '$badge',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ),
-            ],
-          );
-    return tooltip == null ? withBadge : Tooltip(message: tooltip!, child: withBadge);
   }
 }

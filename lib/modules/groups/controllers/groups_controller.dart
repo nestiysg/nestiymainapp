@@ -85,8 +85,9 @@ class GroupsController extends GetxController with LiveRefresh {
   /// replaces the list (quiet: no spinner, as many groups as are shown now); loadMore adds the
   /// next page, skipping any group already shown.
   Future<void> fetchGroups({bool loadMore = false, bool quiet = false}) async {
-    if (loadMore && (!_hasMore || isLoadingMore.value || isLoading.value))
+    if (loadMore && (!_hasMore || isLoadingMore.value || isLoading.value)) {
       return;
+    }
     final load = loadMore ? _load : ++_load;
     try {
       if (loadMore) {

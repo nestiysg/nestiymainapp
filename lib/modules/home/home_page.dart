@@ -18,7 +18,7 @@ class HomePage extends GetView<NavController> {
   // Users are managed on the nestiy.com admin page, so there is no admin tab.
   static const _navItems = [
     _NavItem(label: 'Dashboard', assetPath: 'assets/images/home.svg'),
-    _NavItem(label: 'Grocery', assetPath: 'assets/images/groups.svg'),
+    _NavItem(label: 'Groups', assetPath: 'assets/images/groups.svg'),
     _NavItem(label: 'Scan', assetPath: 'assets/images/qr.svg'),
     _NavItem(label: 'Settings', assetPath: 'assets/images/settings.svg'),
   ];

@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../controllers/dashboard_controller.dart';
 import '../widgets/grocery_summary_section.dart';
 import '../widgets/grocery_summary_shimmer.dart';
+import '../../../shared/widgets/header_icon_button.dart';
 import '../../../shared/widgets/nestiy.dart';
 import '../../auth/services/auth_service.dart';
 import '../../../routes/app_routes.dart';
@@ -49,6 +50,15 @@ class DashboardPage extends GetView<DashboardController> {
                         child: Text(
                           'My Grocery',
                           style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppTheme.textColor),
+                        ),
+                      ),
+                      // The shopping list, with how many things are on it.
+                      Obx(
+                        () => HeaderIconButton(
+                          icon: Icons.shopping_cart_outlined,
+                          tooltip: 'Shopping list',
+                          badge: controller.lowStockCount.value,
+                          onTap: () => Get.toNamed(Routes.CATEGORY_LOW_STOCK),
                         ),
                       ),
                     ],

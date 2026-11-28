@@ -62,8 +62,9 @@ class CreateGroupController extends GetxController {
         name: nameController.text.trim(),
       );
 
-      if (Get.isRegistered<DataChangeService>())
+      if (Get.isRegistered<DataChangeService>()) {
         Get.find<DataChangeService>().notifyDataChanged();
+      }
       Get.back(result: true);
       customSnackBar(text: 'Group created successfully');
     } catch (e) {
