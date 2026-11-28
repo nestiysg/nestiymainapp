@@ -43,7 +43,7 @@ class CategoryLowStockItemCard extends StatelessWidget {
                       Text(item.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 2),
                       Text(
-                        item.isAvailable ? 'Available, running out soon' : 'Not available',
+                        item.isAvailable ? 'Running out soon, buy more' : 'Ran out, need to buy',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,

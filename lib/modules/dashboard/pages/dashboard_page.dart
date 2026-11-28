@@ -247,7 +247,7 @@ class _ReceiptCard extends StatelessWidget {
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textColor),
                     ),
                     const SizedBox(height: 2),
-                    Text('Scan your receipt and Eggi updates your stock.', style: TextStyle(fontSize: 12, color: AppTheme.greyColor)),
+                    Text('Scan your receipt and Eggi updates your list.', style: TextStyle(fontSize: 12, color: AppTheme.greyColor)),
                   ],
                 ),
               ),

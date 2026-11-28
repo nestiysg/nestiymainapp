@@ -12,7 +12,7 @@ import '../../../api/grocery_api.dart';
 import '../../../theme/app_theme.dart';
 import 'dart:ui' as ui;
 
-class CategoryLowStockController extends GetxController {
+class CategoryLowStockController extends GetxController with LiveRefresh {
   final _api = GroceryApi();
   final isLoadingGroups = false.obs;
   final isLoadingItems = false.obs;
@@ -25,6 +25,24 @@ class CategoryLowStockController extends GetxController {
   void onInit() {
     super.onInit();
     fetchGroups();
+    listenForChanges();
+  }
+
+  /// After a change anywhere (or the app coming back): the groups and this group's list, no spinner.
+  @override
+  Future<void> reloadQuietly() async {
+    try {
+      groups.assignAll(await _api.groups());
+      final selected = selectedGroup.value;
+      if (selected == null) return;
+      final now = groups.firstWhereOrNull((g) => g.id == selected.id);
+      if (now == null) {
+        await onGroupChanged(groups.firstOrNull);
+      } else {
+        selectedGroup.value = now;
+        await fetchLowStockItemsForGroup(now.id, quiet: true);
+      }
+    } catch (_) {}
   }
 
   Future<void> fetchGroups() async {
@@ -50,11 +68,12 @@ class CategoryLowStockController extends GetxController {
     await fetchLowStockItemsForGroup(group.id);
   }
 
-  Future<void> fetchLowStockItemsForGroup(String groupId) async {
-    isLoadingItems.value = true;
+  Future<void> fetchLowStockItemsForGroup(String groupId, {bool quiet = false}) async {
+    if (!quiet) isLoadingItems.value = true;
     try {
       final selected = selectedGroup.value;
       final fetched = await _api.items(groupId: groupId, lowStockOnly: true);
+      if (selectedGroup.value?.id != groupId) return; // another group was picked meanwhile
       final items = fetched.map((item) {
         final resolvedGroupName = (item.groupName ?? '').trim().isNotEmpty ? item.groupName : selected?.name;
 

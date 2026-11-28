@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import '../../../../api/grocery_api.dart';
 import '../../../../shared/widgets/custom_snackbar.dart';
 import '../../membership/membership_notice.dart';
+import '../../../shared/services/data_change_service.dart';
 
 class CreateGroupController extends GetxController {
   final formKey = GlobalKey<FormState>();
@@ -61,6 +62,8 @@ class CreateGroupController extends GetxController {
         name: nameController.text.trim(),
       );
 
+      if (Get.isRegistered<DataChangeService>())
+        Get.find<DataChangeService>().notifyDataChanged();
       Get.back(result: true);
       customSnackBar(text: 'Group created successfully');
     } catch (e) {

@@ -26,7 +26,10 @@ grocery.php `receipt_scan` (Gemini matches its lines to the items); the person c
 confirms before `receipt_apply` marks them available; lines matching nothing can be ticked
 and added as new items to a group the person picks (`item_save`). Items show only **Available /
 Not available** (owner's decision, Nov 2026; `AvailabilityToggle`, `GroceryApi.setAvailable`): the
-server's count and limit stay but the app never shows or asks for quantities. Eggi is one size
+server's count and limit stay but the app never shows or asks for quantities. New items from a receipt get no
+group picked in advance, and names lose counts/prices (`stripCount`, `ReceiptNewItem.tidy`). Lists
+reload themselves after any change and when the app comes back (`DataChangeService`, `LiveRefresh`:
+quiet reload, numbered loads so a late or doubled answer never duplicates rows). Eggi is one size
 everywhere (`NestiyImage.standardSize`; the 512 px webp files share one face size and position). Each item has `usageDays` (learnt from restocks,
 or set by owner/admins in `usage_sheet.dart`) and `isRunningOut`; running-out items are on the
 shopping list (`ItemModel.isNeeded`) and the server's daily job sends "Running out soon".

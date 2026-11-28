@@ -33,17 +33,26 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Obx(
-              () => DropdownButtonFormField(
-                initialValue: controller.selectedGroup.value,
+              // by id, so the list can reload underneath without losing the choice
+              () => DropdownButtonFormField<String>(
+                key: ValueKey(controller.selectedGroup.value?.id),
+                initialValue:
+                    controller.groups.any(
+                      (g) => g.id == controller.selectedGroup.value?.id,
+                    )
+                    ? controller.selectedGroup.value?.id
+                    : null,
                 items: controller.groups
                     .map(
                       (group) => DropdownMenuItem(
-                        value: group,
+                        value: group.id,
                         child: Text(group.name),
                       ),
                     )
                     .toList(),
-                onChanged: (group) => controller.onGroupChanged(group),
+                onChanged: (id) => controller.onGroupChanged(
+                  controller.groups.firstWhereOrNull((g) => g.id == id),
+                ),
                 decoration: const InputDecoration(
                   labelText: 'Select Group',
                   border: OutlineInputBorder(),

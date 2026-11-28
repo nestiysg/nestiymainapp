@@ -44,7 +44,6 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
   final _adding = <int, String>{};
   final _newNames = <int, TextEditingController>{};
   List<GroupModel> _groups = const [];
-  String? _lastGroup;
 
   @override
   void dispose() {
@@ -108,7 +107,8 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
     }
   }
 
-  /// Ticking a line to add it asks which group it goes in (the last one chosen is offered first).
+  /// Ticking a line to add it asks which group it goes in. Nothing is picked in advance, so each
+  /// new item's group is the person's own choice.
   Future<void> _toggleNew(int i, bool on) async {
     if (!on) {
       setState(() => _adding.remove(i));
@@ -118,11 +118,10 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
       customSnackBar(text: 'Make a grocery group first, then add items to it.', type: SnackBarType.error);
       return;
     }
-    final group = await _chooseGroup(_newNames[i]!.text.trim(), _adding[i] ?? _lastGroup);
+    final group = await _chooseGroup(_newNames[i]!.text.trim(), _adding[i]);
     if (group == null) return;
     setState(() {
       _adding[i] = group;
-      _lastGroup = group;
     });
   }
 

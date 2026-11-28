@@ -84,7 +84,7 @@ Future<http.Response> _server(http.Request req) async {
             'lines': ['EGGS 10S'],
           },
         ],
-        'unmatched': ['BANANAS 1.20'],
+        'unmatched': ['BANANAS 1.20', '2 APPLE 1.00'],
       });
     case 'groups':
       return json({
@@ -163,8 +163,9 @@ void main() {
     expect(_scanned, 1);
     expect(find.textContaining('Found 2 of your items from FairPrice'), findsOneWidget);
     expect(find.text('Not available → Available'), findsNWidgets(2));
-    expect(find.text('NOT IN YOUR LIST (1)'), findsOneWidget);
+    expect(find.text('NOT IN YOUR LIST (2)'), findsOneWidget);
     expect(find.text('Bananas'), findsOneWidget); // the price is left off
+    expect(find.text('Apple'), findsOneWidget); // and the count in front
     expect(find.text('Update 2 items'), findsOneWidget);
     expect(_posted, isEmpty); // scanning alone changes nothing
 
@@ -177,6 +178,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('receipt-group-g2')));
     await settle(tester);
     expect(find.text('Add to Pantry · change'), findsOneWidget);
+    expect(find.text('Update 2 items'), findsOneWidget);
+
+    // The next new item's group isn't picked in advance (closing the sheet adds nothing).
+    await tester.tap(find.byKey(const ValueKey('receipt-new-1')));
+    await settle(tester);
+    expect(find.text('Add “Apple” to which group?'), findsOneWidget);
+    expect(find.byIcon(Icons.radio_button_checked_rounded), findsNothing);
+    Get.back();
+    await settle(tester);
     expect(find.text('Update 2 items'), findsOneWidget);
 
     // Asked first; "Not yet" changes nothing.

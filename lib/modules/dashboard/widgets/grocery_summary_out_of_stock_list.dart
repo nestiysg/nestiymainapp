@@ -70,7 +70,7 @@ class _OutOfStockItemRow extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Text(
-            item.isAvailable ? 'Running out' : 'Not available',
+            item.isAvailable ? 'Running out soon' : 'Ran out, need to buy',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,

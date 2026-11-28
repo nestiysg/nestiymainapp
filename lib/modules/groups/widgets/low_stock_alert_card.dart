@@ -170,7 +170,7 @@ class _LowStockItem extends StatelessWidget {
             ),
           ),
           Text(
-            item.isAvailable ? 'Running out' : 'Not available',
+            item.isAvailable ? 'Running out soon' : 'Ran out, need to buy',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,

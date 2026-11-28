@@ -11,7 +11,7 @@ import '../../../shared/services/family_service.dart';
 
 enum _SearchField { name, code }
 
-class GroupItemsController extends GetxController {
+class GroupItemsController extends GetxController with LiveRefresh {
   final _api = GroceryApi();
 
   // ── Pagination ──────────────────────────────────────────────
@@ -21,6 +21,8 @@ class GroupItemsController extends GetxController {
   _SearchField _activeSearchField = _SearchField.name;
   final hasMore = true.obs;
   final isLoadingMore = false.obs;
+  // Each fresh load gets a number; an older answer arriving late is dropped.
+  int _load = 0;
 
   // ── State ────────────────────────────────────────────────────
   final isLoading = false.obs;
@@ -49,8 +51,14 @@ class GroupItemsController extends GetxController {
       return;
     }
 
-    fetchLowStockCount();
     fetchItems();
+    listenForChanges();
+  }
+
+  @override
+  Future<void> reloadQuietly() async {
+    await fetchItems(quiet: true);
+    await fetchLowStockItems(quiet: true);
   }
 
   @override
@@ -59,38 +67,37 @@ class GroupItemsController extends GetxController {
     super.onClose();
   }
 
-  Future<void> fetchItems({bool refresh = true}) async {
+  /// refresh: load from the start (quiet: no spinner, keep the list until the new one arrives,
+  /// and as many items as are shown now); otherwise add the next page.
+  Future<void> fetchItems({bool refresh = true, bool quiet = false}) async {
     if (groupId.isEmpty) return;
-
+    if (!refresh && isLoading.value) return;
+    final load = refresh ? ++_load : _load;
     try {
-      if (refresh) {
-        isLoading.value = true;
-        _offset = 0;
-        hasMore.value = true;
-        items.clear();
-      }
-
+      if (refresh && (!quiet || items.isEmpty)) isLoading.value = true;
+      final offset = refresh ? 0 : _offset;
+      final limit = refresh && quiet && items.length > pageSize ? items.length : pageSize;
       final fetched = await _api.items(
         groupId: groupId,
         q: _activeSearchTerm,
         byCode: _activeSearchField == _SearchField.code,
-        offset: _offset,
-        limit: pageSize,
+        offset: offset,
+        limit: limit,
       );
-
+      if (load != _load) return; // a newer load started meanwhile
       if (refresh) {
         items.assignAll(fetched);
       } else {
-        items.addAll(fetched);
+        final shown = {for (final i in items) i.id};
+        items.addAll(fetched.where((i) => !shown.contains(i.id)));
       }
-      _offset += fetched.length;
-
-      hasMore.value = fetched.length == pageSize;
+      _offset = offset + fetched.length;
+      hasMore.value = fetched.length == limit;
       await fetchLowStockCount();
     } catch (e) {
-      customSnackBar(text: 'Failed to load items', type: SnackBarType.error);
+      if (!quiet && load == _load) customSnackBar(text: 'Failed to load items', type: SnackBarType.error);
     } finally {
-      isLoading.value = false;
+      if (load == _load) isLoading.value = false;
     }
   }
 
@@ -148,13 +155,13 @@ class GroupItemsController extends GetxController {
     await fetchItems(refresh: true);
   }
 
-  Future<void> fetchLowStockItems() async {
+  Future<void> fetchLowStockItems({bool quiet = false}) async {
     if (groupId.isEmpty) return;
 
     try {
       lowStockItems.assignAll(await _api.items(groupId: groupId, lowStockOnly: true));
     } catch (e) {
-      customSnackBar(text: 'Failed to load low stock items.', type: SnackBarType.error);
+      if (!quiet) customSnackBar(text: 'Failed to load low stock items.', type: SnackBarType.error);
     }
   }
 
@@ -192,9 +199,7 @@ class GroupItemsController extends GetxController {
 
   void onItemCardTap(ItemModel item) {
     Get.toNamed(Routes.ADD_ITEM, arguments: item)?.then((result) {
-      if (result == true) {
-        fetchItems();
-      }
+      if (result == true) fetchItems(quiet: true);
     });
   }
 
@@ -205,9 +210,7 @@ class GroupItemsController extends GetxController {
 
   void onAddItemTap() {
     Get.toNamed(Routes.ADD_ITEM, arguments: {'groupId': groupId, 'groupName': groupName})?.then((result) {
-      if (result == true) {
-        fetchItems(refresh: true);
-      }
+      if (result == true) fetchItems(quiet: true);
     });
   }
 
@@ -217,6 +220,7 @@ class GroupItemsController extends GetxController {
       items.removeWhere((i) => i.id == item.id);
       customSnackBar(text: 'Item deleted successfully.', type: SnackBarType.success);
       await fetchLowStockCount();
+      Get.find<DataChangeService>().notifyDataChanged();
     } catch (e) {
       customSnackBar(text: 'Failed to delete item.', type: SnackBarType.error);
     }

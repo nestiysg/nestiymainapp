@@ -219,14 +219,27 @@ class ReceiptNewItem {
   final String name;
 
   /// "MEIJI FRSH MLK 2L  5.95" → "Meiji Frsh Mlk 2L": no price, words capitalised.
+  /// "2 APPLE 1.00" → "Apple": no count in front ("2", "2x", "2 x", "x2"), no price after.
   static String tidy(String line) {
     var t = line.replaceAll(RegExp(r'\s+[\$€£]?\d+[.,]\d{2}\s*[A-Z]?$'), '').trim();
+    t = stripCount(t);
     t = t.replaceAll(RegExp(r'\s+'), ' ');
     return t
         .split(' ')
         .map((w) => w.isEmpty || RegExp(r'\d').hasMatch(w) ? w : w[0].toUpperCase() + w.substring(1).toLowerCase())
         .join(' ');
   }
+}
+
+/// Takes a bought count off the front or back of a name ("2 Apple", "3x Banana", "Pear x2").
+String stripCount(String name) {
+  final t = name
+      .trim()
+      .replaceFirst(RegExp(r'^\d{1,3}\s*[xX×@]?\s+(?=\D)'), '')
+      .replaceFirst(RegExp(r'^\d{1,3}[xX×]\s*(?=\D)'), '')
+      .replaceFirst(RegExp(r'\s+[xX×]\s*\d{1,3}$'), '')
+      .trim();
+  return t.isEmpty ? name.trim() : t;
 }
 
 /// What a receipt scan found: the family's items on it, and the lines that match none.
@@ -246,7 +259,7 @@ class ReceiptScan {
             for (final u in (j['unmatchedItems'] as List).whereType<Map>())
               ReceiptNewItem(
                 '${u['text'] ?? ''}',
-                ('${u['name'] ?? ''}').trim().isNotEmpty ? '${u['name']}'.trim() : ReceiptNewItem.tidy('${u['text'] ?? ''}'),
+                ('${u['name'] ?? ''}').trim().isNotEmpty ? stripCount('${u['name']}') : ReceiptNewItem.tidy('${u['text'] ?? ''}'),
               ),
           ]
         : [for (final l in unmatched) ReceiptNewItem(l, ReceiptNewItem.tidy(l))];

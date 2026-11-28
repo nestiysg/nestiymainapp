@@ -4,11 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../api/grocery_api.dart';
+import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../modules/home/controllers/nav_controller.dart';
 import '../models/group_model.dart';
 
-class GroupsController extends GetxController {
+class GroupsController extends GetxController with LiveRefresh {
   final _api = GroceryApi();
 
   // ── State ────────────────────────────────────────────────────
@@ -22,6 +23,8 @@ class GroupsController extends GetxController {
   static const int _pageSize = 15;
   int _offset = 0;
   bool _hasMore = true;
+  // Each new load gets a number; an older answer arriving late is dropped, so lists never double.
+  int _load = 0;
 
   // ── Search debounce ──────────────────────────────────────────
   Timer? _debounce;
@@ -36,24 +39,17 @@ class GroupsController extends GetxController {
     searchController.addListener(_onSearchChanged);
     scrollController.addListener(_onScroll);
     fetchGroups();
+    listenForChanges();
 
-    // Refresh groups when tab is selected
+    // Up to date whenever the tab is opened
     try {
       final navController = Get.find<NavController>();
       ever(navController.currentIndex, (index) {
-        if (index == 1) {
-          _resetPagination();
-          fetchGroups();
-        }
+        if (index == 1) reloadQuietly();
       });
     } catch (_) {
       // NavController might not be available in all contexts
     }
-  }
-
-  void _resetPagination() {
-    _offset = 0;
-    _hasMore = true;
   }
 
   @override
@@ -76,36 +72,56 @@ class GroupsController extends GetxController {
     final atBottom =
         scrollController.position.pixels >=
         scrollController.position.maxScrollExtent - 200;
-    if (atBottom && !isLoadingMore.value && _hasMore) {
+    // (pull-to-refresh also scrolls: never load more while a fresh load is on its way)
+    if (atBottom && !isLoading.value && !isLoadingMore.value && _hasMore) {
       fetchGroups(loadMore: true);
     }
   }
 
-  /// Groups with their item and low-stock counts (nestiy.com works them out).
-  Future<void> fetchGroups({bool loadMore = false}) async {
-    if (loadMore && (!_hasMore || isLoadingMore.value)) return;
+  @override
+  Future<void> reloadQuietly() => fetchGroups(quiet: true);
 
+  /// Groups with their item and low-stock counts (nestiy.com works them out). A fresh load
+  /// replaces the list (quiet: no spinner, as many groups as are shown now); loadMore adds the
+  /// next page, skipping any group already shown.
+  Future<void> fetchGroups({bool loadMore = false, bool quiet = false}) async {
+    if (loadMore && (!_hasMore || isLoadingMore.value || isLoading.value))
+      return;
+    final load = loadMore ? _load : ++_load;
     try {
-      loadMore ? isLoadingMore.value = true : isLoading.value = true;
-      if (!loadMore) _resetPagination();
-
+      if (loadMore) {
+        isLoadingMore.value = true;
+      } else if (!quiet || groups.isEmpty) {
+        isLoading.value = true;
+      }
+      final offset = loadMore ? _offset : 0;
+      final limit = loadMore
+          ? _pageSize
+          : (groups.length > _pageSize && quiet ? groups.length : _pageSize);
       final fetched = await _api.groups(
         q: searchQuery.value.trim().toLowerCase(),
-        offset: _offset,
-        limit: _pageSize,
+        offset: offset,
+        limit: limit,
       );
-
-      loadMore ? groups.addAll(fetched) : groups.assignAll(fetched);
-      _offset += fetched.length;
-      _hasMore = fetched.length == _pageSize;
+      if (load != _load) return; // a newer load started meanwhile
+      if (loadMore) {
+        final shown = {for (final g in groups) g.id};
+        groups.addAll(fetched.where((g) => !shown.contains(g.id)));
+      } else {
+        groups.assignAll(fetched);
+      }
+      _offset = offset + fetched.length;
+      _hasMore = fetched.length == limit;
     } catch (e) {
-      customSnackBar(
-        text: 'Failed to load groups. Please try again.',
-        type: SnackBarType.error,
-      );
+      if (!quiet && load == _load) {
+        customSnackBar(
+          text: 'Failed to load groups. Please try again.',
+          type: SnackBarType.error,
+        );
+      }
     } finally {
-      isLoading.value = false;
-      isLoadingMore.value = false;
+      if (load == _load) isLoading.value = false;
+      if (loadMore) isLoadingMore.value = false;
     }
   }
 
@@ -114,6 +130,7 @@ class GroupsController extends GetxController {
       // nestiy.com removes the group's items (and their photos) with it.
       await _api.deleteGroup(groupId);
       groups.removeWhere((g) => g.id == groupId);
+      Get.find<DataChangeService>().notifyDataChanged();
       customSnackBar(
         text: 'Group deleted successfully.',
         type: SnackBarType.success,

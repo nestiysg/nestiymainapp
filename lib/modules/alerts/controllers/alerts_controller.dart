@@ -7,7 +7,7 @@ import '../../../shared/widgets/custom_snackbar.dart';
 import '../../items/models/item_model.dart';
 import '../../../shared/services/family_service.dart';
 
-class AlertsController extends GetxController {
+class AlertsController extends GetxController with LiveRefresh {
   final _api = GroceryApi();
   static const int _alertsPageSize = 10;
 
@@ -17,37 +17,41 @@ class AlertsController extends GetxController {
   final alertsHasMore = true.obs;
 
   int _alertsOffset = 0;
+  int _load = 0; // a late answer from an older load is dropped
 
   @override
   void onInit() {
     super.onInit();
     fetchAllLowStockAlerts(refresh: true);
+    listenForChanges();
   }
 
-  Future<void> fetchAllLowStockAlerts({bool refresh = true}) async {
+  @override
+  Future<void> reloadQuietly() => fetchAllLowStockAlerts(refresh: true, quiet: true);
+
+  Future<void> fetchAllLowStockAlerts({bool refresh = true, bool quiet = false}) async {
+    if (!refresh && isAlertsLoading.value) return;
+    final load = refresh ? ++_load : _load;
     try {
-      if (refresh) {
-        isAlertsLoading.value = true;
-        _alertsOffset = 0;
-        alertsHasMore.value = true;
-        allAlertItems.clear();
-      }
-
-      // Low-stock items across every group, by name (each comes with its group's name).
-      final fetched = await _api.items(lowStockOnly: true, offset: _alertsOffset, limit: _alertsPageSize);
-
+      if (refresh && (!quiet || allAlertItems.isEmpty)) isAlertsLoading.value = true;
+      final offset = refresh ? 0 : _alertsOffset;
+      final limit = refresh && quiet && allAlertItems.length > _alertsPageSize ? allAlertItems.length : _alertsPageSize;
+      // Items to buy across every group, by name (each comes with its group's name).
+      final fetched = await _api.items(lowStockOnly: true, offset: offset, limit: limit);
+      if (load != _load) return;
       if (refresh) {
         allAlertItems.assignAll(fetched);
       } else {
-        allAlertItems.addAll(fetched);
+        final shown = {for (final i in allAlertItems) i.id};
+        allAlertItems.addAll(fetched.where((i) => !shown.contains(i.id)));
       }
-      _alertsOffset += fetched.length;
-      alertsHasMore.value = fetched.length == _alertsPageSize;
+      _alertsOffset = offset + fetched.length;
+      alertsHasMore.value = fetched.length == limit;
     } catch (e) {
-      customSnackBar(text: 'Failed to load alert items.', type: SnackBarType.error);
+      if (!quiet && load == _load) customSnackBar(text: 'Failed to load alert items.', type: SnackBarType.error);
     } finally {
-      isAlertsLoading.value = false;
-      isAlertsLoadingMore.value = false;
+      if (load == _load) isAlertsLoading.value = false;
+      if (!refresh) isAlertsLoadingMore.value = false;
     }
   }
 
@@ -73,9 +77,7 @@ class AlertsController extends GetxController {
 
   void onItemCardTap(ItemModel item) {
     Get.toNamed(Routes.ADD_ITEM, arguments: item)?.then((result) {
-      if (result == true) {
-        fetchAllLowStockAlerts(refresh: true);
-      }
+      if (result == true) fetchAllLowStockAlerts(quiet: true);
     });
   }
 }
