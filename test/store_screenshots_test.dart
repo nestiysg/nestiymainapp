@@ -4,7 +4,7 @@
 //   flutter test test/store_screenshots_test.dart --update-goldens \
 //     --dart-define=STORE_SHOTS=../store/raw
 //
-// Writes store/raw/{iphone,iphone-large,ipad}/NN-name.png (skipped without
+// Writes store/raw/{iphone,iphone-large,ipad,android}/NN-name.png (skipped without
 // STORE_SHOTS). store/frame.py then adds the captions.
 
 import 'dart:convert';
@@ -40,6 +40,7 @@ const _devices = [
   ('iphone', Size(402, 874), 3.0, EdgeInsets.only(top: 62, bottom: 34)), // 6.3" → 1206 × 2622
   ('iphone-large', Size(440, 956), 3.0, EdgeInsets.only(top: 62, bottom: 34)), // 6.9" → 1320 × 2868
   ('ipad', Size(1032, 1376), 2.0, EdgeInsets.only(top: 24, bottom: 20)), // 13" → 2064 × 2752
+  ('android', Size(400, 800), 2.7, EdgeInsets.only(top: 28, bottom: 16)), // Google Play phone → 1080 × 2160
 ];
 
 /* ---------------- a fake nestiy.com with sample data ---------------- */

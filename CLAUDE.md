@@ -41,6 +41,11 @@ screens with sample data (`test/store_screenshots_test.dart` → `store/raw/`), 
 and Nestiy by `store/frame.py` → `store/appstore/{iphone,iphone-large,ipad}/`. The app stays on
 iPad (it was already on the App Store for iPad).
 
+Google Play: `store/PLAY_STORE_GUIDE.md` (an update of the existing `com.nestiy.app`, renamed My
+Grocery by Nestiy). `.github/workflows/android-aab.yml` builds the signed `.aab` (upload key in the
+ANDROID_* secrets) for the owner to upload; images in `store/appstore/android/` (1080 × 2160) and
+`store/play/` (`store/feature_art.py`). Build it only when the owner asks.
+
 Uploads to TestFlight only with the owner's approval each time (the workflow runs from the Actions tab
 or a testflight-* tag, never on push).
 

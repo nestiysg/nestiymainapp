@@ -124,7 +124,7 @@ def place(canvas, im, cx, cy, blur):
     canvas.alpha_composite(im, (int(cx - im.width / 2), int(cy - im.height / 2)))
 
 
-def render(W, H, name):
+def render(W, H, name, out=None):
     c = gradient(W, H)
     u = H  # unit: canvas height
     c = Image.alpha_composite(c, glow_blob(W, H, int(W * .56), int(H * .45), int(u * .42), (255, 244, 226), 200))
@@ -146,10 +146,17 @@ def render(W, H, name):
     n_s = int(min(u * .62, 1254 * 1.25))
     eggi = Image.open(ART).convert('RGBA').resize((n_s, n_s), Image.LANCZOS)
     place(c, eggi, W * .5 + u * .30, H * .46, int(u * .02))
-    OUT.mkdir(parents=True, exist_ok=True)
-    c.convert('RGB').save(OUT / f'{name}.png', optimize=True)
+    out = out or OUT
+    out.mkdir(parents=True, exist_ok=True)
+    c.convert('RGB').save(out / f'{name}.png', optimize=True)
     print(name, W, H)
 
 
 render(5244, 2950, 'header-5244x2950')
 render(3840, 1646, 'search-results-3840x1646')
+# Google Play: the feature graphic, and the 512 px store icon (the launcher icon's artwork)
+PLAY = ROOT / 'store' / 'play'
+render(1024, 500, 'feature-graphic-1024x500', PLAY)
+Image.open(ROOT / 'assets' / 'icon' / 'app_icon.png').convert('RGB').resize((512, 512), Image.LANCZOS).save(
+    PLAY / 'app-icon-512.png', optimize=True)
+print('app-icon-512', 512, 512)
