@@ -65,7 +65,7 @@ App Store for iPad, and Apple doesn't let an update take that away.
 - [ ] **Demo account for App Review:** a normal (not admin) nestiy.com account you keep, e.g.
       `appreview@nestiy.com`, with a strong password. Give it **2 grocery groups** (e.g. Fridge,
       Pantry) with **8–10 items each** (the free limits are 2 groups and 10 items a group), a few
-      below their low-stock limit so the shopping list has something in it, and **1 family
+      marked Not available so the shopping list has something in it, and **1 family
       member** (a second account you keep). Include **Fresh Milk, Eggs and Rice**: the review notes
       ask the reviewer to scan a receipt with those. Sign in to it once on TestFlight to check.
 - [ ] **Try the receipt scan once** on TestFlight with a real receipt from your shop: the items it
@@ -165,7 +165,7 @@ keeps the file order).
 | --- | --- |
 | 01 | Know what's running low |
 | 02 | Groceries, neatly grouped |
-| 03 | Update stock in a tap |
+| 03 | Available or not, in a tap |
 | 04 | Your shopping list, ready |
 | 05 | Cheapest shop first |
 | 06 | Shop together as a family |
@@ -195,7 +195,7 @@ Know what's running low, scan your receipt to restock in one tap, get reminded b
 
 ```
 Nestiy is now My Grocery, all about your home's groceries.
-• Scan your receipt after shopping: Eggi finds your items on it and, once you confirm, updates your stock
+• Scan your receipt after shopping: Eggi finds your items on it and, once you confirm, marks them available or adds new ones to your list
 • Eggi learns how long each item lasts and reminds you before it runs out
 • A 30-day graph of how well stocked your home has been
 • Share your list with family: invite them as admins or members
@@ -212,20 +212,21 @@ My Grocery brings your nestiy.com grocery lists to your phone. Sign in with your
 
 KNOW WHAT'S RUNNING LOW
 • Group your groceries the way your home works: fridge, pantry, bathroom, cleaning
-• Give each item a low-stock limit, and Eggi tells you when it runs low
-• Update stock in a tap, or scan an item's QR code
+• Mark each item Available or Not available in a tap, or scan its QR code
+• Anything not available goes straight on your shopping list
 • A 30-day graph shows how well stocked your home has been
 
 SCAN THE RECEIPT AFTER YOU SHOP
 • Take a photo of your receipt: Eggi finds your items on it
-• Check the list and the amounts, then update your stock in one tap
+• Check the list, then mark everything available in one tap
+• Something new on the receipt? Add it to your list and choose its group
 
 KNOWS WHEN THINGS RUN OUT
 • Eggi learns how long each item lasts from how often you restock it, and you can change it
 • A reminder before something runs out, and it goes on your shopping list
 
 YOUR SHOPPING LIST, READY
-• Everything below its limit or running out, grouped and ready to share
+• Everything not available or running out, grouped and ready to share
 • Tick items off as you shop
 
 ASK NESTIY: CHEAPEST SHOP FIRST
@@ -234,7 +235,7 @@ ASK NESTIY: CHEAPEST SHOP FIRST
 
 SHOP TOGETHER AS A FAMILY
 • Invite family by WhatsApp, Messages, email or a link
-• Admins can change everything; members update what's in stock
+• Admins can change everything; members mark what's available
 • "Running low" notifications for everyone in the family
 
 ONE ACCOUNT, EVERYWHERE
@@ -298,11 +299,11 @@ Sign-in: email, Sign in with Apple and Sign in with Google are on the sign-in sc
 
 Account limits: the app contains no in-app purchases and no prices for our service, plans, memberships, or links or calls to action to buy anything (guideline 3.1.3(f)). Nestiy accounts have usage limits (1 family member, 2 grocery groups, 10 items in each group, and 10 Ask Nestiy searches a month), which the website sets for each account; a family shares its owner's limits. The demo account is at its group limit, so adding a third group shows the notice. When a limit is reached, the app only shows a notice saying which limit was reached.
 
-Receipt scan: Dashboard → "Back from shopping?" (or the receipt button at the top of the Shopping List). The photo is sent to our server, where Google's Gemini reads it and matches its lines to the user's items; the photo isn't kept. The app shows the matches for the user to check and change, and the stock is updated only after they confirm. To test it, photograph any supermarket receipt that lists milk, eggs or rice (the demo account has these items).
+Receipt scan: Dashboard → "Back from shopping?" (or the receipt button at the top of the Shopping List). The photo is sent to our server, where Google's Gemini reads it and matches its lines to the user's items; the photo isn't kept. The app shows the matches for the user to check; lines that match nothing can be added as new items to a group the user picks. Nothing changes until they confirm. To test it, photograph any supermarket receipt that lists milk, eggs or rice (the demo account has these items).
 
 How long items last: the app learns from restocks how long each item lasts (shown on each item, and the owner can change it). A few days before an item should run out, it goes on the shopping list and our server sends a "Running out soon" notification. The Dashboard shows a 30-day graph of how much of the list was stocked.
 
-Family: Settings → Family → Invite a family member makes a one-time code and link that can be shared with any app. The other person joins with their own Nestiy account; admins can change everything, members only update quantities.
+Family: Settings → Family → Invite a family member makes a one-time code and link that can be shared with any app. The other person joins with their own Nestiy account; admins can change everything, members only mark items available or not.
 
 Ask Nestiy: on the Shopping List, "Ask Nestiy" looks up shop prices for a grocery item in the account's country (from the profile), cheapest first; tapping a shop opens its page in Safari. Only the item name and country are sent to Google's Gemini.
 

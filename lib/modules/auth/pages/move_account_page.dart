@@ -55,28 +55,41 @@ class MoveAccountPage extends GetView<MoveAccountController> {
     );
   }
 
-  Widget _title(String text) => Text(text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold));
+  Widget _title(String text) => Text(
+    text,
+    textAlign: TextAlign.center,
+    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+  );
 
-  Widget _body(String text) =>
-      Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppTheme.greyColor, height: 1.5));
+  Widget _body(String text) => Text(
+    text,
+    textAlign: TextAlign.center,
+    style: TextStyle(fontSize: 14, color: AppTheme.greyColor, height: 1.5),
+  );
 
   Widget _message() => Obx(
     () => controller.message.value.isEmpty
         ? const SizedBox.shrink()
         : Padding(
             padding: const EdgeInsets.only(top: 12),
-            child: Text(controller.message.value, textAlign: TextAlign.center, style: const TextStyle(color: Colors.red, fontSize: 13)),
+            child: Text(
+              controller.message.value,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.red, fontSize: 13),
+            ),
           ),
   );
 
   Widget _working() => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      const NestiyImage(NestiyPose.flying, size: 140, float: true),
+      const NestiyImage(NestiyPose.flying, float: true),
       const SizedBox(height: 24),
       _title('Updating your account'),
       const SizedBox(height: 8),
-      _body('Hi! I’m Eggi. I’m moving your lists and budgets to nestiy.com, so you can use them on the website too. This only happens once, and nothing is lost.'),
+      _body(
+        'Hi! I’m Eggi. I’m moving your lists and budgets to nestiy.com, so you can use them on the website too. This only happens once, and nothing is lost.',
+      ),
       const SizedBox(height: 24),
       const CircularProgressIndicator(),
     ],
@@ -85,7 +98,7 @@ class MoveAccountPage extends GetView<MoveAccountController> {
   Widget _needsProof() => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      const NestiyImage(NestiyPose.talking, size: 120),
+      const NestiyImage(NestiyPose.talking),
       const SizedBox(height: 24),
       _title('Confirm it’s you'),
       const SizedBox(height: 8),
@@ -106,7 +119,9 @@ class MoveAccountPage extends GetView<MoveAccountController> {
         onFieldSubmitted: (_) => controller.confirmWithPassword(),
       ),
       const SizedBox(height: 16),
-      Obx(() => CustomButton(label: 'Continue with password', isLoading: controller.isBusy.value, onPressed: controller.confirmWithPassword)),
+      Obx(
+        () => CustomButton(label: 'Continue with password', isLoading: controller.isBusy.value, onPressed: controller.confirmWithPassword),
+      ),
       const SizedBox(height: 24),
       Divider(color: AppTheme.dividerColor),
       const SizedBox(height: 16),
@@ -134,7 +149,7 @@ class MoveAccountPage extends GetView<MoveAccountController> {
   Widget _problem() => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      const NestiyImage(NestiyPose.oops, size: 130),
+      const NestiyImage(NestiyPose.oops),
       const SizedBox(height: 24),
       _title('We couldn’t update your account yet'),
       _message(),

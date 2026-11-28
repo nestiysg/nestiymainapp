@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-import '../../../shared/widgets/custom_amount_adjust_dialog.dart';
+import '../../../shared/widgets/availability_toggle.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../shared/widgets/custom_button.dart';
 import '../../../theme/app_theme.dart';
@@ -19,7 +19,7 @@ class ScanResultPage extends GetView<ScanResultController> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: CustomAppBar(
-        title: controller.isFromNotification ? 'Low Stock Item' : 'Scan Result',
+        title: controller.isFromNotification ? 'Item to Buy' : 'Scan Result',
         leadingIcon: Icons.arrow_back,
         leadingOnTap: () => Get.back(),
       ),
@@ -172,10 +172,8 @@ class ScanResultPage extends GetView<ScanResultController> {
                                   ),
                                   const SizedBox(width: 8),
                                   _StatusBadge(
-                                    currentStock:
-                                        controller.scannedItem.currentStock,
-                                    lowStockLimit:
-                                        controller.scannedItem.lowStockLimit,
+                                    available:
+                                        controller.scannedItem.isAvailable,
                                   ),
                                 ],
                               ),
@@ -239,7 +237,7 @@ class ScanResultPage extends GetView<ScanResultController> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'CURRENT QTY',
+                                          'STATUS',
                                           style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w500,
@@ -247,37 +245,17 @@ class ScanResultPage extends GetView<ScanResultController> {
                                             letterSpacing: 0.5,
                                           ),
                                         ),
-                                        const SizedBox(height: 4),
-                                        Text.rich(
-                                          TextSpan(
-                                            text:
-                                                '${controller.scannedItem.currentStock} ',
-                                            style: TextStyle(
-                                              fontSize: 24,
-                                              fontWeight: FontWeight.w600,
-                                              color:
-                                                  controller
-                                                          .scannedItem
-                                                          .lowStockLimit <
-                                                      controller
-                                                          .scannedItem
-                                                          .currentStock
-                                                  ? AppTheme.primaryColor
-                                                  : AppTheme.accentColor,
-                                            ),
-                                            children: [
-                                              TextSpan(
-                                                text: controller
-                                                    .scannedItem
-                                                    .unit
-                                                    .capitalizeFirst,
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: AppTheme.greyColor,
-                                                ),
-                                              ),
-                                            ],
+                                        const SizedBox(height: 6),
+                                        Obx(
+                                          () => AvailabilityToggle(
+                                            available: controller
+                                                .scannedItem
+                                                .isAvailable,
+                                            compact: true,
+                                            onChanged:
+                                                controller.isLoading.value
+                                                ? null
+                                                : controller.setAvailable,
                                           ),
                                         ),
                                       ],
@@ -287,68 +265,8 @@ class ScanResultPage extends GetView<ScanResultController> {
                               ),
                             ),
                             Divider(color: AppTheme.dividerColor, height: 0),
-                            const SizedBox(height: 20),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'STOCK LEVEL',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppTheme.greyColor,
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Limit: ${controller.scannedItem.lowStockLimit}',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppTheme.greyColor,
-                                        ),
-                                      ),
-                                      Text(
-                                        'Quantity: ${controller.scannedItem.currentStock}',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppTheme.greyColor,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: LinearProgressIndicator(
-                                      value: _stockProgressValue(
-                                        controller.scannedItem.currentStock,
-                                        controller.scannedItem.lowStockLimit,
-                                      ),
-                                      minHeight: 6,
-                                      backgroundColor: AppTheme.greyTint2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        controller.scannedItem.lowStockLimit <
-                                                controller
-                                                    .scannedItem
-                                                    .currentStock
-                                            ? AppTheme.primaryColor
-                                            : AppTheme.accentColor,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Divider(color: AppTheme.dividerColor, height: 32),
+                            const SizedBox(height: 16),
+
                             Padding(
                               padding: const EdgeInsets.only(
                                 left: 20,
@@ -387,12 +305,18 @@ class ScanResultPage extends GetView<ScanResultController> {
                         () => CustomButton(
                           onPressed: controller.isLoading.value
                               ? null
-                              : () => _showUpdateQuantityDialog(context),
+                              : () => controller.setAvailable(
+                                  !controller.scannedItem.isAvailable,
+                                ),
                           isLoading: controller.isLoading.value,
                           isDisabled: controller.isLoading.value,
-                          label: 'Update Quantity',
-                          prefixIcon: const Icon(
-                            Icons.edit_note_rounded,
+                          label: controller.scannedItem.isAvailable
+                              ? 'Mark as not available'
+                              : 'Mark as available',
+                          prefixIcon: Icon(
+                            controller.scannedItem.isAvailable
+                                ? Icons.remove_circle_outline_rounded
+                                : Icons.check_circle_rounded,
                             size: 20,
                           ),
                           borderRadius: BorderRadius.circular(12),
@@ -417,25 +341,6 @@ class ScanResultPage extends GetView<ScanResultController> {
         },
       ),
     );
-  }
-
-  Future<void> _showUpdateQuantityDialog(BuildContext context) async {
-    final newQuantity = await CustomAmountAdjustDialog.show(
-      context: context,
-      title: 'Update Quantity',
-      fieldName: 'Quantity',
-      initialValue: controller.scannedItem.currentStock,
-    );
-
-    if (newQuantity != null) {
-      await controller.updateQuantity(newQuantity);
-    }
-  }
-
-  double _stockProgressValue(int currentStock, int lowStockLimit) {
-    if (lowStockLimit <= 0) return 1.0;
-    if (currentStock >= lowStockLimit) return 1.0;
-    return (currentStock / lowStockLimit).clamp(0.0, 1.0);
   }
 }
 
@@ -466,25 +371,19 @@ class _ItemThumbnail extends StatelessWidget {
 }
 
 class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.currentStock, required this.lowStockLimit});
+  const _StatusBadge({required this.available});
 
-  final int currentStock;
-  final int lowStockLimit;
-
-  bool get _isLowStock => currentStock < lowStockLimit;
+  final bool available;
 
   @override
   Widget build(BuildContext context) {
-    final textColor = _isLowStock
-        ? AppTheme.accentColor
-        : AppTheme.successStrong;
-    final backgroundColor = _isLowStock
-        ? AppTheme.accentColor.withValues(alpha: 0.1)
-        : AppTheme.successChip;
-    final borderColor = _isLowStock
-        ? AppTheme.accentColor
-        : AppTheme.successBorder;
-
+    final textColor = available ? AppTheme.successStrong : AppTheme.accentColor;
+    final backgroundColor = available
+        ? AppTheme.successChip
+        : AppTheme.accentColor.withValues(alpha: 0.1);
+    final borderColor = available
+        ? AppTheme.successBorder
+        : AppTheme.accentColor;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -493,7 +392,7 @@ class _StatusBadge extends StatelessWidget {
         border: Border.all(color: borderColor),
       ),
       child: Text(
-        _isLowStock ? 'Low Stock' : 'In Stock',
+        available ? 'Available' : 'Not available',
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,

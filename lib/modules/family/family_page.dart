@@ -155,7 +155,7 @@ class FamilyPage extends GetView<FamilyController> {
           padding: const EdgeInsets.fromLTRB(6, 10, 14, 12),
           child: Row(
             children: [
-              const NestiyImage(NestiyPose.wink, size: 70),
+              const NestiyImage(NestiyPose.wink),
               const SizedBox(width: 6),
               Expanded(
                 child: Column(
@@ -333,7 +333,7 @@ class FamilyPage extends GetView<FamilyController> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const NestiyImage(NestiyPose.celebrate, size: 110),
+              const NestiyImage(NestiyPose.celebrate),
               const SizedBox(height: 8),
               Text(
                 'Invitation ready!',

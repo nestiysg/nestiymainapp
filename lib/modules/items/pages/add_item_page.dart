@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import '../../../shared/constants/app_constants.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../shared/widgets/custom_button.dart';
-import '../../../shared/widgets/custom_dropdown_field.dart';
 import '../../../shared/widgets/custom_searchable_dropdown_field.dart';
 import '../../../shared/widgets/custom_textfield.dart';
 import '../../../theme/app_theme.dart';
@@ -44,9 +43,8 @@ class AddItemPage extends GetView<AddItemController> {
                         id: 'add_item',
                         margin: EdgeInsets.only(bottom: 16),
                         message:
-                            'Set a low-stock limit and I’ll add the item to your shopping list when '
-                            'it runs low. Save its QR code and stick it on the shelf, then scan it '
-                            'to update the stock in a second.',
+                            'When it’s not available any more, I’ll put it on your shopping list. Save its '
+                            'QR code and stick it on the shelf, then scan it to mark it in a second.',
                       ),
                       // ── Group Name ──────────────────────────────
                       _SectionHeader(
@@ -87,49 +85,6 @@ class AddItemPage extends GetView<AddItemController> {
                         maxLength: 20,
                         counterText: '',
                       ),
-                      const SizedBox(height: 24),
-
-                      // ── Quantity Type ───────────────────────────
-                      _SectionHeader(
-                        icon: Icons.scale_outlined,
-                        label: 'Quantity Type',
-                      ),
-                      Obx(
-                        () => CustomDropdownField<String>(
-                          value: controller.selectedUnit.value,
-                          items: AddItemController.unitLabels.entries
-                              .map(
-                                (e) => DropdownMenuItem(
-                                  value: e.key,
-                                  child: Text(e.value),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (v) {
-                            if (v != null) controller.selectedUnit.value = v;
-                          },
-                        ),
-                      ),
-
-                      const SizedBox(height: 24),
-                      // ── Limit ──────────────────────────────────
-                      _SectionHeader(icon: Icons.rule_outlined, label: 'Limit'),
-                      _StepperField(
-                        controller: controller.limitController,
-                        onIncrement: controller.incrementLimit,
-                        onDecrement: controller.decrementLimit,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        controller.isEditMode
-                            ? 'Only the low-stock limit will be updated. Quantity is not affected.'
-                            : 'Starting quantity and low-stock limit will both be set to this amount.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppTheme.greyColor,
-                        ),
-                      ),
-
                       const SizedBox(height: 24),
 
                       // ── Item Photo ──────────────────────────────
@@ -233,62 +188,3 @@ class _SectionHeader extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────
 // Read-only ID field
 // ─────────────────────────────────────────────────────────────
-class _StepperField extends StatelessWidget {
-  const _StepperField({
-    required this.controller,
-    required this.onIncrement,
-    required this.onDecrement,
-  });
-
-  final TextEditingController controller;
-  final VoidCallback onIncrement;
-  final VoidCallback onDecrement;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        _StepperButton(icon: Icons.remove, onTap: onDecrement),
-        const SizedBox(width: 12),
-        Expanded(
-          child: CustomTextField(
-            controller: controller,
-            textAlign: TextAlign.center,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          ),
-        ),
-        const SizedBox(width: 12),
-        _StepperButton(icon: Icons.add, onTap: onIncrement),
-      ],
-    );
-  }
-}
-
-class _StepperButton extends StatelessWidget {
-  const _StepperButton({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 48,
-        height: 48,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppTheme.primaryColor.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: AppTheme.primaryColor.withValues(alpha: 0.45),
-            width: 1.2,
-          ),
-        ),
-        child: Icon(icon, size: 20, color: AppTheme.primaryColor),
-      ),
-    );
-  }
-}

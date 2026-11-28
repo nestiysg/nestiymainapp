@@ -25,17 +25,20 @@ class GroceryApi {
   /// Groups with their item and low-stock counts. [q] = name starts with;
   /// [byName] sorts A–Z (else newest first).
   Future<List<GroupModel>> groups({String q = '', bool byName = false, int offset = 0, int limit = 100}) async {
-    final r = await _api.get('grocery', 'groups', query: {
-      if (q.isNotEmpty) 'q': q,
-      if (byName) 'order': 'name',
-      'offset': '$offset',
-      'limit': '$limit',
-    });
+    final r = await _api.get(
+      'grocery',
+      'groups',
+      query: {if (q.isNotEmpty) 'q': q, if (byName) 'order': 'name', 'offset': '$offset', 'limit': '$limit'},
+    );
     return ((r['groups'] as List?) ?? const []).map((e) => GroupModel.fromJson((e as Map).cast<String, dynamic>())).toList();
   }
 
   Future<GroupModel> saveGroup({String? id, String? groupCode, required String name}) async {
-    final r = await _api.post('grocery', 'group_save', {if (id != null) 'id': id, if (groupCode != null) 'groupCode': groupCode, 'name': name});
+    final r = await _api.post('grocery', 'group_save', {
+      if (id != null) 'id': id,
+      if (groupCode != null) 'groupCode': groupCode,
+      'name': name,
+    });
     return GroupModel.fromJson((r['group'] as Map).cast<String, dynamic>());
   }
 
@@ -43,15 +46,26 @@ class GroceryApi {
   Future<void> deleteGroup(String id) => _api.post('grocery', 'group_delete', {'id': id});
 
   /// Items sorted by name. Without [groupId]: across all groups. [byCode] searches item codes.
-  Future<List<ItemModel>> items({String? groupId, String q = '', bool byCode = false, bool lowStockOnly = false, int offset = 0, int limit = 100}) async {
-    final r = await _api.get('grocery', 'items', query: {
-      if (groupId != null) 'groupId': groupId,
-      if (q.isNotEmpty) 'q': q,
-      if (q.isNotEmpty && byCode) 'field': 'code',
-      if (lowStockOnly) 'lowStock': '1',
-      'offset': '$offset',
-      'limit': '$limit',
-    });
+  Future<List<ItemModel>> items({
+    String? groupId,
+    String q = '',
+    bool byCode = false,
+    bool lowStockOnly = false,
+    int offset = 0,
+    int limit = 100,
+  }) async {
+    final r = await _api.get(
+      'grocery',
+      'items',
+      query: {
+        if (groupId != null) 'groupId': groupId,
+        if (q.isNotEmpty) 'q': q,
+        if (q.isNotEmpty && byCode) 'field': 'code',
+        if (lowStockOnly) 'lowStock': '1',
+        'offset': '$offset',
+        'limit': '$limit',
+      },
+    );
     return _items(r);
   }
 
@@ -121,6 +135,15 @@ class GroceryApi {
     return [for (final d in (r['days'] as List? ?? const [])) StockDay.fromJson((d as Map).cast<String, dynamic>())];
   }
 
+  /// Marks an item available or not. The app shows no quantities: available is the count at its
+  /// limit (at least 1), not available is 0. [canEdit]: an item with no limit gets limit 1, which
+  /// only the owner and admins may set.
+  Future<ItemModel> setAvailable(ItemModel item, bool available, {bool canEdit = true}) {
+    final fixLimit = item.lowStockLimit < 1 && canEdit;
+    final limit = item.lowStockLimit < 1 ? 1 : item.lowStockLimit;
+    return setStock(item.id, currentStock: available ? limit : 0, lowStockLimit: fixLimit ? 1 : null);
+  }
+
   /// Sets how many days the item usually lasts; null goes back to working it out from its restocks.
   Future<ItemModel> setUsageDays(String id, int? days) async {
     final r = await _api.post('grocery', 'item_usage', {'id': id, 'usageDays': days});
@@ -134,7 +157,9 @@ class GroceryApi {
   /// Adds the confirmed quantities to the stock (a restock for each item).
   Future<List<ItemModel>> applyReceipt(Map<String, int> quantities) async {
     final r = await _api.post('grocery', 'receipt_apply', {
-      'items': [for (final e in quantities.entries) {'id': e.key, 'quantity': e.value}],
+      'items': [
+        for (final e in quantities.entries) {'id': e.key, 'quantity': e.value},
+      ],
     });
     return _items(r);
   }
@@ -183,18 +208,58 @@ class ReceiptMatch {
   );
 }
 
+/// A receipt line that matches none of the family's items: it can be added as a new item.
+class ReceiptNewItem {
+  const ReceiptNewItem(this.text, this.name);
+
+  /// The line as printed, e.g. "MEIJI FRSH MLK 2L".
+  final String text;
+
+  /// A name for the new item: Gemini's everyday name (website v114), else the line tidied up.
+  final String name;
+
+  /// "MEIJI FRSH MLK 2L  5.95" → "Meiji Frsh Mlk 2L": no price, words capitalised.
+  static String tidy(String line) {
+    var t = line.replaceAll(RegExp(r'\s+[\$€£]?\d+[.,]\d{2}\s*[A-Z]?$'), '').trim();
+    t = t.replaceAll(RegExp(r'\s+'), ' ');
+    return t
+        .split(' ')
+        .map((w) => w.isEmpty || RegExp(r'\d').hasMatch(w) ? w : w[0].toUpperCase() + w.substring(1).toLowerCase())
+        .join(' ');
+  }
+}
+
 /// What a receipt scan found: the family's items on it, and the lines that match none.
 class ReceiptScan {
-  const ReceiptScan({this.store = '', this.matches = const [], this.unmatched = const []});
+  const ReceiptScan({this.store = '', this.matches = const [], this.unmatched = const [], this.newItems = const []});
   final String store;
   final List<ReceiptMatch> matches;
   final List<String> unmatched;
 
-  factory ReceiptScan.fromJson(Map<String, dynamic> j) => ReceiptScan(
-    store: (j['store'] as String?) ?? '',
-    matches: [for (final m in (j['matches'] as List? ?? const [])) ReceiptMatch.fromJson((m as Map).cast<String, dynamic>())],
-    unmatched: [for (final l in (j['unmatched'] as List? ?? const [])) '$l'],
-  );
+  /// The unmatched lines, each with a name to add it under.
+  final List<ReceiptNewItem> newItems;
+
+  factory ReceiptScan.fromJson(Map<String, dynamic> j) {
+    final unmatched = [for (final l in (j['unmatched'] as List? ?? const [])) '$l'];
+    final named = j['unmatchedItems'] is List
+        ? [
+            for (final u in (j['unmatchedItems'] as List).whereType<Map>())
+              ReceiptNewItem(
+                '${u['text'] ?? ''}',
+                ('${u['name'] ?? ''}').trim().isNotEmpty ? '${u['name']}'.trim() : ReceiptNewItem.tidy('${u['text'] ?? ''}'),
+              ),
+          ]
+        : [for (final l in unmatched) ReceiptNewItem(l, ReceiptNewItem.tidy(l))];
+    return ReceiptScan(
+      store: (j['store'] as String?) ?? '',
+      matches: [for (final m in (j['matches'] as List? ?? const [])) ReceiptMatch.fromJson((m as Map).cast<String, dynamic>())],
+      unmatched: unmatched,
+      newItems: [
+        for (final n in named)
+          if (n.name.length >= 2) n,
+      ],
+    );
+  }
 }
 
 /// One day of the stock graph: how many items were stocked (not low) of how many.

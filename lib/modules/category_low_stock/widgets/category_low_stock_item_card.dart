@@ -12,11 +12,6 @@ class CategoryLowStockItemCard extends StatelessWidget {
 
   const CategoryLowStockItemCard({super.key, required this.item});
 
-  // A running-out item with enough left today still needs a restock's worth.
-  int get needed => item.isLowStock
-      ? (item.lowStockLimit - item.currentStock).clamp(0, 999)
-      : CategoryLowStockController.shoppedQuantity(item) - item.currentStock;
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -24,13 +19,7 @@ class CategoryLowStockItemCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 4))],
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
@@ -48,89 +37,17 @@ class CategoryLowStockItemCard extends StatelessWidget {
                     children: [
                       Text(
                         (item.groupName ?? item.groupCode).toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.greyColor,
-                          letterSpacing: 0.5,
-                        ),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.greyColor, letterSpacing: 0.5),
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        item.name,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                      Text(item.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 2),
                       Text(
-                        'Stock: ${item.currentStock} / ${item.lowStockLimit} Limit',
+                        item.isAvailable ? 'Available, running out soon' : 'Not available',
                         style: TextStyle(
                           fontSize: 13,
-                          color: AppTheme.greyColor,
-                        ),
-                      ),
-                      if (item.isRunningOut && !item.isLowStock) ...[
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Icon(Icons.schedule_rounded, size: 14, color: AppTheme.warningAccent),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                'Running out soon',
-                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.warningAccent),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppTheme.white,
-                    border: Border.all(
-                      color: AppTheme.primaryColor.withValues(alpha: 0.18),
-                    ),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'NEEDED',
-                        style: TextStyle(
-                          fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.primaryColor,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                      Text.rich(
-                        TextSpan(
-                          text: '$needed',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.primaryColor,
-                          ),
-                          children: [
-                            TextSpan(
-                              text: ' ${item.unit.capitalizeFirst}',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.primaryColor,
-                              ),
-                            ),
-                          ],
+                          color: item.isAvailable ? AppTheme.warningAccent : AppTheme.accentColor,
                         ),
                       ),
                     ],
@@ -141,24 +58,15 @@ class CategoryLowStockItemCard extends StatelessWidget {
             const SizedBox(height: 14),
             Row(
               children: [
-                Expanded(
-                  child: _AskNestiyButton(
-                    onTap: () => FindInStoresSheet.show(context, item.name),
-                  ),
-                ),
+                Expanded(child: _AskNestiyButton(onTap: () => FindInStoresSheet.show(context, item.name))),
                 const SizedBox(width: 12),
                 Expanded(
                   child: CustomButton(
                     label: 'Shopped',
                     variant: ButtonVariant.secondary,
                     height: 46,
-                    prefixIcon: Icon(
-                      Icons.check_circle_outline_rounded,
-                      size: 18,
-                      color: AppTheme.primaryColor,
-                    ),
-                    onPressed: () => Get.find<CategoryLowStockController>()
-                        .markAsShopped(context: context, item: item),
+                    prefixIcon: Icon(Icons.check_circle_outline_rounded, size: 18, color: AppTheme.primaryColor),
+                    onPressed: () => Get.find<CategoryLowStockController>().markAsShopped(context: context, item: item),
                   ),
                 ),
               ],
@@ -187,6 +95,7 @@ class _AskNestiyButton extends StatelessWidget {
     );
   }
 }
+
 class _Thumbnail extends StatelessWidget {
   const _Thumbnail({required this.item});
 
@@ -204,12 +113,7 @@ class _Thumbnail extends StatelessWidget {
         height: _size,
         padding: const EdgeInsets.all(4),
         color: AppTheme.backgroundColor,
-        child: ItemPhoto(
-          url: item.listImageUrl,
-          viewUrl: item.viewImageUrl,
-          title: item.name,
-          placeholderIcon: Icons.inventory_2_outlined,
-        ),
+        child: ItemPhoto(url: item.listImageUrl, viewUrl: item.viewImageUrl, title: item.name, placeholderIcon: Icons.inventory_2_outlined),
       ),
     );
   }

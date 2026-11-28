@@ -23,7 +23,11 @@ character's images stay in `assets/nestiy/` (never delete a character's files) b
 
 Receipt scan and run-out reminders (website v113): `lib/modules/receipt/` sends a receipt photo to
 grocery.php `receipt_scan` (Gemini matches its lines to the items); the person checks the list and
-confirms before `receipt_apply` adds the quantities. Each item has `usageDays` (learnt from restocks,
+confirms before `receipt_apply` marks them available; lines matching nothing can be ticked
+and added as new items to a group the person picks (`item_save`). Items show only **Available /
+Not available** (owner's decision, Nov 2026; `AvailabilityToggle`, `GroceryApi.setAvailable`): the
+server's count and limit stay but the app never shows or asks for quantities. Eggi is one size
+everywhere (`NestiyImage.standardSize`; the 512 px webp files share one face size and position). Each item has `usageDays` (learnt from restocks,
 or set by owner/admins in `usage_sheet.dart`) and `isRunningOut`; running-out items are on the
 shopping list (`ItemModel.isNeeded`) and the server's daily job sends "Running out soon".
 The Dashboard shows the last 30 days of how much of the list was stocked (`stock_trend_chart.dart`,

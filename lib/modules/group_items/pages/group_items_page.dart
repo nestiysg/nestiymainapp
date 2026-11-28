@@ -3,11 +3,9 @@ import 'package:get/get.dart';
 
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../shared/widgets/custom_button.dart';
-import '../../../shared/widgets/custom_amount_adjust_dialog.dart';
 import '../../../shared/widgets/custom_textfield.dart';
 import '../../../theme/app_theme.dart';
 import '../controllers/group_items_controller.dart';
-import '../../items/models/item_model.dart';
 import '../widgets/group_item_card.dart';
 import '../widgets/group_items_empty_state.dart';
 import '../../../shared/widgets/nestiy.dart';
@@ -15,30 +13,6 @@ import '../../../shared/services/family_service.dart';
 
 class GroupItemsPage extends GetView<GroupItemsController> {
   const GroupItemsPage({super.key});
-
-  Future<void> _openAmountDialog({
-    required BuildContext context,
-    required ItemModel item,
-    required bool isQty,
-  }) async {
-    final fieldName = isQty ? 'Quantity' : 'Limit';
-    final currentValue = isQty ? item.currentStock : item.lowStockLimit;
-
-    final updatedValue = await CustomAmountAdjustDialog.show(
-      context: context,
-      title: 'Update $fieldName',
-      fieldName: fieldName,
-      initialValue: currentValue,
-    );
-
-    if (updatedValue == null || updatedValue == currentValue) return;
-
-    if (isQty) {
-      await controller.updateItemQuantity(item: item, newQty: updatedValue);
-    } else {
-      await controller.updateItemLimit(item: item, newLimit: updatedValue);
-    }
-  }
 
   Widget _buildLowStockAlert() {
     return Obx(() {
@@ -69,7 +43,7 @@ class GroupItemsPage extends GetView<GroupItemsController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Low Stock Alert',
+                      'To buy',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -78,7 +52,7 @@ class GroupItemsPage extends GetView<GroupItemsController> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '$count $itemText below the limit.',
+                      '$count $itemText not available or running out.',
                       style: TextStyle(
                         fontSize: 14,
                         color: AppTheme.warningAccent,
@@ -164,8 +138,8 @@ class GroupItemsPage extends GetView<GroupItemsController> {
               id: 'group_items',
               margin: EdgeInsets.fromLTRB(16, 0, 16, 12),
               message:
-                  'Tap an item to change its stock, or scan its QR code from the Scan tab. '
-                  'Swipe left to delete. Items at their limit show up in Alerts.',
+                  'Tap Available or Not available to switch it, or scan its QR code from the Scan tab. '
+                  'Swipe left to delete. Items that aren’t available go on your shopping list.',
             ),
             _buildLowStockAlert(),
 
@@ -186,9 +160,7 @@ class GroupItemsPage extends GetView<GroupItemsController> {
                     ),
                   ),
                   Text(
-                    controller.displayField == GroupItemCardField.limit
-                        ? 'LIMIT'
-                        : 'QTY',
+                    'STATUS',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 11,
@@ -288,36 +260,12 @@ class GroupItemsPage extends GetView<GroupItemsController> {
                         ),
                         child: Builder(
                           builder: (context) {
-                            final isQty =
-                                controller.displayField ==
-                                GroupItemCardField.quantity;
                             return GroupItemCard(
                               item: item,
                               hideCategoryChip: true,
-                              displayField: controller.displayField,
                               onUsageTap: () => controller.onUsageTap(item),
-                              onValueTap: () => _openAmountDialog(
-                                context: context,
-                                item: item,
-                                isQty: isQty,
-                              ),
-                              onIncrement: () => controller.updateItemLimit(
-                                item: item,
-                                newLimit: item.lowStockLimit + 1,
-                              ),
-                              onDecrement: () => controller.updateItemLimit(
-                                item: item,
-                                newLimit: item.lowStockLimit - 1,
-                              ),
-                              onReset: () => controller.updateItemQuantity(
-                                item: item,
-                                newQty: 0,
-                              ),
-                              onFillToLimit: () =>
-                                  controller.updateItemQuantity(
-                                    item: item,
-                                    newQty: item.lowStockLimit,
-                                  ),
+                              onAvailableChanged: (v) =>
+                                  controller.setAvailable(item, v),
                               onDetailsTap: () =>
                                   controller.onItemCardTap(item),
                             );

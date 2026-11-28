@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import '../../../routes/app_routes.dart';
 import '../../../shared/constants/app_constants.dart';
 import '../../../theme/app_theme.dart';
-import '../../group_items/widgets/group_item_card.dart';
 import '../controllers/groups_controller.dart';
 import '../models/group_model.dart';
 import 'stock_badge.dart';
@@ -18,10 +17,7 @@ class GroupCard extends StatelessWidget {
   bool get _hasLowStock => group.lowStockCount > 0;
 
   void _onTap() {
-    Get.toNamed(
-      Routes.groupItems(group.id, group.name),
-      arguments: {'displayField': GroupItemCardField.quantity},
-    );
+    Get.toNamed(Routes.groupItems(group.id, group.name));
   }
 
   @override

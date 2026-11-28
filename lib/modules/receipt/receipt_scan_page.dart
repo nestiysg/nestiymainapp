@@ -12,6 +12,8 @@ import '../../shared/widgets/custom_button.dart';
 import '../../shared/widgets/custom_snackbar.dart';
 import '../../shared/widgets/nestiy.dart';
 import '../../theme/app_theme.dart';
+import '../groups/models/group_model.dart';
+import '../membership/membership_notice.dart';
 
 /// After shopping: a photo of the receipt, Eggi (Gemini on nestiy.com) finds the family's items on
 /// it, the person checks the list and the quantities, and only after they confirm is the stock
@@ -34,8 +36,23 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
   _Step _step = _Step.start;
   String? _error;
   ReceiptScan? _scan;
+
+  /// Found items ticked to mark available (restocked).
   final _picked = <String>{};
-  final _qty = <String, int>{};
+
+  /// Receipt lines ticked to add as new items: index → the group to add to, and the name.
+  final _adding = <int, String>{};
+  final _newNames = <int, TextEditingController>{};
+  List<GroupModel> _groups = const [];
+  String? _lastGroup;
+
+  @override
+  void dispose() {
+    for (final c in _newNames.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
 
   Future<File?> _pick(ImageSource source) async {
     if (widget.picker != null) return widget.picker!(source);
@@ -61,14 +78,26 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
     });
     try {
       final scan = await _api.scanReceipt(photo);
+      // the groups new items can go in (only needed when some lines match nothing)
+      var groups = const <GroupModel>[];
+      if (scan.newItems.isNotEmpty) {
+        try {
+          groups = await _api.groups(byName: true);
+        } catch (_) {}
+      }
+      for (final c in _newNames.values) {
+        c.dispose();
+      }
       setState(() {
         _scan = scan;
+        _groups = groups;
         _picked
           ..clear()
           ..addAll(scan.matches.map((m) => m.itemId));
-        _qty
+        _adding.clear();
+        _newNames
           ..clear()
-          ..addEntries(scan.matches.map((m) => MapEntry(m.itemId, m.quantity)));
+          ..addAll({for (var i = 0; i < scan.newItems.length; i++) i: TextEditingController(text: scan.newItems[i].name)});
         _step = _Step.review;
       });
     } on ApiException catch (e) {
@@ -79,12 +108,91 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
     }
   }
 
+  /// Ticking a line to add it asks which group it goes in (the last one chosen is offered first).
+  Future<void> _toggleNew(int i, bool on) async {
+    if (!on) {
+      setState(() => _adding.remove(i));
+      return;
+    }
+    if (_groups.isEmpty) {
+      customSnackBar(text: 'Make a grocery group first, then add items to it.', type: SnackBarType.error);
+      return;
+    }
+    final group = await _chooseGroup(_newNames[i]!.text.trim(), _adding[i] ?? _lastGroup);
+    if (group == null) return;
+    setState(() {
+      _adding[i] = group;
+      _lastGroup = group;
+    });
+  }
+
+  Future<String?> _chooseGroup(String name, String? current) => Get.bottomSheet<String>(
+    SafeArea(
+      child: Material(
+        color: AppTheme.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Add “$name” to which group?',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppTheme.textColor),
+              ),
+              const SizedBox(height: 12),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.5),
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final g in _groups)
+                      ListTile(
+                        key: ValueKey('receipt-group-${g.id}'),
+                        title: Text(
+                          g.name,
+                          style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textColor),
+                        ),
+                        leading: Icon(
+                          g.id == current ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                          color: g.id == current ? AppTheme.primaryColor : AppTheme.greyTint1,
+                        ),
+                        onTap: () => Get.back(result: g.id),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+    isScrollControlled: true,
+  );
+
+  String _groupName(String id) => _groups.firstWhereOrNull((g) => g.id == id)?.name ?? '';
+
+  /// Enough to make the item available again (the counts stay hidden), and at least one, so an
+  /// item that was still available counts as restocked.
+  static int _bought(ReceiptMatch m) {
+    final limit = m.lowStockLimit < 1 ? 1 : m.lowStockLimit;
+    final missing = limit - m.currentStock;
+    return missing > 1 ? missing : 1;
+  }
+
   Future<void> _confirmAndSave() async {
     final n = _picked.length;
+    final m = _adding.length;
+    final parts = [
+      if (n > 0) 'mark $n ${n == 1 ? 'item' : 'items'} as available',
+      if (m > 0) 'add $m new ${m == 1 ? 'item' : 'items'} to your list',
+    ];
     final ok = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text('Update your stock?'),
-        content: Text('Eggi will add what you bought to $n ${n == 1 ? 'item' : 'items'}.'),
+        title: const Text('Update your list?'),
+        content: Text('Eggi will ${parts.join(' and ')}.'),
         actions: [
           TextButton(onPressed: () => Get.back(result: false), child: const Text('Not yet')),
           TextButton(onPressed: () => Get.back(result: true), child: const Text('Update')),
@@ -93,14 +201,30 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
     );
     if (ok != true) return;
     setState(() => _step = _Step.saving);
+    var added = 0;
     try {
-      await _api.applyReceipt({for (final id in _picked) id: _qty[id] ?? 1});
+      // bought again: one more of each (the app shows no counts, so it just becomes available)
+      if (n > 0) {
+        await _api.applyReceipt({
+          for (final m in _scan!.matches)
+            if (_picked.contains(m.itemId)) m.itemId: _bought(m),
+        });
+      }
+      for (final e in _adding.entries.toList()) {
+        await _api.saveItem(groupId: e.value, name: _newNames[e.key]!.text.trim(), unit: 'pcs', lowStockLimit: 1, currentStock: 1);
+        added++;
+        _adding.remove(e.key);
+      }
       Get.find<DataChangeService>().notifyDataChanged();
       Get.back(result: true);
-      customSnackBar(text: 'Stock updated for $n ${n == 1 ? 'item' : 'items'}.');
+      customSnackBar(text: '${[if (n > 0) '$n marked available', if (added > 0) '$added added to your list'].join(', ')}.');
     } on ApiException catch (e) {
-      setState(() => _step = _Step.review);
-      customSnackBar(text: e.message, type: SnackBarType.error);
+      if (n > 0 || added > 0) Get.find<DataChangeService>().notifyDataChanged();
+      setState(() {
+        _step = _Step.review;
+        if (n > 0) _picked.clear(); // already done
+      });
+      if (!showIfLimitReached(e)) customSnackBar(text: e.message, type: SnackBarType.error);
     }
   }
 
@@ -129,7 +253,7 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
   Widget _start() => ListView(
     padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
     children: [
-      const Center(child: NestiyImage(NestiyPose.pointing, size: 130, float: true)),
+      const Center(child: NestiyImage(NestiyPose.pointing, float: true)),
       const SizedBox(height: 8),
       Text(
         'Back from shopping?',
@@ -177,20 +301,25 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
   Widget _review() {
     final scan = _scan!;
     final saving = _step == _Step.saving;
-    if (scan.matches.isEmpty) {
+    if (scan.matches.isEmpty && scan.newItems.isEmpty) {
       return Center(
         child: NestiyMessage(
           pose: NestiyPose.oops,
-          title: 'None of your items are on this receipt',
-          message: scan.unmatched.isEmpty
-              ? 'Eggi couldn’t read it. Try another photo, flat and in good light.'
-              : 'Eggi read ${scan.unmatched.length} ${scan.unmatched.length == 1 ? 'line' : 'lines'}, but they don’t match your items.',
+          title: 'Eggi couldn’t read this receipt',
+          message: 'Try another photo, flat and in good light.',
           actionLabel: 'Try another photo',
           onAction: () => setState(() => _step = _Step.start),
         ),
       );
     }
-    final n = _picked.length;
+    final total = _picked.length + _adding.length;
+    final label = StringBuffer();
+    if (scan.matches.isNotEmpty) {
+      label.write('Found ${scan.matches.length} of your items${scan.store.isNotEmpty ? ' from ${scan.store}' : ''}. ');
+      label.write('Untick anything that’s wrong.');
+    } else {
+      label.write('None of these are in your list yet. Tick the ones to add.');
+    }
     return Column(
       children: [
         Expanded(
@@ -199,41 +328,23 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
             children: [
               Row(
                 children: [
-                  const NestiyImage(NestiyPose.celebrate, size: 64),
+                  const NestiyImage(NestiyPose.celebrate),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      'Found ${scan.matches.length} of your items${scan.store.isNotEmpty ? ' from ${scan.store}' : ''}. '
-                      'Untick anything that’s wrong and check the amounts.',
-                      style: TextStyle(fontSize: 14, height: 1.4, color: AppTheme.textColor),
-                    ),
+                    child: Text(label.toString(), style: TextStyle(fontSize: 14, height: 1.4, color: AppTheme.textColor)),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               for (final m in scan.matches) _matchTile(m, saving),
-              if (scan.unmatched.isNotEmpty) ...[
+              if (scan.newItems.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Theme(
-                  data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-                  child: ExpansionTile(
-                    tilePadding: const EdgeInsets.symmetric(horizontal: 4),
-                    title: Text(
-                      'Not in your list (${scan.unmatched.length})',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.greyColor),
-                    ),
-                    children: [
-                      for (final l in scan.unmatched)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(4, 2, 4, 2),
-                            child: Text(l, style: TextStyle(fontSize: 13, color: AppTheme.greyColor)),
-                          ),
-                        ),
-                    ],
-                  ),
+                _sectionTitle('NOT IN YOUR LIST (${scan.newItems.length})'),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+                  child: Text('Tick an item to add it, and choose its group.', style: TextStyle(fontSize: 12.5, color: AppTheme.greyColor)),
                 ),
+                for (var i = 0; i < scan.newItems.length; i++) _newTile(i, scan.newItems[i], saving),
               ],
             ],
           ),
@@ -242,9 +353,9 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
           child: CustomButton(
             key: const ValueKey('receipt-update'),
-            label: n == 0 ? 'Choose items to update' : 'Update $n ${n == 1 ? 'item' : 'items'}',
+            label: total == 0 ? 'Choose items to update' : 'Update $total ${total == 1 ? 'item' : 'items'}',
             isLoading: saving,
-            isDisabled: n == 0 || saving,
+            isDisabled: total == 0 || saving,
             onPressed: _confirmAndSave,
           ),
         ),
@@ -252,18 +363,28 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
     );
   }
 
+  Widget _sectionTitle(String t) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
+    child: Text(
+      t,
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 0.5, color: AppTheme.greyColor),
+    ),
+  );
+
+  BoxDecoration _tileBox(bool on) => BoxDecoration(
+    color: AppTheme.white,
+    borderRadius: BorderRadius.circular(16),
+    border: Border.all(color: on ? AppTheme.primaryColor.withValues(alpha: 0.45) : AppTheme.dividerColor),
+  );
+
   Widget _matchTile(ReceiptMatch m, bool saving) {
     final on = _picked.contains(m.itemId);
-    final q = _qty[m.itemId] ?? m.quantity;
     final muted = TextStyle(fontSize: 12, color: AppTheme.greyColor);
+    final wasAvailable = m.currentStock >= (m.lowStockLimit < 1 ? 1 : m.lowStockLimit);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(4, 8, 12, 8),
-      decoration: BoxDecoration(
-        color: AppTheme.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: on ? AppTheme.primaryColor.withValues(alpha: 0.45) : AppTheme.dividerColor),
-      ),
+      decoration: _tileBox(on),
       child: Row(
         children: [
           Checkbox(
@@ -285,49 +406,72 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
                   Text('On the receipt: ${m.lines.join(', ')}', style: muted, maxLines: 2, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 2),
                 Text(
-                  'Stock ${m.currentStock} → ${on ? m.currentStock + q : m.currentStock} ${m.unit}',
+                  wasAvailable ? 'Available, restocked' : (on ? 'Not available → Available' : 'Not available'),
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: on ? AppTheme.greenText : AppTheme.greyColor),
                 ),
               ],
             ),
           ),
-          _QtyStepper(value: q, enabled: on && !saving, onChanged: (v) => setState(() => _qty[m.itemId] = v)),
         ],
       ),
     );
   }
-}
 
-class _QtyStepper extends StatelessWidget {
-  const _QtyStepper({required this.value, required this.enabled, required this.onChanged});
-  final int value;
-  final bool enabled;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget btn(IconData icon, VoidCallback? onTap) => InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: Icon(icon, size: 18, color: onTap == null ? AppTheme.greyTint1 : AppTheme.primaryColor),
-      ),
-    );
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        btn(Icons.remove, enabled && value > 1 ? () => onChanged(value - 1) : null),
-        SizedBox(
-          width: 30,
-          child: Text(
-            '+$value',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: enabled ? AppTheme.textColor : AppTheme.greyTint1),
+  Widget _newTile(int i, ReceiptNewItem n, bool saving) {
+    final group = _adding[i];
+    final on = group != null;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(4, 8, 12, 8),
+      decoration: _tileBox(on),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Checkbox(
+            key: ValueKey('receipt-new-$i'),
+            value: on,
+            activeColor: AppTheme.primaryColor,
+            onChanged: saving ? null : (v) => _toggleNew(i, v == true),
           ),
-        ),
-        btn(Icons.add, enabled && value < 999 ? () => onChanged(value + 1) : null),
-      ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  key: ValueKey('receipt-new-name-$i'),
+                  controller: _newNames[i],
+                  enabled: !saving,
+                  maxLength: 20,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textColor),
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    counterText: '',
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(vertical: 6),
+                  ),
+                ),
+                Text(
+                  'On the receipt: ${n.text}',
+                  style: TextStyle(fontSize: 12, color: AppTheme.greyColor),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (on)
+                  InkWell(
+                    onTap: saving ? null : () => _toggleNew(i, true),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        'Add to ${_groupName(group)} · change',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.greenText),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -22,13 +22,13 @@ FONT = ROOT / "assets" / "fonts"
 SHOTS = {
     "01-dashboard": ("Know what's\nrunning low", "Your home's stock at a glance", "hello"),
     "02-groups": ("Groceries,\nneatly grouped", "Fridge, pantry, bathroom and more", "pointing"),
-    "03-group": ("Update stock\nin a tap", "Plus and minus, low items in red", "working"),
-    "04-shopping-list": ("Your shopping\nlist, ready", "Everything below its limit, by group", "idea"),
+    "03-group": ("Available\nor not?", "One tap, and it's on your list", "working"),
+    "04-shopping-list": ("Your shopping\nlist, ready", "Everything you need, by group", "idea"),
     "05-ask-nestiy": ("Cheapest\nshop first", "Ask Nestiy compares shop prices near you", "thinking"),
     "06-family": ("Shop together\nas a family", "Invite family as admins or members", "celebrate"),
-    "07-add-item": ("Add items\nin seconds", "Name, unit, limit and a photo", "talking"),
+    "07-add-item": ("Add items\nin seconds", "A name, a group and a photo", "talking"),
     "08-dark": ("Light and\ndark themes", "Easy on the eyes, day or night", "sleeping"),
-    "09-receipt": ("Scan the\nreceipt", "Eggi updates your stock after you shop", "wink"),
+    "09-receipt": ("Scan the\nreceipt", "Eggi marks what you bought", "wink"),
 }
 
 DEVICES = {

@@ -27,8 +27,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
     _Slide(
       NestiyPose.pointing,
       'Keep track of groceries',
-      'Make groups like Fridge or Pantry and add your items. Give each one a low-stock limit, and I’ll '
-          'make your shopping list when things run low.',
+      'Make groups like Fridge or Pantry and add your items. Mark what’s not available, and I’ll '
+          'make your shopping list.',
     ),
     _Slide(
       NestiyPose.idea,
@@ -112,7 +112,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            NestiyImage(slide.pose, size: 220, float: true),
+                            NestiyImage(slide.pose, float: true),
                             const SizedBox(height: 28),
                             Text(
                               slide.title,

@@ -49,7 +49,7 @@ class LoginPage extends GetView<LoginController> {
               children: [
                 SvgPicture.asset('assets/images/logo.svg', height: 64),
                 const SizedBox(width: 8),
-                const NestiyImage(NestiyPose.hello, size: 76, float: true),
+                const NestiyImage(NestiyPose.hello, float: true),
               ],
             ),
             const SizedBox(height: 24),

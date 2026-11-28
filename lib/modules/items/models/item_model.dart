@@ -64,11 +64,7 @@ class ItemModel {
     required this.updatedAt,
   });
 
-  ItemModel copyWith({
-    String? groupName,
-    String? category,
-    int? currentStock,
-  }) => ItemModel(
+  ItemModel copyWith({String? groupName, String? category, int? currentStock}) => ItemModel(
     lastFilledAt: lastFilledAt,
     usageDays: usageDays,
     usageDaysEstimated: usageDaysEstimated,
@@ -101,8 +97,12 @@ class ItemModel {
   String? get listImageUrl => thumbUrl ?? imageUrl;
   String? get viewImageUrl => largeUrl ?? imageUrl;
 
-  /// On the shopping list: low on stock, or running out by how long it usually lasts.
-  bool get isNeeded => isLowStock || isRunningOut;
+  /// On the shopping list: not available, or running out by how long it usually lasts.
+  bool get isNeeded => !isAvailable || isRunningOut;
+
+  /// Items are just available or not (owner, Nov 2026): no quantities in the app. The server
+  /// still keeps a count and a limit; "available" is the count at or above the limit (and above 0).
+  bool get isAvailable => !isLowStock && currentStock > 0;
 
   /// From the nestiy.com API (grocery.php). [imageUrl] is a full address;
   /// load it with the sign-in token (ApiClient.photoHeaders).

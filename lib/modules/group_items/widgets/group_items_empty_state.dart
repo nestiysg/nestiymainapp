@@ -28,7 +28,7 @@ class GroupItemsEmptyState extends StatelessWidget {
         : const NestiyMessage(
             pose: NestiyPose.sleeping,
             title: 'No items yet',
-            message: 'Tap + to add an item. Set a low-stock limit and I’ll remind you when it runs low.',
+            message: 'Tap + to add an item. Mark it Not available when it runs out, and it goes on your shopping list.',
           );
   }
 }

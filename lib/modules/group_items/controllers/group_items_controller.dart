@@ -7,7 +7,6 @@ import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../items/models/item_model.dart';
 import '../../items/widgets/usage_sheet.dart';
-import '../widgets/group_item_card.dart';
 import '../../../shared/services/family_service.dart';
 
 enum _SearchField { name, code }
@@ -36,7 +35,6 @@ class GroupItemsController extends GetxController {
   // ── Route parameters ─────────────────────────────────────────
   late String groupId;
   late String groupName;
-  GroupItemCardField displayField = GroupItemCardField.quantity;
 
   @override
   void onInit() {
@@ -44,13 +42,6 @@ class GroupItemsController extends GetxController {
     groupId = Get.parameters['groupId'] ?? '';
     // Decode the group name in case it was URL encoded (e.g., spaces become %20)
     groupName = Uri.decodeComponent(Get.parameters['groupName'] ?? 'Group');
-
-    final args = Get.arguments;
-    if (args is Map && args['displayField'] is GroupItemCardField) {
-      displayField = args['displayField'] as GroupItemCardField;
-    }
-    // Family members can change quantities, not low-stock limits.
-    if (!Get.find<FamilyService>().canEdit) displayField = GroupItemCardField.quantity;
 
     if (groupId.isEmpty) {
       customSnackBar(text: 'This group could not be opened.', type: SnackBarType.error);
@@ -126,10 +117,7 @@ class GroupItemsController extends GetxController {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return _SearchField.name;
 
-    final looksLikeCode =
-        trimmed.startsWith('#') ||
-        trimmed.toUpperCase().startsWith('ITEM-') ||
-        trimmed.contains('-');
+    final looksLikeCode = trimmed.startsWith('#') || trimmed.toUpperCase().startsWith('ITEM-') || trimmed.contains('-');
 
     return looksLikeCode ? _SearchField.code : _SearchField.name;
   }
@@ -166,59 +154,19 @@ class GroupItemsController extends GetxController {
     try {
       lowStockItems.assignAll(await _api.items(groupId: groupId, lowStockOnly: true));
     } catch (e) {
-      customSnackBar(
-        text: 'Failed to load low stock items.',
-        type: SnackBarType.error,
-      );
+      customSnackBar(text: 'Failed to load low stock items.', type: SnackBarType.error);
     }
   }
 
-  Future<void> updateItemQuantity({
-    required ItemModel item,
-    required int newQty,
-  }) async {
-    await _updateItemAmounts(item: item, currentStock: newQty);
-  }
-
-  Future<void> updateItemLimit({
-    required ItemModel item,
-    required int newLimit,
-  }) async {
-    await _updateItemAmounts(item: item, lowStockLimit: newLimit);
-  }
-
-  Future<void> _updateItemAmounts({
-    required ItemModel item,
-    int? currentStock,
-    int? lowStockLimit,
-  }) async {
-    final nextQty = currentStock ?? item.currentStock;
-    final nextLimit = lowStockLimit ?? item.lowStockLimit;
-
-    if (nextQty < 0 || nextLimit < 0) {
-      customSnackBar(
-        text: 'Amount cannot be negative',
-        type: SnackBarType.error,
-      );
-      return;
-    }
-
-
+  /// Available or not (the only stock state in the app). nestiy.com may then send "Running low".
+  Future<void> setAvailable(ItemModel item, bool available) async {
     try {
-      // nestiy.com works out "low on stock" and may send a "Running low" notification.
-      final saved = await _api.setStock(item.id, currentStock: nextQty, lowStockLimit: nextLimit);
-
+      final saved = await _api.setAvailable(item, available, canEdit: Get.find<FamilyService>().canEdit);
       replaceItem(saved);
-
       await fetchLowStockCount();
-
-      // Notify listeners that data has changed
       Get.find<DataChangeService>().notifyDataChanged();
     } catch (_) {
-      customSnackBar(
-        text: 'Failed to update item. Please try again.',
-        type: SnackBarType.error,
-      );
+      customSnackBar(text: 'Failed to update item. Please try again.', type: SnackBarType.error);
     }
   }
 
@@ -256,10 +204,7 @@ class GroupItemsController extends GetxController {
   }
 
   void onAddItemTap() {
-    Get.toNamed(
-      Routes.ADD_ITEM,
-      arguments: {'groupId': groupId, 'groupName': groupName},
-    )?.then((result) {
+    Get.toNamed(Routes.ADD_ITEM, arguments: {'groupId': groupId, 'groupName': groupName})?.then((result) {
       if (result == true) {
         fetchItems(refresh: true);
       }
@@ -270,10 +215,7 @@ class GroupItemsController extends GetxController {
     try {
       await _api.deleteItem(item.id);
       items.removeWhere((i) => i.id == item.id);
-      customSnackBar(
-        text: 'Item deleted successfully.',
-        type: SnackBarType.success,
-      );
+      customSnackBar(text: 'Item deleted successfully.', type: SnackBarType.success);
       await fetchLowStockCount();
     } catch (e) {
       customSnackBar(text: 'Failed to delete item.', type: SnackBarType.error);

@@ -83,7 +83,7 @@ class _UsageSheetState extends State<_UsageSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Center(child: NestiyImage(NestiyPose.working, size: 90)),
+            const Center(child: NestiyImage(NestiyPose.working)),
             const SizedBox(height: 6),
             Text(
               'How long does ${item.name} last?',

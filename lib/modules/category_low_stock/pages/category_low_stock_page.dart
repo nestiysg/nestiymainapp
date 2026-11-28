@@ -81,15 +81,13 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
                       );
                     }
                     final item = items[index - 1];
-                    final needed = (item.lowStockLimit - item.currentStock)
-                        .clamp(0, 999);
                     return ListTile(
                       title: Text(
                         item.name,
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       trailing: Text(
-                        'Needed: $needed',
+                        item.isAvailable ? 'Running out' : 'To buy',
                         style: const TextStyle(
                           color: AppTheme.primaryColor,
                           fontWeight: FontWeight.bold,
@@ -299,10 +297,6 @@ class ExportShoppingListPreview extends StatelessWidget {
             ),
             ...items.asMap().entries.map((entry) {
               final item = entry.value;
-              final needed = (item.lowStockLimit - item.currentStock).clamp(
-                0,
-                999,
-              );
               final imageUrl = item.listImageUrl as String?;
               return Column(
                 children: [
@@ -322,7 +316,7 @@ class ExportShoppingListPreview extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          'Needed: $needed',
+                          item.isAvailable ? 'Running out' : 'To buy',
                           style: const TextStyle(
                             color: AppTheme.primaryColor,
                             fontWeight: FontWeight.bold,

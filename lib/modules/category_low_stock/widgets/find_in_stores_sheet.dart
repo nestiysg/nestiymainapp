@@ -24,6 +24,7 @@ class _ProductListing {
   final String price;
   final String? currency;
   final String? sourceUrl;
+
   /// The price as a number (from the server), used to sort cheapest first.
   final double? priceValue;
 
@@ -34,8 +35,7 @@ class _ProductListing {
   String get displayPrice {
     final trimmedCurrency = currency?.trim() ?? '';
     final trimmedPrice = price.trim();
-    if (trimmedCurrency.isEmpty ||
-        trimmedPrice.toUpperCase().contains(trimmedCurrency.toUpperCase())) {
+    if (trimmedCurrency.isEmpty || trimmedPrice.toUpperCase().contains(trimmedCurrency.toUpperCase())) {
       return trimmedPrice;
     }
     return '$trimmedCurrency $trimmedPrice';
@@ -47,7 +47,8 @@ class _ProductListing {
     price: map['price'] as String? ?? '',
     currency: map['currency'] as String?,
     sourceUrl: map['sourceUrl'] as String?,
-    priceValue: (map['priceValue'] as num?)?.toDouble() ??
+    priceValue:
+        (map['priceValue'] as num?)?.toDouble() ??
         double.tryParse(RegExp(r'\d+(\.\d+)?').firstMatch((map['price'] as String? ?? '').replaceAll(',', ''))?.group(0) ?? ''),
   );
 }
@@ -58,10 +59,8 @@ class _Source {
   final String title;
   final String uri;
 
-  factory _Source.fromMap(Map<String, dynamic> map) => _Source(
-    title: map['title'] as String? ?? map['uri'] as String? ?? 'Source',
-    uri: map['uri'] as String? ?? '',
-  );
+  factory _Source.fromMap(Map<String, dynamic> map) =>
+      _Source(title: map['title'] as String? ?? map['uri'] as String? ?? 'Source', uri: map['uri'] as String? ?? '');
 }
 
 /// Bottom sheet for the "Find in Stores" action — asks nestiy.com's
@@ -141,7 +140,6 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
     return 'Prices found ${hours == 1 ? '1 hour' : '$hours hours'} ago';
   }
 
-
   @override
   void initState() {
     super.initState();
@@ -151,20 +149,14 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
   Future<void> _search() async {
     try {
       final data = await GroceryApi().findInStores(widget.itemName);
-      final items = (data['items'] as List? ?? [])
-          .map((e) => _ProductListing.fromMap(Map<String, dynamic>.from(e)))
-          .toList();
-      final sources = (data['sources'] as List? ?? [])
-          .map((e) => _Source.fromMap(Map<String, dynamic>.from(e)))
-          .toList();
+      final items = (data['items'] as List? ?? []).map((e) => _ProductListing.fromMap(Map<String, dynamic>.from(e))).toList();
+      final sources = (data['sources'] as List? ?? []).map((e) => _Source.fromMap(Map<String, dynamic>.from(e))).toList();
 
       if (!mounted) return;
       setState(() {
         _items = items;
         _sources = sources;
-        _searchedAt = data['searchedAt'] is num
-            ? DateTime.fromMillisecondsSinceEpoch((data['searchedAt'] as num).toInt())
-            : DateTime.now();
+        _searchedAt = data['searchedAt'] is num ? DateTime.fromMillisecondsSinceEpoch((data['searchedAt'] as num).toInt()) : DateTime.now();
         _isLoading = false;
       });
     } on ApiException catch (e) {
@@ -216,10 +208,7 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
               Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(
-                  color: AppTheme.dividerColor,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+                decoration: BoxDecoration(color: AppTheme.dividerColor, borderRadius: BorderRadius.circular(2)),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
@@ -229,13 +218,9 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
                       child: Row(
                         children: [
                           if (!_isLoading && _items.isNotEmpty)
-                            const NestiyImage(NestiyPose.talking, size: 52)
+                            const NestiyImage(NestiyPose.talking)
                           else
-                            Icon(
-                              Icons.auto_awesome_rounded,
-                              size: 28,
-                              color: Color(0xFFD4A017),
-                            ),
+                            Icon(Icons.auto_awesome_rounded, size: 28, color: Color(0xFFD4A017)),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
@@ -243,30 +228,17 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
                               children: [
                                 Text(
                                   'Ask Nestiy',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppTheme.textColor,
-                                  ),
+                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppTheme.textColor),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
-                                  widget.itemName,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: AppTheme.greyColor,
-                                  ),
-                                ),
+                                Text(widget.itemName, style: TextStyle(fontSize: 13, color: AppTheme.greyColor)),
                               ],
                             ),
                           ),
                         ],
                       ),
                     ),
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
+                    IconButton(onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded)),
                   ],
                 ),
               ),
@@ -283,7 +255,6 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
     if (_isLoading) {
       return const NestiyMessage(
         pose: NestiyPose.flying,
-        size: 120,
         title: 'Looking for the best deals…',
         message: 'I’m checking shops near you. This usually takes a few seconds.',
         loading: true,
@@ -334,10 +305,7 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
       return ListView(
         controller: scrollController,
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-        children: [
-          for (final source in _sources)
-            _SourceTile(source: source, onTap: () => _openLink(source.uri)),
-        ],
+        children: [for (final source in _sources) _SourceTile(source: source, onTap: () => _openLink(source.uri))],
       );
     }
 
@@ -350,10 +318,7 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
               Icon(Icons.arrow_upward_rounded, size: 14, color: AppTheme.greyColor),
               const SizedBox(width: 4),
               Expanded(
-                child: Text(
-                  ['Cheapest first', ?_searchedAgo].join(' · '),
-                  style: TextStyle(fontSize: 12, color: AppTheme.greyColor),
-                ),
+                child: Text(['Cheapest first', ?_searchedAgo].join(' · '), style: TextStyle(fontSize: 12, color: AppTheme.greyColor)),
               ),
             ],
           ),
@@ -362,13 +327,7 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
           child: ListView(
             controller: scrollController,
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-            children: [
-              for (final item in _displayedItems)
-                _ListingTile(
-                  item: item,
-                  onTap: () => _openLink(_shopUrl(item)),
-                ),
-            ],
+            children: [for (final item in _displayedItems) _ListingTile(item: item, onTap: () => _openLink(_shopUrl(item)))],
           ),
         ),
       ],
@@ -382,14 +341,7 @@ class _FindInStoresSheetState extends State<FindInStoresSheet> {
     String? actionLabel,
     VoidCallback? onAction,
   }) {
-    return NestiyMessage(
-      pose: pose,
-      size: 120,
-      title: title,
-      message: message,
-      actionLabel: actionLabel,
-      onAction: onAction,
-    );
+    return NestiyMessage(pose: pose, title: title, message: message, actionLabel: actionLabel, onAction: onAction);
   }
 }
 
@@ -478,18 +430,10 @@ class _SourceTile extends StatelessWidget {
                 source.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.primaryColor,
-                ),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.primaryColor),
               ),
             ),
-            Icon(
-              Icons.open_in_new_rounded,
-              size: 14,
-              color: AppTheme.greyTint1,
-            ),
+            Icon(Icons.open_in_new_rounded, size: 14, color: AppTheme.greyTint1),
           ],
         ),
       ),

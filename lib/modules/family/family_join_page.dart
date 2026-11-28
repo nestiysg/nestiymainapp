@@ -111,7 +111,6 @@ class _FamilyJoinPageState extends State<FamilyJoinPage> {
           children: [
             NestiyImage(
               invite == null ? NestiyPose.pointing : NestiyPose.celebrate,
-              size: 130,
               float: true,
             ),
             const SizedBox(height: 12),

@@ -121,7 +121,7 @@ class _GroceryEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const NestiyImage(NestiyPose.sleeping, size: 84),
+          const NestiyImage(NestiyPose.sleeping),
           const SizedBox(height: 10),
           Text(
             'No grocery items yet',
@@ -186,7 +186,7 @@ class _NestiyGreeting extends GetView<DashboardController> {
             padding: const EdgeInsets.fromLTRB(4, 6, 16, 6),
             child: Row(
               children: [
-                NestiyImage(pose, size: 76, float: true),
+                NestiyImage(pose, float: true),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Column(

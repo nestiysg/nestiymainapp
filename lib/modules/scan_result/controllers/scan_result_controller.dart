@@ -5,6 +5,7 @@ import '../../../api/grocery_api.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../items/models/item_model.dart';
+import '../../../shared/services/family_service.dart';
 
 class ScanResultController extends GetxController {
   final _api = GroceryApi();
@@ -77,26 +78,18 @@ class ScanResultController extends GetxController {
     return null;
   }
 
-  Future<void> updateQuantity(int newQuantity) async {
+  /// Available or not (the only stock state in the app).
+  Future<void> setAvailable(bool available) async {
     if (!hasScannedItem) return;
-
     isLoading.value = true;
     try {
-      final saved = await _api.setStock(scannedItem.id, currentStock: newQuantity);
+      final saved = await _api.setAvailable(scannedItem, available, canEdit: Get.find<FamilyService>().canEdit);
       scannedItem = saved.copyWith(groupName: scannedItem.groupName);
       update();
-      customSnackBar(
-        text: 'Quantity updated successfully',
-        type: SnackBarType.success,
-      );
-
-      // Notify listeners that data has changed
+      customSnackBar(text: available ? '${scannedItem.name} is available.' : '${scannedItem.name} is on your shopping list.');
       Get.find<DataChangeService>().notifyDataChanged();
-    } catch (e) {
-      customSnackBar(
-        text: 'Failed to update quantity',
-        type: SnackBarType.error,
-      );
+    } catch (_) {
+      customSnackBar(text: 'Failed to update the item.', type: SnackBarType.error);
     } finally {
       isLoading.value = false;
     }

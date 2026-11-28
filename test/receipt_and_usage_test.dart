@@ -1,5 +1,5 @@
-// Receipt scan: nothing changes until the person confirms, and only the ticked items with their
-// amounts are sent. How long items last: shown, and changed only by those who may.
+// Receipt scan: nothing changes until the person confirms; only the ticked items are marked
+// available, and lines not in the list are added only when ticked, to the group the person picks. How long items last: shown, and changed only by those who may.
 
 import 'dart:convert';
 import 'dart:io';
@@ -84,7 +84,22 @@ Future<http.Response> _server(http.Request req) async {
             'lines': ['EGGS 10S'],
           },
         ],
-        'unmatched': ['BANANAS'],
+        'unmatched': ['BANANAS 1.20'],
+      });
+    case 'groups':
+      return json({
+        'ok': true,
+        'groups': [
+          {'id': 'g1', 'name': 'Fridge'},
+          {'id': 'g2', 'name': 'Pantry'},
+        ],
+      });
+    case 'item_save':
+      final b = jsonDecode(req.body) as Map;
+      _posted.add((action!, b));
+      return json({
+        'ok': true,
+        'item': {..._itemJson(), 'id': 'new', 'name': b['name'], 'groupId': b['groupId']},
       });
     case 'receipt_apply':
       _posted.add((action!, jsonDecode(req.body)));
@@ -147,22 +162,28 @@ void main() {
     expect(asked, ImageSource.camera);
     expect(_scanned, 1);
     expect(find.textContaining('Found 2 of your items from FairPrice'), findsOneWidget);
-    expect(find.text('Stock 1 → 4 bottle'), findsOneWidget);
-    expect(find.text('Not in your list (1)'), findsOneWidget);
+    expect(find.text('Not available → Available'), findsNWidgets(2));
+    expect(find.text('NOT IN YOUR LIST (1)'), findsOneWidget);
+    expect(find.text('Bananas'), findsOneWidget); // the price is left off
+    expect(find.text('Update 2 items'), findsOneWidget);
     expect(_posted, isEmpty); // scanning alone changes nothing
 
-    // Eggs weren't really bought: untick. One more milk than the receipt says.
+    // Eggs weren't really bought: untick. Bananas: add them, to the Pantry.
     await tester.tap(find.byKey(const ValueKey('receipt-pick-eggs')));
     await settle(tester);
-    await tester.tap(find.byIcon(Icons.add).first);
+    await tester.tap(find.byKey(const ValueKey('receipt-new-0')));
     await settle(tester);
-    expect(find.text('Stock 1 → 5 bottle'), findsOneWidget);
-    expect(find.text('Update 1 item'), findsOneWidget);
+    expect(find.text('Add “Bananas” to which group?'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('receipt-group-g2')));
+    await settle(tester);
+    expect(find.text('Add to Pantry · change'), findsOneWidget);
+    expect(find.text('Update 2 items'), findsOneWidget);
 
     // Asked first; "Not yet" changes nothing.
     await tester.tap(find.byKey(const ValueKey('receipt-update')));
     await settle(tester);
-    expect(find.text('Update your stock?'), findsOneWidget);
+    expect(find.text('Update your list?'), findsOneWidget);
+    expect(find.text('Eggi will mark 1 item as available and add 1 new item to your list.'), findsOneWidget);
     await tester.tap(find.text('Not yet'));
     await settle(tester);
     expect(_posted, isEmpty);
@@ -171,12 +192,13 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Update'));
     await settle(tester);
-    expect(_posted.single.$1, 'receipt_apply');
-    expect(_posted.single.$2, {
+    expect(_posted.map((p) => p.$1), ['receipt_apply', 'item_save']);
+    expect(_posted[0].$2, {
       'items': [
-        {'id': 'milk', 'quantity': 4},
+        {'id': 'milk', 'quantity': 1},
       ],
     });
+    expect(_posted[1].$2, {'groupId': 'g2', 'name': 'Bananas', 'unit': 'pcs', 'lowStockLimit': 1, 'currentStock': 1});
     await done(tester);
   });
 

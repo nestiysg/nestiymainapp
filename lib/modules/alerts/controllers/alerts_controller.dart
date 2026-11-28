@@ -5,6 +5,7 @@ import '../../../api/grocery_api.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../items/models/item_model.dart';
+import '../../../shared/services/family_service.dart';
 
 class AlertsController extends GetxController {
   final _api = GroceryApi();
@@ -43,10 +44,7 @@ class AlertsController extends GetxController {
       _alertsOffset += fetched.length;
       alertsHasMore.value = fetched.length == _alertsPageSize;
     } catch (e) {
-      customSnackBar(
-        text: 'Failed to load alert items.',
-        type: SnackBarType.error,
-      );
+      customSnackBar(text: 'Failed to load alert items.', type: SnackBarType.error);
     } finally {
       isAlertsLoading.value = false;
       isAlertsLoadingMore.value = false;
@@ -59,52 +57,17 @@ class AlertsController extends GetxController {
     await fetchAllLowStockAlerts(refresh: false);
   }
 
-  Future<void> updateItemQuantity({
-    required ItemModel item,
-    required int newQty,
-  }) async {
-    await _updateItemAmounts(item: item, currentStock: newQty);
-  }
-
-  Future<void> updateItemLimit({
-    required ItemModel item,
-    required int newLimit,
-  }) async {
-    await _updateItemAmounts(item: item, lowStockLimit: newLimit);
-  }
-
-  Future<void> _updateItemAmounts({
-    required ItemModel item,
-    int? currentStock,
-    int? lowStockLimit,
-  }) async {
-    final nextQty = currentStock ?? item.currentStock;
-    final nextLimit = lowStockLimit ?? item.lowStockLimit;
-
-    if (nextQty < 0 || nextLimit < 0) {
-      customSnackBar(
-        text: 'Amount cannot be negative',
-        type: SnackBarType.error,
-      );
-      return;
-    }
-
+  /// Available or not (the only stock state in the app).
+  Future<void> setAvailable(ItemModel item, bool available) async {
     try {
-      // nestiy.com works out "low on stock" and may send a "Running low" notification.
-      final saved = await _api.setStock(item.id, currentStock: nextQty, lowStockLimit: nextLimit);
-
+      final saved = await _api.setAvailable(item, available, canEdit: Get.find<FamilyService>().canEdit);
       allAlertItems.assignAll([
         for (final i in allAlertItems)
           if (i.id != saved.id) i else if (saved.isNeeded) saved.copyWith(groupName: i.groupName, category: i.category),
       ]);
-
-      // Notify listeners that data has changed
       Get.find<DataChangeService>().notifyDataChanged();
     } catch (_) {
-      customSnackBar(
-        text: 'Failed to update item. Please try again.',
-        type: SnackBarType.error,
-      );
+      customSnackBar(text: 'Failed to update item. Please try again.', type: SnackBarType.error);
     }
   }
 

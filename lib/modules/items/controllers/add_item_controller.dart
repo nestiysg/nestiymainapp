@@ -400,7 +400,11 @@ class AddItemController extends GetxController {
 
       final group = selectedGroup.value!;
       final name = nameController.text.trim();
-      final limitValue = int.tryParse(limitController.text.trim()) ?? 0;
+      // No quantities in the app: an item is available (count 1, limit 1) or not. An edited item
+      // keeps its limit and unit.
+      final limitValue = isEditMode
+          ? (int.tryParse(limitController.text.trim()) ?? 1)
+          : 1;
 
       // A new photo replaces the old one; a removed one is removed (nestiy.com
       // deletes the old file itself).
@@ -427,7 +431,7 @@ class AddItemController extends GetxController {
         return;
       }
 
-      // A new item starts with its stock at the low-stock limit.
+      // A new item starts available.
       await _api.saveItem(
         groupId: group.id,
         name: name,

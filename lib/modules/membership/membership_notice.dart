@@ -24,7 +24,7 @@ Future<void> showMembershipNotice(ApiException e) {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const NestiyImage(NestiyPose.thinking, size: 110),
+            const NestiyImage(NestiyPose.thinking),
             const SizedBox(height: 8),
             Text(
               title,

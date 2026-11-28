@@ -57,7 +57,7 @@ class QrManagementCard extends StatelessWidget {
 
           // ── Description ───────────────────────────────────────
           Text(
-            'Share this QR code image for quick scanning\nand stock updates across devices.',
+            'Share this QR code image for quick scanning\non any device.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,

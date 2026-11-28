@@ -23,7 +23,7 @@ class GrocerySummaryOutOfStockList extends GetView<DashboardController> {
         children: [
           const SizedBox(height: 8),
           Text(
-            'OUT OF STOCK',
+            'TO BUY',
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.4, color: AppTheme.greyColor),
           ),
           const SizedBox(height: 8),
@@ -69,16 +69,13 @@ class _OutOfStockItemRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${item.currentStock} ${item.unit.capitalizeFirst}',
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppTheme.accentColor),
-              ),
-              const SizedBox(height: 2),
-              Text('Limit: ${item.lowStockLimit} ${item.unit.capitalizeFirst}', style: TextStyle(fontSize: 11, color: AppTheme.greyColor)),
-            ],
+          Text(
+            item.isAvailable ? 'Running out' : 'Not available',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: item.isAvailable ? AppTheme.warningAccent : AppTheme.accentColor,
+            ),
           ),
         ],
       ),

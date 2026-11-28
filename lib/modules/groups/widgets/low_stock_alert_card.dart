@@ -69,7 +69,9 @@ class LowStockAlertCard extends StatelessWidget {
 
           // Title with count
           Text(
-            '$lowStockCount Items Low Stock',
+            lowStockCount == 1
+                ? '1 Item to Buy'
+                : '$lowStockCount Items to Buy',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -167,23 +169,15 @@ class _LowStockItem extends StatelessWidget {
               ],
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${item.currentStock} ${item.unit.capitalizeFirst}',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.accentColor,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Min: ${item.lowStockLimit} ${item.unit.capitalizeFirst}',
-                style: TextStyle(fontSize: 11, color: AppTheme.greyColor),
-              ),
-            ],
+          Text(
+            item.isAvailable ? 'Running out' : 'Not available',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: item.isAvailable
+                  ? AppTheme.warningAccent
+                  : AppTheme.accentColor,
+            ),
           ),
         ],
       ),

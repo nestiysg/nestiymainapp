@@ -28,7 +28,11 @@ enum NestiyPose {
 /// Nestiy in a pose. [float] adds a gentle hover (off when the phone asks
 /// for reduced motion).
 class NestiyImage extends StatefulWidget {
-  const NestiyImage(this.pose, {super.key, this.size = 120, this.float = false});
+  const NestiyImage(this.pose, {super.key, this.size = standardSize, this.float = false});
+
+  /// Eggi is the same size on every screen (owner, Nov 2026); the pose images are made with the
+  /// same face size too.
+  static const double standardSize = 96;
 
   final NestiyPose pose;
   final double size;
@@ -118,7 +122,7 @@ class NestiyTip extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              NestiyImage(pose, size: 64),
+              NestiyImage(pose),
               const SizedBox(width: 6),
               Expanded(
                 child: Padding(
@@ -170,7 +174,7 @@ class NestiyMessage extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
-    this.size = 140,
+    this.size = NestiyImage.standardSize,
     this.loading = false,
   });
 
@@ -192,7 +196,7 @@ class NestiyMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            NestiyImage(pose, size: size, float: true),
+            NestiyImage(pose, float: true),
             const SizedBox(height: 12),
             Text(
               title,
