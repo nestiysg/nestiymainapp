@@ -3,7 +3,7 @@
 Everything to check, paste or choose in App Store Connect (https://appstoreconnect.apple.com), in
 order. My Grocery is the app already on the App Store as **Nestiy** (bundle ID `com.nestiy.app`,
 iPhone and iPad). This update is **version 2.0.0**: it renames the app, moves Finance to the
-separate My Wallet app, and adds families, receipt scanning, run-out reminders and Eggi. Use the
+separate My Wallet app, and adds families, receipt scanning, run-out reminders and the Nestiy helper. Use the
 newest TestFlight build (**119 or later**: Available / Not available items, new items from a
 receipt, the Groups tab and the shopping list on the Dashboard). It needs nestiy.com **website
 v116** live first.
@@ -183,7 +183,7 @@ In the artwork box with the **Header** and **Search Results** tabs:
 - **Header** tab → **Upload** → `store/featuring/header-5244x2950.png`
 - **Search Results** tab → **Upload** → `store/featuring/search-results-3840x1646.png`
 
-Then **Preview** to check the crop. The artwork has no text: Eggi celebrating, the basket icon
+Then **Preview** to check the crop. The artwork has no text: Nestiy celebrating, the basket icon
 artwork, soft green bubbles and the Dashboard's glowing stock line. The important parts are in the
 middle, so Apple's crops keep them. To make them again: `python3 store/feature_art.py`.
 
@@ -197,20 +197,20 @@ Know what's running low, scan your receipt to restock in one tap, get reminded b
 
 ```
 Nestiy is now My Grocery, all about your home's groceries.
-• Scan your receipt after shopping: Eggi finds your items on it and, once you confirm, marks them available or adds new ones to your list
-• Eggi learns how long each item lasts and reminds you before it runs out
+• Scan your receipt after shopping: Nestiy finds your items on it and, once you confirm, marks them available or adds new ones to your list
+• Nestiy learns how long each item lasts and reminds you before it runs out
 • A 30-day graph of how well stocked your home has been
 • Share your list with family: invite them as admins or members
 • Ask Nestiy finds the cheapest shop for an item, cheapest first
 • Faster item photos; tap one to see it large
-• Meet Eggi, a fresh look, and light and dark themes
+• Meet Nestiy, a fresh look, and light and dark themes
 Budgets and spending have moved to our new My Wallet app. They're safe on nestiy.com; sign in there with the same account.
 ```
 
 ### 5d. Description (4000 max)
 
 ```
-My Grocery brings your nestiy.com grocery lists to your phone. Sign in with your Nestiy account (or create one for free) and keep track of what you have at home, with Eggi, your friendly helper, by your side.
+My Grocery brings your nestiy.com grocery lists to your phone. Sign in with your Nestiy account (or create one for free) and keep track of what you have at home, with Nestiy, your friendly helper, by your side.
 
 KNOW WHAT'S RUNNING LOW
 • Group your groceries the way your home works: fridge, pantry, bathroom, cleaning
@@ -219,12 +219,12 @@ KNOW WHAT'S RUNNING LOW
 • A 30-day graph shows how well stocked your home has been
 
 SCAN THE RECEIPT AFTER YOU SHOP
-• Take a photo of your receipt: Eggi finds your items on it
+• Take a photo of your receipt: Nestiy finds your items on it
 • Check the list, then mark everything available in one tap
 • Something new on the receipt? Add it to your list and choose its group
 
 KNOWS WHEN THINGS RUN OUT
-• Eggi learns how long each item lasts from how often you restock it, and you can change it
+• Nestiy learns how long each item lasts from how often you restock it, and you can change it
 • A reminder before something runs out, and it goes on your shopping list
 
 YOUR SHOPPING LIST, READY

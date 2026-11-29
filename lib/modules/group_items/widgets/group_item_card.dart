@@ -107,7 +107,7 @@ class _Thumbnail extends StatelessWidget {
   }
 }
 
-/// "Lasts about 7 days · runs out 3 Dec" (or "Running out soon"); while Eggi is
+/// "Lasts about 7 days · runs out 3 Dec" (or "Running out soon"); while Nestiy is
 /// still learning, a quiet prompt for those who can set it.
 class _UsageLine extends StatelessWidget {
   const _UsageLine({required this.item, required this.onTap});

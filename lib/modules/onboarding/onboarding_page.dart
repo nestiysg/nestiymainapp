@@ -23,7 +23,7 @@ class OnboardingPage extends StatefulWidget {
 
 class _OnboardingPageState extends State<OnboardingPage> {
   static const _slides = [
-    _Slide(NestiyPose.hello, 'Hi, I’m Eggi!', 'I’ll help you look after your home: what’s in stock, what to buy, and where it’s cheapest.'),
+    _Slide(NestiyPose.hello, 'Hi, I’m Nestiy!', 'I’ll help you look after your home: what’s in stock, what to buy, and where it’s cheapest.'),
     _Slide(
       NestiyPose.pointing,
       'Keep track of groceries',

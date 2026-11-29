@@ -15,7 +15,7 @@ import '../../theme/app_theme.dart';
 import '../groups/models/group_model.dart';
 import '../membership/membership_notice.dart';
 
-/// After shopping: a photo of the receipt, Eggi (Gemini on nestiy.com) finds the family's items on
+/// After shopping: a photo of the receipt, Nestiy (Gemini on nestiy.com) finds the family's items on
 /// it, the person checks the list and the quantities, and only after they confirm is the stock
 /// updated (each one counts as a restock). Returns true when the stock changed.
 class ReceiptScanPage extends StatefulWidget {
@@ -114,15 +114,10 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
       setState(() => _adding.remove(i));
       return;
     }
-    if (_groups.isEmpty) {
-      customSnackBar(text: 'Make a grocery group first, then add items to it.', type: SnackBarType.error);
-      return;
-    }
-    final group = await _chooseGroup(_newNames[i]!.text.trim(), _adding[i]);
+    final picked = await _chooseGroup(_newNames[i]!.text.trim(), _adding[i]);
+    final group = picked == _newGroup ? await _makeGroup() : picked;
     if (group == null) return;
-    setState(() {
-      _adding[i] = group;
-    });
+    setState(() => _adding[i] = group);
   }
 
   Future<String?> _chooseGroup(String name, String? current) => Get.bottomSheet<String>(
@@ -160,6 +155,19 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
                         ),
                         onTap: () => Get.back(result: g.id),
                       ),
+                    // A new group, right here (the first one too, when there are none yet)
+                    ListTile(
+                      key: const ValueKey('receipt-group-new'),
+                      leading: const Icon(Icons.create_new_folder_outlined, color: AppTheme.primaryColor),
+                      title: Text(
+                        _groups.isEmpty ? 'Make your first group' : 'New group',
+                        style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.primaryColor),
+                      ),
+                      subtitle: _groups.isEmpty
+                          ? Text('Like Fridge, Pantry or Bathroom', style: TextStyle(color: AppTheme.greyColor))
+                          : null,
+                      onTap: () => Get.back(result: _newGroup),
+                    ),
                   ],
                 ),
               ),
@@ -170,6 +178,47 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
     ),
     isScrollControlled: true,
   );
+
+  static const _newGroup = '__new__';
+
+  /// Asks for a group name and makes the group; its id, or null if cancelled or refused.
+  Future<String?> _makeGroup() async {
+    final name = TextEditingController();
+    final ok = await Get.dialog<bool>(
+      AlertDialog(
+        title: const Text('New group'),
+        content: TextField(
+          key: const ValueKey('receipt-group-name'),
+          controller: name,
+          autofocus: true,
+          maxLength: 40,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(hintText: 'e.g. Fridge, Pantry'),
+          onSubmitted: (_) => Get.back(result: true),
+        ),
+        actions: [
+          TextButton(onPressed: () => Get.back(result: false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Get.back(result: true), child: const Text('Make group')),
+        ],
+      ),
+    );
+    final text = name.text.trim();
+    // (not disposed here: the dialog is still closing and uses it; it's freed with the dialog)
+    if (ok != true) return null;
+    if (text.length < 2) {
+      customSnackBar(text: 'A group name needs at least 2 letters.', type: SnackBarType.error);
+      return null;
+    }
+    try {
+      final g = await _api.saveGroup(name: text);
+      setState(() => _groups = [..._groups, g]);
+      Get.find<DataChangeService>().notifyDataChanged();
+      return g.id;
+    } on ApiException catch (e) {
+      if (!showIfLimitReached(e)) customSnackBar(text: e.message, type: SnackBarType.error);
+      return null;
+    }
+  }
 
   String _groupName(String id) => _groups.firstWhereOrNull((g) => g.id == id)?.name ?? '';
 
@@ -191,7 +240,7 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
     final ok = await Get.dialog<bool>(
       AlertDialog(
         title: const Text('Update your list?'),
-        content: Text('Eggi will ${parts.join(' and ')}.'),
+        content: Text('Nestiy will ${parts.join(' and ')}.'),
         actions: [
           TextButton(onPressed: () => Get.back(result: false), child: const Text('Not yet')),
           TextButton(onPressed: () => Get.back(result: true), child: const Text('Update')),
@@ -239,7 +288,7 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
             child: NestiyMessage(
               pose: NestiyPose.thinking,
               title: 'Reading your receipt…',
-              message: 'Eggi is matching what you bought to your items.',
+              message: 'Nestiy is matching what you bought to your items.',
               loading: true,
             ),
           ),
@@ -261,7 +310,7 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
       ),
       const SizedBox(height: 8),
       Text(
-        'Take a photo of your receipt. Eggi finds your items on it, and you check the list before your stock is updated.',
+        'Take a photo of your receipt. Nestiy finds your items on it, and you check the list before your stock is updated.',
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 14, height: 1.45, color: AppTheme.greyColor),
       ),
@@ -304,7 +353,7 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
       return Center(
         child: NestiyMessage(
           pose: NestiyPose.oops,
-          title: 'Eggi couldn’t read this receipt',
+          title: 'Nestiy couldn’t read this receipt',
           message: 'Try another photo, flat and in good light.',
           actionLabel: 'Try another photo',
           onAction: () => setState(() => _step = _Step.start),

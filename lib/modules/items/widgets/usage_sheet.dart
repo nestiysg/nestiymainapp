@@ -11,7 +11,7 @@ import '../../../shared/widgets/nestiy.dart';
 import '../../../theme/app_theme.dart';
 import '../models/item_model.dart';
 
-/// "Lasts about 7 days · runs out 3 Dec", "Running out soon", or null while Eggi is still learning.
+/// "Lasts about 7 days · runs out 3 Dec", "Running out soon", or null while Nestiy is still learning.
 String? usageLabel(ItemModel item) {
   final days = item.usageDays;
   if (days == null) return null;
@@ -47,7 +47,7 @@ class _UsageSheetState extends State<_UsageSheet> {
       final saved = await GroceryApi().setUsageDays(item.id, days);
       Get.back(result: saved);
       customSnackBar(
-        text: days == null ? 'Eggi will work it out from your restocks.' : '${item.name} lasts about $days ${days == 1 ? 'day' : 'days'}.',
+        text: days == null ? 'Nestiy will work it out from your restocks.' : '${item.name} lasts about $days ${days == 1 ? 'day' : 'days'}.',
       );
     } on ApiException catch (e) {
       customSnackBar(text: e.message, type: SnackBarType.error);
@@ -65,11 +65,11 @@ class _UsageSheetState extends State<_UsageSheet> {
     final date = DateFormat('d MMM');
     final String about;
     if (manual != null) {
-      about = est == null ? 'You set this.' : 'You set this. From your restocks, Eggi would say about $est ${est == 1 ? 'day' : 'days'}.';
+      about = est == null ? 'You set this.' : 'You set this. From your restocks, Nestiy would say about $est ${est == 1 ? 'day' : 'days'}.';
     } else if (est != null) {
-      about = 'Eggi worked this out from how often you restock it.';
+      about = 'Nestiy worked this out from how often you restock it.';
     } else {
-      about = 'Eggi learns this from your restocks: after the next one, it can tell you roughly how long it lasts.';
+      about = 'Nestiy learns this from your restocks: after the next one, it can tell you roughly how long it lasts.';
     }
     final muted = TextStyle(fontSize: 13, height: 1.4, color: AppTheme.greyColor);
     return SafeArea(
@@ -126,7 +126,7 @@ class _UsageSheetState extends State<_UsageSheet> {
               CustomButton(label: 'Save', isLoading: _busy, onPressed: _busy ? null : () => _save(_days)),
               if (manual != null) ...[
                 const SizedBox(height: 6),
-                CustomButton(label: 'Let Eggi work it out', variant: ButtonVariant.text, onPressed: _busy ? null : () => _save(null)),
+                CustomButton(label: 'Let Nestiy work it out', variant: ButtonVariant.text, onPressed: _busy ? null : () => _save(null)),
               ],
             ] else ...[
               Text(

@@ -109,16 +109,16 @@ class SettingsPage extends GetView<SettingsController> {
                         child: Column(
                           children: [
                             SettingsActionTile(
-                              title: 'Take the tour with Eggi',
+                              title: 'Take the tour with Nestiy',
                               icon: Icons.tour_outlined,
                               onTap: () => Get.toNamed(Routes.ONBOARDING),
                             ),
                             SettingsActionTile(
-                              title: 'Show Eggi’s tips again',
+                              title: 'Show Nestiy’s tips again',
                               icon: Icons.lightbulb_outline_rounded,
                               onTap: () async {
                                 await Get.find<TipsService>().showAllAgain();
-                                customSnackBar(text: 'Eggi’s tips are back on every screen.');
+                                customSnackBar(text: 'Nestiy’s tips are back on every screen.');
                               },
                             ),
                             SettingsActionTile(

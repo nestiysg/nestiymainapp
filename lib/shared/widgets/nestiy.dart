@@ -5,7 +5,7 @@ import '../../theme/app_theme.dart';
 import '../services/tips_service.dart';
 import '../../shared/widgets/custom_button.dart';
 
-/// Poses of Eggi, the Nestiy character this app shows (owner's decision,
+/// Poses of Nestiy, the Nestiy character this app shows (owner's decision,
 /// Nov 2026): 512 px copies of brand/eggi/webp in the website repo.
 /// The earlier character's images stay in assets/nestiy/ but aren't bundled.
 enum NestiyPose {
@@ -30,7 +30,7 @@ enum NestiyPose {
 class NestiyImage extends StatefulWidget {
   const NestiyImage(this.pose, {super.key, this.size = standardSize, this.float = false});
 
-  /// Eggi is the same size on every screen (owner, Nov 2026); the pose images are made with the
+  /// Nestiy is the same size on every screen (owner, Nov 2026); the pose images are made with the
   /// same face size too.
   static const double standardSize = 96;
 
@@ -71,7 +71,7 @@ class _NestiyImageState extends State<NestiyImage> with SingleTickerProviderStat
       height: widget.size,
       fit: BoxFit.contain,
       gaplessPlayback: true,
-      semanticLabel: 'Eggi',
+      semanticLabel: 'Nestiy',
     );
     final hover = _hover;
     if (hover == null) return image;
@@ -131,7 +131,7 @@ class NestiyTip extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title ?? 'Tip from Eggi',
+                        title ?? 'Tip from Nestiy',
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppTheme.textColor),
                       ),
                       const SizedBox(height: 3),

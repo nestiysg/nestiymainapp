@@ -189,7 +189,7 @@ class _StockTrendChartState extends State<StockTrendChart> {
             ),
           if (first < 0 || first >= _days.length - 1) ...[
             const SizedBox(height: 6),
-            Text('Eggi started keeping this graph today. It fills in day by day.', style: TextStyle(fontSize: 11.5, color: look.muted)),
+            Text('Nestiy started keeping this graph today. It fills in day by day.', style: TextStyle(fontSize: 11.5, color: look.muted)),
           ],
         ],
       ),

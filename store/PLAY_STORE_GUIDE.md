@@ -3,7 +3,7 @@
 The app on Google Play keeps its package name **`com.nestiy.app`**, so this is an **update** of the
 existing app (the one called "Nestiy"): everyone who has it just gets the update, and its ratings and
 reviews stay. Version **2.0.0** renames it **My Grocery by Nestiy**, moves Finance to the separate
-My Wallet app, and adds families, receipt scanning, run-out reminders and Eggi.
+My Wallet app, and adds families, receipt scanning, run-out reminders and the Nestiy helper.
 
 | What | iPhone | Android |
 | --- | --- | --- |
@@ -124,7 +124,7 @@ Don't add: location, contacts, app activity/analytics, crash logs, advertising I
 ## Step 6. Release notes ("What's new", 500 max)
 
 ```
-Nestiy is now My Grocery, all about your home's groceries. Mark items available or not in a tap, scan your receipt after shopping and Eggi updates your list, get reminded before things run out, and share your list with your family. Budgets and spending moved to our new My Wallet app; your data is safe on nestiy.com.
+Nestiy is now My Grocery, all about your home's groceries. Mark items available or not in a tap, scan your receipt after shopping and Nestiy updates your list, get reminded before things run out, and share your list with your family. Budgets and spending moved to our new My Wallet app; your data is safe on nestiy.com.
 ```
 
 ## Step 7. Publish (Production)

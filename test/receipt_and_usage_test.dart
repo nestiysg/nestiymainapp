@@ -51,6 +51,7 @@ Map<String, dynamic> _itemJson({int? usage, int? manual, bool runningOut = false
 
 late List<(String, Object?)> _posted;
 var _scanned = 0;
+var _noGroups = false;
 
 Future<http.Response> _server(http.Request req) async {
   final action = req.url.queryParameters['action'];
@@ -89,10 +90,19 @@ Future<http.Response> _server(http.Request req) async {
     case 'groups':
       return json({
         'ok': true,
-        'groups': [
-          {'id': 'g1', 'name': 'Fridge'},
-          {'id': 'g2', 'name': 'Pantry'},
-        ],
+        'groups': _noGroups
+            ? []
+            : [
+                {'id': 'g1', 'name': 'Fridge'},
+                {'id': 'g2', 'name': 'Pantry'},
+              ],
+      });
+    case 'group_save':
+      final b = jsonDecode(req.body) as Map;
+      _posted.add((action!, b));
+      return json({
+        'ok': true,
+        'group': {'id': 'gNew', 'name': b['name']},
       });
     case 'item_save':
       final b = jsonDecode(req.body) as Map;
@@ -126,6 +136,7 @@ Future<void> _start(WidgetTester tester, Widget home, {String role = 'owner'}) a
   Get.reset();
   _posted = [];
   _scanned = 0;
+  _noGroups = false;
   SharedPreferences.setMockInitialValues({'nestiy_tour_seen': true});
   tester.view.physicalSize = const Size(1206, 2622);
   tester.view.devicePixelRatio = 3;
@@ -193,7 +204,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('receipt-update')));
     await settle(tester);
     expect(find.text('Update your list?'), findsOneWidget);
-    expect(find.text('Eggi will mark 1 item as available and add 1 new item to your list.'), findsOneWidget);
+    expect(find.text('Nestiy will mark 1 item as available and add 1 new item to your list.'), findsOneWidget);
     await tester.tap(find.text('Not yet'));
     await settle(tester);
     expect(_posted, isEmpty);
@@ -209,6 +220,38 @@ void main() {
       ],
     });
     expect(_posted[1].$2, {'groupId': 'g2', 'name': 'Bananas', 'unit': 'pcs', 'lowStockLimit': 1, 'currentStock': 1});
+    await done(tester);
+  });
+
+  testWidgets('receipt with no groups yet: make the first group right there', (tester) async {
+    final photo = File('${Directory.systemTemp.path}/receipt_test2.jpg')..writeAsBytesSync([0xFF, 0xD8, 0xFF, 0xD9]);
+    await _start(tester, ReceiptScanPage(picker: (_) async => photo));
+    _noGroups = true;
+    await tester.tap(find.byKey(const ValueKey('receipt-camera')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('receipt-pick-milk')));
+    await tester.tap(find.byKey(const ValueKey('receipt-pick-eggs')));
+    await settle(tester);
+
+    await tester.tap(find.byKey(const ValueKey('receipt-new-0')));
+    await settle(tester);
+    expect(find.text('Make your first group'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('receipt-group-new')));
+    await settle(tester);
+    await tester.enterText(find.byKey(const ValueKey('receipt-group-name')), 'Kitchen');
+    await tester.tap(find.text('Make group'));
+    await settle(tester);
+    expect(_posted.single.$1, 'group_save');
+    expect(_posted.single.$2, {'name': 'Kitchen'});
+    expect(find.text('Add to Kitchen · change'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('receipt-update')));
+    await settle(tester);
+    expect(find.text('Nestiy will add 1 new item to your list.'), findsOneWidget);
+    await tester.tap(find.text('Update'));
+    await settle(tester);
+    expect(_posted.last.$1, 'item_save');
+    expect(_posted.last.$2, {'groupId': 'gNew', 'name': 'Bananas', 'unit': 'pcs', 'lowStockLimit': 1, 'currentStock': 1});
     await done(tester);
   });
 

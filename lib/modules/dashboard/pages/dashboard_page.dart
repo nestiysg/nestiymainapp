@@ -71,11 +71,13 @@ class DashboardPage extends GetView<DashboardController> {
                   child: _NestiyGreeting(onTap: () => navController.changePage(1)),
                 ),
 
-                // Back from shopping: scan the receipt (once there are items to match).
+                // Back from shopping: scan the receipt. With no items yet, it's a quick way to start:
+                // the lines on the receipt can be added as new items.
                 Obx(
-                  () => controller.totalItemsCount.value == 0
-                      ? const SizedBox.shrink()
-                      : const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 16), child: _ReceiptCard()),
+                  () => Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    child: _ReceiptCard(firstItems: controller.totalItemsCount.value == 0),
+                  ),
                 ),
 
                 // Groceries Section
@@ -175,7 +177,7 @@ class _NestiyGreeting extends GetView<DashboardController> {
         message = 'Let me check your home…';
         pose = NestiyPose.thinking;
       } else if (total == 0) {
-        message = 'I’m Eggi, your home helper. Start by adding a grocery group, and I’ll watch your stock for you.';
+        message = 'I’m Nestiy, your home helper. Add a grocery group, or scan a shopping receipt to start your list.';
         pose = NestiyPose.hello;
       } else if (low > 0) {
         message = low == 1
@@ -222,7 +224,10 @@ class _NestiyGreeting extends GetView<DashboardController> {
 
 /// "Back from shopping?" Opens the receipt scan.
 class _ReceiptCard extends StatelessWidget {
-  const _ReceiptCard();
+  const _ReceiptCard({this.firstItems = false});
+
+  /// No items yet: the receipt is how to add them.
+  final bool firstItems;
 
   @override
   Widget build(BuildContext context) {
@@ -253,11 +258,16 @@ class _ReceiptCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Back from shopping?',
+                      firstItems ? 'Start from a receipt' : 'Back from shopping?',
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textColor),
                     ),
                     const SizedBox(height: 2),
-                    Text('Scan your receipt and Eggi updates your list.', style: TextStyle(fontSize: 12, color: AppTheme.greyColor)),
+                    Text(
+                      firstItems
+                          ? 'Scan a shopping receipt and Nestiy adds what you bought to your list.'
+                          : 'Scan your receipt and Nestiy updates your list.',
+                      style: TextStyle(fontSize: 12, color: AppTheme.greyColor),
+                    ),
                   ],
                 ),
               ),

@@ -5,7 +5,7 @@
 
 Writes store/appstore/{iphone,iphone-large,ipad,android,android-tablet}/NN-name.png at the sizes App Store Connect (and Google Play, android) asks for
 (iPhone 6.3" Dynamic Island: 1206 x 2622; iPhone 6.9": 1320 x 2868; iPad 13": 2064 x 2752).
-The character is Eggi (store/eggi, 600 px copies of brand/eggi/png in the website repo).
+The character is Nestiy, drawn with the Eggi art (store/eggi, 600 px copies of brand/eggi/png in the website repo).
 """
 
 from pathlib import Path
@@ -28,7 +28,7 @@ SHOTS = {
     "06-family": ("Shop together\nas a family", "Invite family as admins or members", "celebrate"),
     "07-add-item": ("Add items\nin seconds", "A name, a group and a photo", "talking"),
     "08-dark": ("Light and\ndark themes", "Easy on the eyes, day or night", "sleeping"),
-    "09-receipt": ("Scan the\nreceipt", "Eggi marks what you bought", "wink"),
+    "09-receipt": ("Scan the\nreceipt", "Nestiy marks what you bought", "wink"),
 }
 
 DEVICES = {
