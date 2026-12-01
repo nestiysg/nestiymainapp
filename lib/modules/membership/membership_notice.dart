@@ -8,9 +8,12 @@ import '../../theme/app_theme.dart';
 
 /// Shown only when nestiy.com refuses a change because the account reached
 /// one of its limits (`code: plan_limit`). Nestiy says which limit was
-/// reached, nothing more: the app never sells anything, names plans or
-/// prices, or points anywhere to buy (App Review 3.1.1 / 3.1.3). The server's
-/// own message (which does) is not shown.
+/// reached, plus the plain-text line [membershipNoticeAccountLine] (owner,
+/// 1 Dec 2026, as every Nestiy app): not tappable, not a link. The app never
+/// sells anything, names plans or prices, or says where to buy (App Review
+/// 3.1.1 / 3.1.3(f)). The server's own message (which does) is not shown.
+const membershipNoticeAccountLine = 'Manage your account at nestiy.com';
+
 Future<void> showMembershipNotice(ApiException e) {
   final (title, message) = membershipNoticeText(e.data?['limit']);
   return Get.bottomSheet(
@@ -36,6 +39,13 @@ Future<void> showMembershipNotice(ApiException e) {
               message,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, color: AppTheme.greyColor, height: 1.4),
+            ),
+            const SizedBox(height: 10),
+            // plain text: not a link and not tappable
+            Text(
+              membershipNoticeAccountLine,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textColor),
             ),
             const SizedBox(height: 20),
             CustomButton(label: 'OK', onPressed: () => Get.back()),

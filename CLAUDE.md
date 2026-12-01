@@ -12,8 +12,10 @@ nestiy.com. Account limits (1 family member, 2 grocery groups, 10 items per grou
 searches a month; a family shares its owner's limits; nestiy.com Admin → Plans & pricing) are enforced
 by grocery.php / family.php (402 `plan_limit`). Only then does the app show a notice
 (`lib/modules/membership/membership_notice.dart`, `showIfLimitReached`) saying which limit was
-reached, nothing more: never the server's own message, and no pointer to nestiy.com.
-`test/membership_notice_test.dart` checks no sales words appear. The look follows My Wallet (gradient
+reached, plus one plain-text line, exactly "Manage your account at nestiy.com"
+(`membershipNoticeAccountLine`; owner, 1 Dec 2026, the same in every Nestiy app): not tappable, not a
+link. Never the server's own message, and no buy, upgrade, Pro, plan, price, membership or trial words.
+`test/membership_notice_test.dart` checks the line is there (plain text) and no sales words appear. The look follows My Wallet (gradient
 buttons, `AddFab`, a thin line above the tabs).
 
 Character: drawn with the **Eggi** art (owner's decision, Nov 2026, as the website):

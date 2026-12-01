@@ -27,7 +27,8 @@ v116** live first.
 My Grocery is the **free mobile companion of nestiy.com**. It shows and edits the same grocery
 lists as the website, with the same Nestiy account. It has **no in-app purchases**. It never shows
 prices for Nestiy, plans, memberships or anything to buy from Nestiy, and it never points anywhere
-to buy. When an account reaches one of its limits, the app only says which limit was reached.
+to buy. When an account reaches one of its limits, the app says which limit was reached and adds
+the plain-text line "Manage your account at nestiy.com" (not a link, nothing to tap; owner, 1 Dec 2026).
 
 This fits Apple guideline **3.1.3(f), "Free stand-alone apps"**: a free app that goes with a paid
 web service needs no in-app purchase, as long as there's no purchasing inside the app and no call
@@ -299,7 +300,7 @@ My Grocery (formerly "Nestiy") is the free mobile companion of nestiy.com: it sh
 
 Sign-in: email, Sign in with Apple and Sign in with Google are on the sign-in screen. New users can also create a free account in the app. To delete an account: Settings → Delete Account.
 
-Account limits: the app contains no in-app purchases and no prices for our service, plans, memberships, or links or calls to action to buy anything (guideline 3.1.3(f)). Nestiy accounts have usage limits (1 family member, 2 grocery groups, 10 items in each group, and 10 Ask Nestiy searches a month), which the website sets for each account; a family shares its owner's limits. The demo account is at its group limit, so adding a third group shows the notice. When a limit is reached, the app only shows a notice saying which limit was reached.
+Account limits: the app contains no in-app purchases and no prices for our service, plans, memberships, or links or calls to action to buy anything (guideline 3.1.3(f)). Nestiy accounts have usage limits (1 family member, 2 grocery groups, 10 items in each group, and 10 Ask Nestiy searches a month), which the website sets for each account; a family shares its owner's limits. The demo account is at its group limit, so adding a third group shows the notice. When a limit is reached, the notice shows which limit was reached and the plain-text line 'Manage your account at nestiy.com', not a link.
 
 Items are simply marked Available or Not available (Groups tab → a group → tap the status); anything not available or running out is on the Shopping List (the cart at the top of the Dashboard).
 
@@ -335,7 +336,7 @@ Nothing to answer: `ITSAppUsesNonExemptEncryption` is `NO` in the app.
 | 2.1 App completeness | Demo account with sample data; all links open; no placeholder content |
 | 2.3.1 Hidden features | The review notes list the account limits and every feature openly |
 | 2.3.3 Screenshots | Real app screens of the current version, with no Finance |
-| 3.1.1 / 3.1.3(f) Payments | A free companion app to nestiy.com: nothing is sold in the app, and no prices for our service, plans, memberships, purchase buttons, links or calls to action to buy. The limit notice only says which limit was reached |
+| 3.1.1 / 3.1.3(f) Payments | A free companion app to nestiy.com: nothing is sold in the app, and no prices for our service, plans, memberships, purchase buttons, links or calls to action to buy. The limit notice says which limit was reached and the plain-text line 'Manage your account at nestiy.com' (not a link) |
 | 4.2 Minimum functionality | Native lists, QR scanning, receipt scanning, notifications, family sharing |
 | 4.8 Login services | Sign in with Apple next to Google and email |
 | 5.1.1(v) Account deletion | Settings → Delete Account deletes the account and its data |

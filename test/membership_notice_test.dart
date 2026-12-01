@@ -1,6 +1,7 @@
 // When the account reaches a limit, nestiy.com refuses the change and the app
-// shows a notice saying which limit was reached. It never sells anything,
-// names plans or prices, or points anywhere to buy; nor does Settings.
+// shows a notice saying which limit was reached and the plain-text line
+// "Manage your account at nestiy.com" (not a link). It never sells anything,
+// names plans or prices, or says where to buy; nor does Settings.
 
 import 'dart:convert';
 import 'dart:io';
@@ -48,7 +49,7 @@ Future<http.Response> _server(http.Request req) async {
 
 final _user = {'id': 1, 'email': 'ann@example.com', 'name': 'Ann', 'role': 'user', 'country': 'SG'};
 
-const _unwanted = ['pro', 'free', 'plan', 'buy', 'purchase', 'price', 'subscri', 'upgrade', 'premium', 'unlimited', 'membership'];
+const _unwanted = ['pro', 'free', 'plan', 'buy', 'purchase', 'price', 'subscri', 'upgrade', 'premium', 'unlimited', 'membership', 'trial'];
 // ("member" alone is a family role here, so only "membership" is checked.)
 
 Future<void> _fonts() async {
@@ -113,7 +114,13 @@ void main() {
       await settle(tester);
       expect(find.text(title), findsOneWidget);
       final (t, m) = membershipNoticeText(limit);
-      expect('$t $m', isNot(contains('nestiy.com'))); // no pointer to the website either
+      expect('$t $m', isNot(contains('nestiy.com'))); // the title and message stay neutral
+      // the one account line, as plain text: not a link, nothing to tap
+      final line = find.text(membershipNoticeAccountLine);
+      expect(line, findsOneWidget);
+      expect(membershipNoticeAccountLine, 'Manage your account at nestiy.com');
+      expect(find.ancestor(of: line, matching: find.byType(GestureDetector)), findsNothing);
+      expect(find.ancestor(of: line, matching: find.byType(InkWell)), findsNothing);
       expect(find.textContaining('Free plan'), findsNothing); // the server's own wording is not shown
       _noSalesWords(tester);
       await tester.tap(find.text('OK'));
