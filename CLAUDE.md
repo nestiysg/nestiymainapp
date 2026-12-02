@@ -51,6 +51,15 @@ Grocery by Nestiy). `.github/workflows/android-aab.yml` builds the signed `.aab`
 ANDROID_* secrets) for the owner to upload; images in `store/appstore/android/` (1080 × 2160) and
 `store/play/` (`store/feature_art.py`). Build it only when the owner asks.
 
+Firebase Analytics (owner, Dec 2026), iPhone only and minimal, so Google Ads can count installs
+(automatic `first_open`): `firebase_analytics` in the existing Firebase project `nestiy-6a9d7`,
+`$FirebaseAnalyticsWithoutAdIdSupport = true` in `ios/Podfile` (no advertising ID, no AdSupport,
+no tracking prompt), Info.plist `GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS` and
+`FirebaseAutomaticScreenReportingEnabled` false. No events or user IDs are logged from Dart. On Android
+it's off (`firebase_analytics_collection_deactivated`) and the AD_ID permission is removed.
+`.github/workflows/build-check.yml` builds both (unsigned, no upload) and checks both points.
+App Store privacy: Usage Data → Product Interaction (store/APP_STORE_LISTING.md, Step 3).
+
 Uploads to TestFlight only with the owner's approval each time (the workflow runs from the Actions tab
 or a testflight-* tag, never on push).
 

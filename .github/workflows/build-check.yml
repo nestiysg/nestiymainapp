@@ -1,0 +1,71 @@
+# A check that the app still builds for iPhone and Android. It signs nothing and uploads
+# nothing (no TestFlight, no Google Play): TestFlight and Play builds stay separate and only
+# run with the owner's approval. Runs from the Actions tab, or by itself when the native
+# setup changes on the app's branch.
+name: Build check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/eloquent-keller-t5mqko']
+    paths:
+      - 'ios/**'
+      - 'android/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/build-check.yml'
+
+concurrency:
+  group: build-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.4
+          cache: true
+      - name: Build for iPhone (not signed)
+        run: flutter build ios --release --no-codesign
+      - name: Firebase Analytics is the no-advertising-ID kind
+        run: |
+          # The app must not contain Apple's advertising ID support (no tracking prompt).
+          if grep -q "FirebaseAnalyticsWithoutAdIdSupport" ios/Podfile.lock; then
+            echo "OK: FirebaseAnalyticsWithoutAdIdSupport"
+          else
+            echo "::error::ios/Podfile.lock has no FirebaseAnalyticsWithoutAdIdSupport"; exit 1
+          fi
+          if grep -q "GoogleAppMeasurementIdentitySupport" ios/Podfile.lock; then
+            echo "::error::GoogleAppMeasurementIdentitySupport (advertising ID) is in the app"; exit 1
+          fi
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.4
+          cache: true
+      - name: Build for Android (debug, not for Play)
+        run: flutter build apk --debug
+      - name: No advertising ID permission
+        run: |
+          manifest=build/app/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml
+          [ -f "$manifest" ] || manifest=$(find build/app/intermediates -name AndroidManifest.xml -path '*merged_manifest*debug*' | head -1)
+          echo "Merged manifest: $manifest"
+          if grep -q "com.google.android.gms.permission.AD_ID" "$manifest"; then
+            echo "::error::The AD_ID permission is in the Android app"; exit 1
+          fi
+          echo "OK: no AD_ID permission"

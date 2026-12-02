@@ -1,3 +1,7 @@
+# Firebase Analytics without Apple's advertising ID (no AdSupport, no tracking prompt):
+# only so Google Ads can count installs (first_open). Owner, Dec 2026.
+$FirebaseAnalyticsWithoutAdIdSupport = true
+
 # Uncomment this line to define a global platform for your project
 platform :ios, '16.0'
 

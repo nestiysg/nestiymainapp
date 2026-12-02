@@ -122,13 +122,26 @@ Choose these data types. For **every** one the answers are the same:
 | Identifiers | User ID | The Nestiy account ID |
 | Identifiers | Device ID | The notification token for "Not available" and "Running out soon" notifications |
 
+**Plus one more, for Firebase Analytics** (added Dec 2026: answer this when you submit the first build with it, after build 122;
+only so Google Ads can count installs, `first_open`), with *different* answers:
+
+| Category | Data type | Used for | Linked to identity | Tracking |
+| --- | --- | --- | --- | --- |
+| Usage Data | Product Interaction | **Analytics** and **Developer's Advertising or Marketing** (measuring our own install ads) | **No** | **No** |
+
+(The website team suggested "Third-Party Advertising"; Apple's list says that is for showing other
+companies' ads in the app, which My Grocery doesn't do, while measuring *our* ads with Google Ads is
+"Developer's Advertising or Marketing". Choose that one.) The analytics uses no advertising ID
+(`FirebaseAnalyticsWithoutAdIdSupport`) and sets no user ID, so it's not linked and not tracking; the
+app shows no tracking prompt.
+
 Remove if they're still listed: **Financial Info** (from when the app had Finance), **Purchases**
 and **Payment Info**. Do **not** choose: Location, Contacts, Browsing/Search History, Health,
-Usage Data, Diagnostics, Advertising Data.
+Diagnostics, Advertising Data.
 - Location: Ask Nestiy uses the country in the account's profile, not the phone's location.
 - Purchases, Payment Info: the app sells nothing and handles no payments.
 
-**Tracking:** No (no ads, no tracking SDKs, no data brokers). Then **Publish**.
+**Tracking:** No (no ads in the app, no advertising ID, no data brokers). Then **Publish**.
 
 ---
 

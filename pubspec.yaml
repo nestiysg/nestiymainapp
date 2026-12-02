@@ -59,6 +59,7 @@ dependencies:
   country_picker: ^2.0.28
   cached_network_image: ^4.0.5
   app_links: ^7.2.2
+  firebase_analytics: ^12.6.1
 
 dev_dependencies:
   flutter_test:
