@@ -10,6 +10,8 @@ import '../../../theme/app_theme.dart';
 /// The share of the grocery list that was stocked each day of the last 30 days (the owner's
 /// example, Nov 2026): a glowing light-green curve with a soft green fill on a grid, today's
 /// point ringed. A near-white panel in the light theme, a dark one in the dark theme. Touch the graph to read a day. Days before anything was recorded are left out.
+/// Under it (website v147), bars of how many items were stocked each day, so the stocking days and
+/// numbers show; touching either graph reads the same day in both.
 class StockTrendChart extends StatefulWidget {
   const StockTrendChart({super.key, required this.days});
 
@@ -187,6 +189,7 @@ class _StockTrendChartState extends State<StockTrendChart> {
                 ],
               ),
             ),
+          if (_days.any((d) => d.restocked != null)) _restocks(look),
           if (first < 0 || first >= _days.length - 1) ...[
             const SizedBox(height: 6),
             Text('Nestiy started keeping this graph today. It fills in day by day.', style: TextStyle(fontSize: 11.5, color: look.muted)),
@@ -197,6 +200,74 @@ class _StockTrendChartState extends State<StockTrendChart> {
   }
 
   static String _pct(double? p) => p == null ? '–' : '${p.round()}%';
+
+  /// "ITEMS STOCKED": a bar for each day with how many items were stocked that day.
+  Widget _restocks(_Look look) {
+    final shown = _selected != null ? _days[_selected!] : null;
+    final sum = _days.fold<int>(0, (n, d) => n + (d.restocked ?? 0));
+    final shopDays = _days.where((d) => (d.restocked ?? 0) > 0).length;
+    final String heading, value, note;
+    if (shown != null) {
+      final n = shown.restocked ?? 0;
+      heading = 'STOCKED ON ${DateFormat('d MMM').format(shown.date).toUpperCase()}';
+      value = '$n';
+      note = n == 1 ? 'item' : 'items';
+    } else {
+      heading = 'ITEMS STOCKED';
+      value = '$sum';
+      note = '${sum == 1 ? 'item' : 'items'} on $shopDays ${shopDays == 1 ? 'day' : 'days'}';
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 14),
+        Container(height: 1, color: look.grid),
+        const SizedBox(height: 12),
+        Text(
+          heading,
+          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: look.label),
+        ),
+        const SizedBox(height: 2),
+        Text.rich(
+          TextSpan(
+            text: value,
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: look.text, height: 1.05),
+            children: [
+              TextSpan(
+                text: '  $note',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: look.muted),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        LayoutBuilder(
+          builder: (context, box) => GestureDetector(
+            key: const ValueKey('restock-bars'),
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (d) => _selectAny(d.localPosition, box.maxWidth),
+            onHorizontalDragStart: (d) => _selectAny(d.localPosition, box.maxWidth),
+            onHorizontalDragUpdate: (d) => _selectAny(d.localPosition, box.maxWidth),
+            onHorizontalDragEnd: (_) => setState(() => _selected = null),
+            onTapUp: (_) => Future.delayed(const Duration(seconds: 2), () {
+              if (mounted) setState(() => _selected = null);
+            }),
+            child: CustomPaint(
+              size: Size(box.maxWidth, 90),
+              painter: _BarsPainter(days: _days, selected: _selected, look: look),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Any day can be read on the bars (also before the % graph started).
+  void _selectAny(Offset local, double width) {
+    if (_days.length < 2) return;
+    final i = ((local.dx - _ChartPainter.left) / (width - _ChartPainter.left - _ChartPainter.right) * (_days.length - 1)).round();
+    setState(() => _selected = i.clamp(0, _days.length - 1));
+  }
 
   Widget _axis(String t, _Look look) => Text(t, style: TextStyle(fontSize: 11, color: look.muted));
 }
@@ -388,4 +459,77 @@ class _ChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ChartPainter old) => old.selected != selected || old.days != days || old.look != look;
+}
+
+/// Bars of the items stocked each day, lined up with the graph above (same left/right edges);
+/// the count over each bar where there's room, the touched day highlighted.
+class _BarsPainter extends CustomPainter {
+  _BarsPainter({required this.days, this.selected, required this.look});
+
+  final List<StockDay> days;
+  final int? selected;
+  final _Look look;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const left = _ChartPainter.left, right = _ChartPainter.right, top = 14.0, bottom = 2.0;
+    final w = size.width - left - right;
+    final h = size.height - top - bottom;
+    final n = days.length;
+    if (n == 0) return;
+    final most = days.fold<int>(0, (m, d) => max(m, d.restocked ?? 0));
+    final slot = n < 2 ? w : w / (n - 1);
+    final barW = max(3.0, min(14.0, slot * 0.62));
+    final base = top + h;
+    canvas.drawLine(
+      Offset(left, base),
+      Offset(left + w, base),
+      Paint()
+        ..color = look.grid
+        ..strokeWidth = 1,
+    );
+    final tp = TextPainter(
+      text: TextSpan(
+        text: '0',
+        style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: look.axis),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, Offset(0, base - tp.height / 2));
+    if (most == 0) return;
+    for (var i = 0; i < n; i++) {
+      final v = days[i].restocked ?? 0;
+      if (v <= 0) continue;
+      final cx = left + (n < 2 ? w : w * i / (n - 1));
+      final bh = max(3.0, h * v / most);
+      final on = selected == i;
+      final rect = RRect.fromRectAndCorners(
+        Rect.fromLTWH(cx - barW / 2, base - bh, barW, bh),
+        topLeft: const Radius.circular(3),
+        topRight: const Radius.circular(3),
+      );
+      canvas.drawRRect(
+        rect,
+        Paint()
+          ..shader = ui.Gradient.linear(Offset(0, base - bh), Offset(0, base), [
+            on ? look.lineEnd : look.line,
+            (on ? look.lineEnd : look.fill).withValues(alpha: 0.35),
+          ]),
+      );
+      // the count over the bar (every bar when there's room, else only the touched one)
+      if (on || slot >= 9) {
+        final label = TextPainter(
+          text: TextSpan(
+            text: '$v',
+            style: TextStyle(fontFamily: 'Manrope', fontSize: on ? 11 : 9, fontWeight: FontWeight.w700, color: on ? look.text : look.muted),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        label.paint(canvas, Offset(cx - label.width / 2, base - bh - label.height - 1));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BarsPainter old) => old.selected != selected || old.days != days || old.look != look;
 }

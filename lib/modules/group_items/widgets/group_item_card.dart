@@ -42,15 +42,51 @@ class GroupItemCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                if (!hideCategoryChip && (item.category ?? '').trim().isNotEmpty) ...[
+                Text(
+                  item.name,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (!hideCategoryChip &&
+                    (item.category ?? '').trim().isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(
                     item.category!,
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppTheme.greyColor),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.greyColor,
+                    ),
                   ),
                 ],
-                if (onUsageTap != null) _UsageLine(item: item, onTap: onUsageTap!),
+                if (onUsageTap != null)
+                  _UsageLine(item: item, onTap: onUsageTap!),
+                if (lastStockedLabel(item) case final last?) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.event_available_rounded,
+                        size: 14,
+                        color: AppTheme.greyColor,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          last,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: AppTheme.greyColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -58,7 +94,11 @@ class GroupItemCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              AvailabilityToggle(available: item.isAvailable, compact: true, onChanged: onAvailableChanged),
+              AvailabilityToggle(
+                available: item.isAvailable,
+                compact: true,
+                onChanged: onAvailableChanged,
+              ),
               if (Get.find<FamilyService>().canEdit)
                 GestureDetector(
                   onTap: onDetailsTap,
@@ -67,11 +107,19 @@ class GroupItemCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.edit_outlined, size: 16, color: AppTheme.greyTint1),
+                        Icon(
+                          Icons.edit_outlined,
+                          size: 16,
+                          color: AppTheme.greyTint1,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           'Edit',
-                          style: TextStyle(fontSize: 12, color: AppTheme.greyTint1, fontWeight: FontWeight.w500),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.greyTint1,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ],
                     ),
@@ -101,7 +149,12 @@ class _Thumbnail extends StatelessWidget {
         width: _size,
         height: _size,
         color: AppTheme.backgroundColor,
-        child: ItemPhoto(url: item.listImageUrl, viewUrl: item.viewImageUrl, title: item.name, placeholderIcon: Icons.inventory_2_outlined),
+        child: ItemPhoto(
+          url: item.listImageUrl,
+          viewUrl: item.viewImageUrl,
+          title: item.name,
+          placeholderIcon: Icons.inventory_2_outlined,
+        ),
       ),
     );
   }
@@ -130,12 +183,20 @@ class _UsageLine extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(warn ? Icons.schedule_rounded : Icons.hourglass_bottom_rounded, size: 14, color: color),
+            Icon(
+              warn ? Icons.schedule_rounded : Icons.hourglass_bottom_rounded,
+              size: 14,
+              color: color,
+            ),
             const SizedBox(width: 4),
             Flexible(
               child: Text(
                 label ?? 'How long does it last?',
-                style: TextStyle(fontSize: 12, fontWeight: warn ? FontWeight.w700 : FontWeight.w500, color: color),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: warn ? FontWeight.w700 : FontWeight.w500,
+                  color: color,
+                ),
               ),
             ),
           ],

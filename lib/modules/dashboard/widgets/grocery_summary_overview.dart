@@ -3,25 +3,20 @@ import 'package:get/get.dart';
 
 import '../controllers/dashboard_controller.dart';
 import 'stock_trend_chart.dart';
-import 'grocery_summary_totals_column.dart';
 
-/// The last 30 days of how much of the list was stocked, with the totals under it.
+/// The last 30 days: how much of the list was stocked, and how many items were stocked each day.
+/// (The total / needed numbers under it were removed, owner Dec 2026.)
 class GrocerySummaryOverview extends GetView<DashboardController> {
   const GrocerySummaryOverview({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final total = controller.totalItemsCount.value;
-      final lowStock = controller.lowStockCount.value;
-
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // an older website keeps no history: then only the totals show
-          if (controller.stockHistory.isNotEmpty) ...[StockTrendChart(days: controller.stockHistory.toList()), const SizedBox(height: 14)],
-          GrocerySummaryTotalsColumn(totalItems: total, outOfStock: lowStock, horizontal: true),
-        ],
+      // an older website keeps no history: then there's no graph
+      if (controller.stockHistory.isEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: StockTrendChart(days: controller.stockHistory.toList()),
       );
     });
   }

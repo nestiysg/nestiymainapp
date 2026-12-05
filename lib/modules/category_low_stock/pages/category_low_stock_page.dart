@@ -37,12 +37,12 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
               () => DropdownButtonFormField<String>(
                 key: ValueKey(controller.selectedGroup.value?.id),
                 initialValue:
-                    controller.groups.any(
+                    controller.choices.any(
                       (g) => g.id == controller.selectedGroup.value?.id,
                     )
                     ? controller.selectedGroup.value?.id
                     : null,
-                items: controller.groups
+                items: controller.choices
                     .map(
                       (group) => DropdownMenuItem(
                         value: group.id,
@@ -51,7 +51,7 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
                     )
                     .toList(),
                 onChanged: (id) => controller.onGroupChanged(
-                  controller.groups.firstWhereOrNull((g) => g.id == id),
+                  controller.choices.firstWhereOrNull((g) => g.id == id),
                 ),
                 decoration: const InputDecoration(
                   labelText: 'Select Group',
@@ -189,7 +189,12 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
                                     bottom: 14,
                                   ),
                                   child: ExportShoppingListPreview(
-                                    groupName: group.name,
+                                    groupName:
+                                        group.id ==
+                                            CategoryLowStockController
+                                                .allGroupId
+                                        ? 'Shopping list'
+                                        : group.name,
                                     items: items,
                                     repaintKey: previewKey,
                                   ),
@@ -209,7 +214,12 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
                                           .exportShoppingListAsImage(
                                             context: context,
                                             previewKey: previewKey,
-                                            groupName: group.name,
+                                            groupName:
+                                                group.id ==
+                                                    CategoryLowStockController
+                                                        .allGroupId
+                                                ? 'Shopping list'
+                                                : group.name,
                                           );
                                     },
                                   ),

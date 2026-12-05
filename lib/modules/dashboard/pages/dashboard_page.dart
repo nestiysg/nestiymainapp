@@ -98,16 +98,6 @@ class DashboardPage extends GetView<DashboardController> {
                   }),
                 ),
                 const SizedBox(height: 16),
-
-                // Budgets now live in the My Wallet app.
-                const NestiyTip(
-                  id: 'finance_moved',
-                  pose: NestiyPose.talking,
-                  margin: EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  title: 'Budgets have moved',
-                  message:
-                      'Budgets and spending now have their own Nestiy app, My Wallet. Your data is safe on nestiy.com: sign in there with this same account.',
-                ),
               ],
             ),
           ),

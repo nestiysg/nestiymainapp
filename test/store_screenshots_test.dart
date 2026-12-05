@@ -178,6 +178,8 @@ Future<http.Response> _server(http.Request req) async {
             'total': 19,
             'inStock': (pct[i] * 19 / 100).round(),
             'percent': pct[i],
+            // the shopping days, where the % jumps up
+            'restocked': i > 0 && pct[i] - pct[i - 1] >= 10 ? ((pct[i] - pct[i - 1]) * 19 / 100).round() + 1 : (i % 9 == 4 ? 1 : 0),
           },
       ],
     };
@@ -185,14 +187,26 @@ Future<http.Response> _server(http.Request req) async {
     Map<String, dynamic> m(int i, int qty, String line) {
       final it = _items[i];
       return {
-        'itemId': it['id'], 'name': it['name'], 'unit': it['unit'], 'groupName': it['groupName'],
-        'currentStock': it['currentStock'], 'lowStockLimit': it['lowStockLimit'], 'quantity': qty, 'lines': [line],
+        'itemId': it['id'],
+        'name': it['name'],
+        'unit': it['unit'],
+        'groupName': it['groupName'],
+        'currentStock': it['currentStock'],
+        'lowStockLimit': it['lowStockLimit'],
+        'quantity': qty,
+        'lines': [line],
       };
     }
+
     body = {
       'ok': true,
       'store': 'FairPrice',
-      'matches': [m(0, 2, 'MEIJI FRESH MILK 2L'), m(1, 1, 'PASAR FR EGGS 10S'), m(6, 1, 'BERTOLLI OLIVE OIL 500ML'), m(10, 6, 'BANANA CAVENDISH')],
+      'matches': [
+        m(0, 2, 'MEIJI FRESH MILK 2L'),
+        m(1, 1, 'PASAR FR EGGS 10S'),
+        m(6, 1, 'BERTOLLI OLIVE OIL 500ML'),
+        m(10, 6, 'BANANA CAVENDISH'),
+      ],
       'unmatched': ['FP PLASTIC BAG', 'DARK CHOC 100G'],
     };
   } else if (action == 'find_in_stores') {

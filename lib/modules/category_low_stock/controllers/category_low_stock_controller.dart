@@ -21,6 +21,19 @@ class CategoryLowStockController extends GetxController with LiveRefresh {
   final selectedGroup = Rxn<GroupModel>();
   final groupLowStockItems = <ItemModel>[].obs;
 
+  /// "All": every group's items that ran out or are running out (the default, owner Dec 2026).
+  static final allGroup = GroupModel(
+    id: allGroupId,
+    groupCode: '',
+    name: 'All',
+    createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
+  );
+  static const allGroupId = '__all__';
+
+  /// The picker's choices: All first, then the groups.
+  List<GroupModel> get choices => [allGroup, ...groups];
+
   @override
   void onInit() {
     super.onInit();
@@ -35,9 +48,9 @@ class CategoryLowStockController extends GetxController with LiveRefresh {
       groups.assignAll(await _api.groups());
       final selected = selectedGroup.value;
       if (selected == null) return;
-      final now = groups.firstWhereOrNull((g) => g.id == selected.id);
+      final now = choices.firstWhereOrNull((g) => g.id == selected.id);
       if (now == null) {
-        await onGroupChanged(groups.firstOrNull);
+        await onGroupChanged(allGroup);
       } else {
         selectedGroup.value = now;
         await fetchLowStockItemsForGroup(now.id, quiet: true);
@@ -51,11 +64,8 @@ class CategoryLowStockController extends GetxController with LiveRefresh {
       final groupList = await _api.groups();
       groups.assignAll(groupList);
 
-      // Default the dropdown to the first group so the user sees data
-      // immediately instead of an empty state.
-      if (selectedGroup.value == null && groupList.isNotEmpty) {
-        await onGroupChanged(groupList.first);
-      }
+      // All is the default: everything to buy, from every group.
+      if (selectedGroup.value == null) await onGroupChanged(allGroup);
     } finally {
       isLoadingGroups.value = false;
     }
@@ -72,7 +82,8 @@ class CategoryLowStockController extends GetxController with LiveRefresh {
     if (!quiet) isLoadingItems.value = true;
     try {
       final selected = selectedGroup.value;
-      final fetched = await _api.items(groupId: groupId, lowStockOnly: true);
+      final all = groupId == allGroupId;
+      final fetched = await _api.items(groupId: all ? null : groupId, lowStockOnly: true, limit: all ? 500 : 100);
       if (selectedGroup.value?.id != groupId) return; // another group was picked meanwhile
       final items = fetched.map((item) {
         final resolvedGroupName = (item.groupName ?? '').trim().isNotEmpty ? item.groupName : selected?.name;

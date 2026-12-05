@@ -309,7 +309,7 @@ one, leave it empty.
 **Notes** (paste):
 
 ```
-My Grocery (formerly "Nestiy") is the free mobile companion of nestiy.com: it shows and edits the same grocery lists as the website, with the same Nestiy account (also shared with our My Wallet app). The demo account above has sample groups and items. Budgets and spending moved from this app to our separate My Wallet app; the Dashboard shows a one-time notice about it.
+My Grocery (formerly "Nestiy") is the free mobile companion of nestiy.com: it shows and edits the same grocery lists as the website, with the same Nestiy account (also shared with our My Wallet app). The demo account above has sample groups and items. Budgets and spending moved from this app to our separate My Wallet app.
 
 Sign-in: email, Sign in with Apple and Sign in with Google are on the sign-in screen. New users can also create a free account in the app. To delete an account: Settings → Delete Account.
 

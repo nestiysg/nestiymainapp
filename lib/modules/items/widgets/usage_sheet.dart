@@ -21,6 +21,22 @@ String? usageLabel(ItemModel item) {
   return out == null ? lasts : '$lasts · runs out ${DateFormat('d MMM').format(out)}';
 }
 
+/// "Last stocked today / yesterday / 22 Nov" (the year too when it isn't this year); null when the
+/// item has never been stocked (an older website sends no date).
+String? lastStockedLabel(ItemModel item, {DateTime? now}) {
+  final at = item.lastFilledAt;
+  if (at == null) return null;
+  final today = DateUtils.dateOnly(now ?? DateTime.now());
+  final day = DateUtils.dateOnly(at.toLocal());
+  final ago = today.difference(day).inDays;
+  final when = ago <= 0
+      ? 'today'
+      : ago == 1
+      ? 'yesterday'
+      : DateFormat(day.year == today.year ? 'd MMM' : 'd MMM y').format(day);
+  return 'Last stocked $when';
+}
+
 /// How long the item lasts, and (for the owner and admins) a way to change it.
 /// Returns the item as saved, or null when nothing changed.
 Future<ItemModel?> showUsageSheet(ItemModel item) =>
@@ -47,7 +63,9 @@ class _UsageSheetState extends State<_UsageSheet> {
       final saved = await GroceryApi().setUsageDays(item.id, days);
       Get.back(result: saved);
       customSnackBar(
-        text: days == null ? 'Nestiy will work it out from your restocks.' : '${item.name} lasts about $days ${days == 1 ? 'day' : 'days'}.',
+        text: days == null
+            ? 'Nestiy will work it out from your restocks.'
+            : '${item.name} lasts about $days ${days == 1 ? 'day' : 'days'}.',
       );
     } on ApiException catch (e) {
       customSnackBar(text: e.message, type: SnackBarType.error);

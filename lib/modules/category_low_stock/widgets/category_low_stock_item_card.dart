@@ -5,6 +5,7 @@ import '../../../shared/widgets/custom_button.dart';
 import '../../../theme/app_theme.dart';
 import '../controllers/category_low_stock_controller.dart';
 import 'find_in_stores_sheet.dart';
+import '../../items/widgets/usage_sheet.dart';
 import '../../../shared/widgets/item_photo.dart';
 
 class CategoryLowStockItemCard extends StatelessWidget {
@@ -50,6 +51,10 @@ class CategoryLowStockItemCard extends StatelessWidget {
                           color: item.isAvailable ? AppTheme.warningAccent : AppTheme.accentColor,
                         ),
                       ),
+                      if (lastStockedLabel(item) case final last?) ...[
+                        const SizedBox(height: 2),
+                        Text(last, style: TextStyle(fontSize: 12, color: AppTheme.greyColor)),
+                      ],
                     ],
                   ),
                 ),

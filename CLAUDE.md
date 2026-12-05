@@ -2,7 +2,7 @@
 
 This app is **My Grocery** (App Store identity `com.nestiy.app`, kept so existing users just update).
 Its Finance part moved to the separate **My Wallet** app (`nestiysg/MyWallet`, `com.nestiy.mywallet`)
-and is removed from this app; a closable Nestiy notice on the Dashboard points people there.
+and is removed from this app (the Dashboard's "Budgets have moved" notice was removed too, owner, Dec 2026).
 Both apps use the same nestiy.com accounts and data.
 
 Membership (owner's decision, Nov 2026, as My Wallet): **no in-app purchases and no talk of Pro, free
@@ -40,6 +40,10 @@ or set by owner/admins in `usage_sheet.dart`) and `isRunningOut`; running-out it
 shopping list (`ItemModel.isNeeded`) and the server's daily job sends "Running out soon".
 The Dashboard shows the last 30 days of how much of the list was stocked (`stock_trend_chart.dart`,
 grocery.php `stock_history`): a glowing light-green curve on a dark grid, as the owner's example.
+Under it, bars of the items stocked each day (`StockDay.restocked`, website v147); the total /
+needed numbers under the graph were removed (owner, Dec 2026). Items show "Last stocked …"
+(`lastStockedLabel`). The shopping list (cart) starts on **All** (every group's items that ran
+out or are running out; `CategoryLowStockController.allGroup`), then each group.
 
 App Store: `store/APP_STORE_LISTING.md` has every App Store Connect answer. Screenshots are the real
 screens with sample data (`test/store_screenshots_test.dart` → `store/raw/`), framed with captions
