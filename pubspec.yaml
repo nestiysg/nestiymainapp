@@ -79,6 +79,11 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # CocoaPods only, no Swift Package Manager: Firebase Analytics must come through CocoaPods so
+  # ios/Podfile's $FirebaseAnalyticsWithoutAdIdSupport applies (no advertising ID). Xcode's SPM
+  # also crashed resolving Firebase's packages (Dec 2026).
+  config:
+    enable-swift-package-manager: false
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

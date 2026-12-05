@@ -58,13 +58,17 @@ jobs:
           channel: stable
           flutter-version: 3.47.4
           cache: true
-      - name: Build for Android (debug, not for Play)
-        run: flutter build apk --debug
+      - name: Free disk space (the debug build filled the runner)
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost "$AGENT_TOOLSDIRECTORY/CodeQL" || true
+          df -h /
+      - name: Build for Android (release bundle with a test key, not for Play)
+        run: flutter build appbundle --release
       - name: No advertising ID permission
         run: |
-          manifest=build/app/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml
-          [ -f "$manifest" ] || manifest=$(find build/app/intermediates -name AndroidManifest.xml -path '*merged_manifest*debug*' | head -1)
+          manifest=$(find build/app/intermediates -name AndroidManifest.xml -path '*merged_manifest*elease*' | head -1)
           echo "Merged manifest: $manifest"
+          [ -n "$manifest" ] || { echo "::error::No merged release manifest found"; exit 1; }
           if grep -q "com.google.android.gms.permission.AD_ID" "$manifest"; then
             echo "::error::The AD_ID permission is in the Android app"; exit 1
           fi
