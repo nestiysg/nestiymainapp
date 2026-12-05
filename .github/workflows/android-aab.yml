@@ -10,7 +10,7 @@
 #   ANDROID_KEYSTORE_BASE64     the upload keystore file (.jks or .keystore), base64
 #   ANDROID_KEYSTORE_PASSWORD   the keystore's password
 #   ANDROID_KEY_ALIAS           the key's alias inside it (often "upload")
-#   ANDROID_KEY_PASSWORD        the key's password (often the same as the keystore's)
+#   ANDROID_KEY_PASSWORD        the key's password (optional when it's the same as the keystore's)
 # Without them the bundle is signed with a throwaway debug key and named "...-NOT-FOR-PLAY":
 # that only shows the app builds.
 #
@@ -79,6 +79,9 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          # The upload key's password is the same as the keystore's (MY_GROCERY_PLAY_SECRETS.txt), so
+          # ANDROID_KEY_PASSWORD may be left out.
+          KEY_PASSWORD="${KEY_PASSWORD:-$STORE_PASSWORD}"
           if [ -z "$KEYSTORE" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
             echo "::warning::The Google Play upload key secrets aren't set, so this bundle is signed with a debug key and can't be uploaded to Google Play. Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD, then run again."
             echo "signed=false" >> "$GITHUB_OUTPUT"
