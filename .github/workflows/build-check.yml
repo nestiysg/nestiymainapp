@@ -35,12 +35,15 @@ jobs:
       - name: Firebase Analytics is the no-advertising-ID kind
         run: |
           # The app must not contain Apple's advertising ID support (no tracking prompt).
-          if grep -q "FirebaseAnalyticsWithoutAdIdSupport" ios/Podfile.lock; then
-            echo "OK: FirebaseAnalyticsWithoutAdIdSupport"
+          # With $FirebaseAnalyticsWithoutAdIdSupport the plugin asks for FirebaseAnalytics/Core;
+          # the default (FirebaseAnalytics) brings the IdentitySupport part (the advertising ID).
+          grep -n "FirebaseAnalytics\|GoogleAppMeasurement" ios/Podfile.lock || true
+          if grep -q "FirebaseAnalytics/Core" ios/Podfile.lock; then
+            echo "OK: FirebaseAnalytics/Core (without advertising ID)"
           else
-            echo "::error::ios/Podfile.lock has no FirebaseAnalyticsWithoutAdIdSupport"; exit 1
+            echo "::error::ios/Podfile.lock has no FirebaseAnalytics/Core"; exit 1
           fi
-          if grep -q "GoogleAppMeasurementIdentitySupport" ios/Podfile.lock; then
+          if grep -q "IdentitySupport" ios/Podfile.lock; then
             echo "::error::GoogleAppMeasurementIdentitySupport (advertising ID) is in the app"; exit 1
           fi
 
