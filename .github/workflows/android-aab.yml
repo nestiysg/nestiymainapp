@@ -71,6 +71,14 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "Building version $name ($code)"
 
+      - name: Free disk space and memory (the bundle build outgrew GitHub's runner)
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost "$AGENT_TOOLSDIRECTORY/CodeQL" /usr/local/lib/node_modules || true
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          # a little swap, so Gradle and Kotlin together don't get the runner shut down
+          sudo fallocate -l 6G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2 || true
+          df -h / ; free -h
+
       - name: Install the upload key
         id: key
         env:
