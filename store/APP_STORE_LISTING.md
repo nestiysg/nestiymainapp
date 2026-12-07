@@ -8,6 +8,24 @@ newest TestFlight build (**119 or later**: Available / Not available items, new 
 receipt, the Groups tab and the shopping list on the Dashboard). It needs nestiy.com **website
 v116** live first.
 
+## Version 2.0.2 (the Glass look): what to change in App Store Connect
+
+2.0.0 and 2.0.1 are approved / submitted. For 2.0.2:
+
+1. App Store tab → **+** next to "iOS App" → version `2.0.2`.
+2. **Screenshots**: replace them with the new **01 to 09** from `store/appstore/iphone-large/`
+   (6.9"), `iphone/` (6.3", optional) and `ipad/` (13"). Header and Search Results artwork are unchanged.
+3. **What's New in This Version**:
+   ```
+   • A fresh new look: calm glass cards and a floating tab bar, in light and dark.
+   • Your shopping list opens on All, and each item shows when it was last stocked.
+   • The Dashboard graph shows how many items you stocked each day.
+   • Small improvements and fixes.
+   ```
+4. **Build**: **126 or later** (version 2.0.2).
+5. **App Privacy**: if not already done for 2.0.1, add Usage Data → Product Interaction (Step 3).
+6. Everything else (name, description, keywords, review notes) stays as below.
+
 ## Version 2.0.0: what to change in App Store Connect
 
 1. App Store tab → **+** next to "iOS App" → version `2.0.0`.

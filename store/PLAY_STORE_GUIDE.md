@@ -121,6 +121,15 @@ The app changed (Finance is gone; receipt photos and families are new), so open 
 Remove anything left from the old app: **Financial info** (purchase history, other financial info).
 Don't add: location, contacts, app activity/analytics, crash logs, advertising ID.
 
+## Version 2.0.2 (the Glass look)
+
+Upload `my-grocery-2.0.2-208.aab` (or later) as a new release, replace the phone and 10-inch
+tablet screenshots with the new ones in `store/appstore/android/` and `android-tablet/`, and use
+these release notes:
+```
+A fresh new look: calm glass cards and a floating tab bar, in light and dark. Your shopping list opens on All, each item shows when it was last stocked, and the Dashboard graph shows how many items you stocked each day.
+```
+
 ## Step 6. Release notes ("What's new", 500 max)
 
 ```
