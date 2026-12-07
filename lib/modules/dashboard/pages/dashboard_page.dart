@@ -115,11 +115,7 @@ class _GroceryEmptyState extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
-      decoration: BoxDecoration(
-        color: AppTheme.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6, offset: const Offset(0, 2))],
-      ),
+      decoration: AppTheme.glass(radius: 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -222,18 +218,15 @@ class _ReceiptCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppTheme.white,
-      borderRadius: BorderRadius.circular(20),
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(22),
       child: InkWell(
         key: const ValueKey('dashboard-receipt'),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         onTap: () => Get.toNamed(Routes.RECEIPT_SCAN),
-        child: Container(
+        child: Ink(
           padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.35)),
-          ),
+          decoration: AppTheme.glass(radius: 22),
           child: Row(
             children: [
               Container(

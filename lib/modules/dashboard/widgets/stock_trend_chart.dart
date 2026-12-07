@@ -105,20 +105,9 @@ class _StockTrendChartState extends State<StockTrendChart> {
     final change = today != null && start != null && first < _days.length - 1 ? today - start : null;
     final shown = _selected != null ? _days[_selected!] : null;
     final look = AppTheme.isDark ? _Look.dark : _Look.light;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 12, 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: look.panel),
-        border: Border.all(color: look.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: look.shadow),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+    // Glass theme (Dec 2026): the lines sit straight on the Groceries glass card, no panel.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(0, 2, 0, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

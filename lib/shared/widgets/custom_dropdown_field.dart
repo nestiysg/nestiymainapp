@@ -91,7 +91,7 @@ class CustomDropdownField<T> extends StatelessWidget {
           Container(
             height: 52,
             decoration: BoxDecoration(
-              color: fillColor ?? AppTheme.white,
+              color: fillColor ?? AppTheme.glassField,
               borderRadius: radius,
               border: Border.all(
                 color: borderColor ?? AppTheme.dividerColor,
@@ -121,7 +121,7 @@ class CustomDropdownField<T> extends StatelessWidget {
             ),
             decoration: InputDecoration(
               filled: true,
-              fillColor: fillColor ?? AppTheme.white,
+              fillColor: fillColor ?? AppTheme.glassField,
               contentPadding: effectivePadding,
               hintText: hint,
               hintStyle: hintStyle ?? TextStyle(color: AppTheme.greyTint1),

@@ -18,7 +18,9 @@ String? usageLabel(ItemModel item) {
   if (item.isRunningOut) return 'Running out soon';
   final out = item.runOutAt;
   final lasts = 'Lasts about $days ${days == 1 ? 'day' : 'days'}';
-  return out == null ? lasts : '$lasts · runs out ${DateFormat('d MMM').format(out)}';
+  return out == null
+      ? lasts
+      : '$lasts · runs out ${DateFormat('d MMM').format(out)}';
 }
 
 /// "Last stocked today / yesterday / 22 Nov" (the year too when it isn't this year); null when the
@@ -39,8 +41,11 @@ String? lastStockedLabel(ItemModel item, {DateTime? now}) {
 
 /// How long the item lasts, and (for the owner and admins) a way to change it.
 /// Returns the item as saved, or null when nothing changed.
-Future<ItemModel?> showUsageSheet(ItemModel item) =>
-    Get.bottomSheet<ItemModel>(_UsageSheet(item: item), isScrollControlled: true, backgroundColor: Colors.transparent);
+Future<ItemModel?> showUsageSheet(ItemModel item) => Get.bottomSheet<ItemModel>(
+  _UsageSheet(item: item),
+  isScrollControlled: true,
+  backgroundColor: Colors.transparent,
+);
 
 class _UsageSheet extends StatefulWidget {
   const _UsageSheet({required this.item});
@@ -83,13 +88,20 @@ class _UsageSheetState extends State<_UsageSheet> {
     final date = DateFormat('d MMM');
     final String about;
     if (manual != null) {
-      about = est == null ? 'You set this.' : 'You set this. From your restocks, Nestiy would say about $est ${est == 1 ? 'day' : 'days'}.';
+      about = est == null
+          ? 'You set this.'
+          : 'You set this. From your restocks, Nestiy would say about $est ${est == 1 ? 'day' : 'days'}.';
     } else if (est != null) {
       about = 'Nestiy worked this out from how often you restock it.';
     } else {
-      about = 'Nestiy learns this from your restocks: after the next one, it can tell you roughly how long it lasts.';
+      about =
+          'Nestiy learns this from your restocks: after the next one, it can tell you roughly how long it lasts.';
     }
-    final muted = TextStyle(fontSize: 13, height: 1.4, color: AppTheme.greyColor);
+    final muted = TextStyle(
+      fontSize: 13,
+      height: 1.4,
+      color: AppTheme.greyColor,
+    );
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
@@ -106,7 +118,11 @@ class _UsageSheetState extends State<_UsageSheet> {
             Text(
               'How long does ${item.name} last?',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textColor),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: AppTheme.textColor,
+              ),
             ),
             const SizedBox(height: 6),
             Text(about, textAlign: TextAlign.center, style: muted),
@@ -124,36 +140,64 @@ class _UsageSheetState extends State<_UsageSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _RoundButton(icon: Icons.remove, onTap: _days > 1 && !_busy ? () => _step(-1) : null),
+                  _RoundButton(
+                    icon: Icons.remove,
+                    onTap: _days > 1 && !_busy ? () => _step(-1) : null,
+                  ),
                   const SizedBox(width: 18),
                   Column(
                     children: [
                       Text(
                         '$_days',
                         key: const ValueKey('usage-days'),
-                        style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: AppTheme.textColor),
+                        style: TextStyle(
+                          fontSize: 34,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.textColor,
+                        ),
                       ),
                       Text(_days == 1 ? 'day' : 'days', style: muted),
                     ],
                   ),
                   const SizedBox(width: 18),
-                  _RoundButton(icon: Icons.add, onTap: _days < 365 && !_busy ? () => _step(1) : null),
+                  _RoundButton(
+                    icon: Icons.add,
+                    onTap: _days < 365 && !_busy ? () => _step(1) : null,
+                  ),
                 ],
               ),
               const SizedBox(height: 18),
-              CustomButton(label: 'Save', isLoading: _busy, onPressed: _busy ? null : () => _save(_days)),
+              CustomButton(
+                label: 'Save',
+                isLoading: _busy,
+                onPressed: _busy ? null : () => _save(_days),
+              ),
               if (manual != null) ...[
                 const SizedBox(height: 6),
-                CustomButton(label: 'Let Nestiy work it out', variant: ButtonVariant.text, onPressed: _busy ? null : () => _save(null)),
+                CustomButton(
+                  label: 'Let Nestiy work it out',
+                  variant: ButtonVariant.text,
+                  onPressed: _busy ? null : () => _save(null),
+                ),
               ],
             ] else ...[
               Text(
-                item.usageDays == null ? 'Not known yet.' : 'About ${item.usageDays} days.',
+                item.usageDays == null
+                    ? 'Not known yet.'
+                    : 'About ${item.usageDays} days.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textColor),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textColor,
+                ),
               ),
               const SizedBox(height: 6),
-              Text('The family owner or an admin can change this.', textAlign: TextAlign.center, style: muted),
+              Text(
+                'The family owner or an admin can change this.',
+                textAlign: TextAlign.center,
+                style: muted,
+              ),
               const SizedBox(height: 14),
               CustomButton(label: 'OK', onPressed: () => Get.back()),
             ],
@@ -178,7 +222,10 @@ class _RoundButton extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Icon(icon, color: onTap == null ? AppTheme.greyTint1 : AppTheme.primaryColor),
+        child: Icon(
+          icon,
+          color: onTap == null ? AppTheme.greyTint1 : AppTheme.primaryColor,
+        ),
       ),
     ),
   );

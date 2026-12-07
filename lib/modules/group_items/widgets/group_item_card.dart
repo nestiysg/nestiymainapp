@@ -30,104 +30,112 @@ class GroupItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final out = !item.isAvailable;
+    // Glass theme: each item is a glass card; one that isn't available gets a faint red wash.
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      color: out ? AppTheme.errorColor.withValues(alpha: 0.04) : AppTheme.white,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _Thumbnail(item: item),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.name,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (!hideCategoryChip &&
-                    (item.category ?? '').trim().isNotEmpty) ...[
-                  const SizedBox(height: 4),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      decoration: AppTheme.glass(radius: 20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          color: out ? AppTheme.errorColor.withValues(alpha: 0.05) : null,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _Thumbnail(item: item),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    item.category!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: AppTheme.greyColor,
+                    item.name,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                ],
-                if (onUsageTap != null)
-                  _UsageLine(item: item, onTap: onUsageTap!),
-                if (lastStockedLabel(item) case final last?) ...[
-                  const SizedBox(height: 4),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.event_available_rounded,
-                        size: 14,
+                  if (!hideCategoryChip &&
+                      (item.category ?? '').trim().isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      item.category!,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
                         color: AppTheme.greyColor,
                       ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          last,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: AppTheme.greyColor,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              AvailabilityToggle(
-                available: item.isAvailable,
-                compact: true,
-                onChanged: onAvailableChanged,
-              ),
-              if (Get.find<FamilyService>().canEdit)
-                GestureDetector(
-                  onTap: onDetailsTap,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 10, bottom: 4),
-                    child: Row(
+                    ),
+                  ],
+                  if (onUsageTap != null)
+                    _UsageLine(item: item, onTap: onUsageTap!),
+                  if (lastStockedLabel(item) case final last?) ...[
+                    const SizedBox(height: 4),
+                    Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.edit_outlined,
-                          size: 16,
-                          color: AppTheme.greyTint1,
+                          Icons.event_available_rounded,
+                          size: 14,
+                          color: AppTheme.greyColor,
                         ),
                         const SizedBox(width: 4),
-                        Text(
-                          'Edit',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppTheme.greyTint1,
-                            fontWeight: FontWeight.w500,
+                        Flexible(
+                          child: Text(
+                            last,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: AppTheme.greyColor,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                AvailabilityToggle(
+                  available: item.isAvailable,
+                  compact: true,
+                  onChanged: onAvailableChanged,
                 ),
-            ],
-          ),
-        ],
+                if (Get.find<FamilyService>().canEdit)
+                  GestureDetector(
+                    onTap: onDetailsTap,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 10, bottom: 4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.edit_outlined,
+                            size: 16,
+                            color: AppTheme.greyTint1,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Edit',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.greyTint1,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

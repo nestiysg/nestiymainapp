@@ -11,6 +11,7 @@ import '../../shared/widgets/custom_snackbar.dart';
 import '../../shared/widgets/nestiy.dart';
 import '../../theme/app_theme.dart';
 import '../../shared/widgets/custom_button.dart';
+import '../../shared/widgets/glass_background.dart';
 
 /// Join a family with an invitation code (typed in, or from an invitation link).
 class FamilyJoinPage extends StatefulWidget {
@@ -106,7 +107,7 @@ class _FamilyJoinPageState extends State<FamilyJoinPage> {
             leadingOnTap: () => Get.back(),
           ),
         ),
-        body: ListView(
+        body: GlassBackground(child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           children: [
             NestiyImage(
@@ -149,7 +150,7 @@ class _FamilyJoinPageState extends State<FamilyJoinPage> {
                 decoration: InputDecoration(
                   hintText: 'ABCD-2345',
                   counterText: '',
-                  fillColor: AppTheme.white,
+                  fillColor: AppTheme.glassField,
                   errorText: _error,
                   errorMaxLines: 3,
                 ),
@@ -224,7 +225,7 @@ class _FamilyJoinPageState extends State<FamilyJoinPage> {
               ),
             ],
           ],
-        ),
+        )),
       ),
     );
   }

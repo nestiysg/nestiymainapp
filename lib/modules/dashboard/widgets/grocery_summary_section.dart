@@ -41,11 +41,7 @@ class GrocerySummarySection extends GetView<DashboardController> {
         ),
         Container(
           padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
-          decoration: BoxDecoration(
-            color: AppTheme.white,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6, offset: const Offset(0, 2))],
-          ),
+          decoration: AppTheme.glass(radius: 24),
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [GrocerySummaryOverview(), GrocerySummaryOutOfStockList()],

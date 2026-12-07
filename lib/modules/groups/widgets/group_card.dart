@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../routes/app_routes.dart';
-import '../../../shared/constants/app_constants.dart';
 import '../../../theme/app_theme.dart';
 import '../controllers/groups_controller.dart';
 import '../models/group_model.dart';
@@ -25,19 +24,9 @@ class GroupCard extends StatelessWidget {
     return GestureDetector(
       onTap: _onTap,
       child: Container(
-        decoration: BoxDecoration(
-          color: AppTheme.white,
-          borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+        decoration: AppTheme.glass(radius: 22),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
+          borderRadius: BorderRadius.circular(22),
           child: IntrinsicHeight(
             child: Row(
               children: [

@@ -7,6 +7,7 @@ import '../../../shared/widgets/custom_button.dart';
 import '../../../shared/widgets/custom_textfield.dart';
 import '../../../theme/app_theme.dart';
 import '../controllers/profile_settings_controller.dart';
+import '../../../shared/widgets/glass_background.dart';
 
 class ProfileSettingsPage extends GetView<ProfileSettingsController> {
   const ProfileSettingsPage({super.key});
@@ -19,7 +20,7 @@ class ProfileSettingsPage extends GetView<ProfileSettingsController> {
         leadingIcon: Icons.arrow_back,
         leadingOnTap: () => Get.back(),
       ),
-      body: SingleChildScrollView(
+      body: GlassBackground(child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
@@ -139,7 +140,7 @@ class ProfileSettingsPage extends GetView<ProfileSettingsController> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }

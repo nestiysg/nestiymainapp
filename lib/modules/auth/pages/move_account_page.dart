@@ -6,6 +6,7 @@ import '../../../shared/constants/app_constants.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../../../theme/theme.dart';
 import '../controllers/move_account_controller.dart';
+import '../../../shared/widgets/glass_background.dart';
 
 /// Shown once after updating from version 1: the account moves to nestiy.com.
 class MoveAccountPage extends GetView<MoveAccountController> {
@@ -16,7 +17,7 @@ class MoveAccountPage extends GetView<MoveAccountController> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        body: Container(
+        body: GlassBackground(child: Container(
           height: double.infinity,
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -50,7 +51,7 @@ class MoveAccountPage extends GetView<MoveAccountController> {
               ),
             ),
           ),
-        ),
+        )),
       ),
     );
   }

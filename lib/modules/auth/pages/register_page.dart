@@ -15,6 +15,7 @@ import '../controllers/login_controller.dart';
 import '../controllers/sign_up_controller.dart';
 import 'widgets/apple_sign_in_button.dart';
 import 'widgets/google_sign_in_button.dart';
+import '../../../shared/widgets/glass_background.dart';
 
 class RegisterPage extends GetView<SignUpController> {
   const RegisterPage({super.key});
@@ -24,7 +25,7 @@ class RegisterPage extends GetView<SignUpController> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        body: SafeArea(
+        body: GlassBackground(child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(
               horizontal: AppConstants.defaultPadding,
@@ -330,7 +331,7 @@ class RegisterPage extends GetView<SignUpController> {
               ),
             ),
           ),
-        ),
+        )),
       ),
     );
   }

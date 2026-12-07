@@ -64,7 +64,11 @@ class ItemModel {
     required this.updatedAt,
   });
 
-  ItemModel copyWith({String? groupName, String? category, int? currentStock}) => ItemModel(
+  ItemModel copyWith({
+    String? groupName,
+    String? category,
+    int? currentStock,
+  }) => ItemModel(
     lastFilledAt: lastFilledAt,
     usageDays: usageDays,
     usageDaysEstimated: usageDaysEstimated,
@@ -120,9 +124,15 @@ class ItemModel {
     isLowStock: j['isLowStock'] == true,
     unit: (j['unit'] as String?) ?? 'pcs',
     qrCode: (j['qrCode'] as String?) ?? '',
-    imageUrl: j['imageUrl'] == null ? null : AppConfig.absolute(j['imageUrl'] as String),
-    thumbUrl: j['thumbUrl'] == null ? null : AppConfig.absolute(j['thumbUrl'] as String),
-    largeUrl: j['largeUrl'] == null ? null : AppConfig.absolute(j['largeUrl'] as String),
+    imageUrl: j['imageUrl'] == null
+        ? null
+        : AppConfig.absolute(j['imageUrl'] as String),
+    thumbUrl: j['thumbUrl'] == null
+        ? null
+        : AppConfig.absolute(j['thumbUrl'] as String),
+    largeUrl: j['largeUrl'] == null
+        ? null
+        : AppConfig.absolute(j['largeUrl'] as String),
     photoId: j['photoId'] as String?,
     lastFilledAt: _date(j['lastFilledAt']),
     usageDays: (j['usageDays'] as num?)?.toInt(),
@@ -130,9 +140,14 @@ class ItemModel {
     usageDaysManual: (j['usageDaysManual'] as num?)?.toInt(),
     runOutAt: _date(j['runOutAt']),
     isRunningOut: j['isRunningOut'] == true,
-    createdAt: DateTime.fromMillisecondsSinceEpoch((j['createdAt'] as num?)?.toInt() ?? 0),
-    updatedAt: DateTime.fromMillisecondsSinceEpoch((j['updatedAt'] as num?)?.toInt() ?? 0),
+    createdAt: DateTime.fromMillisecondsSinceEpoch(
+      (j['createdAt'] as num?)?.toInt() ?? 0,
+    ),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(
+      (j['updatedAt'] as num?)?.toInt() ?? 0,
+    ),
   );
 
-  static DateTime? _date(dynamic v) => v is num ? DateTime.fromMillisecondsSinceEpoch(v.toInt()) : null;
+  static DateTime? _date(dynamic v) =>
+      v is num ? DateTime.fromMillisecondsSinceEpoch(v.toInt()) : null;
 }

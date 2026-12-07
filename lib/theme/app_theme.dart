@@ -32,7 +32,7 @@ class AppTheme {
 
   // Light palette
   static const _lightSurface = Color(0xFFFFFFFF);
-  static const _lightBackground = Color(0xFFFAFAFA);
+  static const _lightBackground = Color(0xFFF4F7F5); // Glass theme page (Dec 2026)
   static const _lightText = Color(0xFF212121);
   static const _lightGrey = Color(0xFF64748B);
   static const _lightGreyTint1 = Color(0xFF94A3B8);
@@ -41,7 +41,7 @@ class AppTheme {
 
   // Dark palette: warm, slightly green-tinted greys so Nestiy's glow stands out.
   static const _darkSurface = Color(0xFF1C211E);
-  static const _darkBackground = Color(0xFF121614);
+  static const _darkBackground = Color(0xFF141A18); // Glass theme page (Dec 2026)
   static const _darkText = Color(0xFFECEFEC);
   static const _darkGrey = Color(0xFFA7B2AA);
   static const _darkGreyTint1 = Color(0xFF7F8B83);
@@ -98,6 +98,64 @@ class AppTheme {
   /// A pale tint of [color] for highlight boxes, readable in both themes.
   static Color soft(Color color, [double lightAlpha = 0.12]) =>
       color.withValues(alpha: isDark ? lightAlpha + 0.10 : lightAlpha);
+
+  // ── Glass theme (Dec 2026): the Nestiy benchmark from My Wallet, values copied exactly
+  //    (nestiysg/mywallet docs/glass-theme/README.md). ─────────────────────────────
+
+  /// The glassy card (owner, Dec 2026, as in the approved mockup): see-through
+  /// glass (a brighter sheen at the top left fading down), a 1 px bright edge
+  /// drawn as an outline (so it takes no layout room) and, in the light theme,
+  /// a soft shadow. No blur, so it costs nothing to draw.
+  static BoxDecoration glass({double radius = 16}) => BoxDecoration(
+    borderRadius: BorderRadius.circular(radius),
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: isDark
+          // The approved mockup's dark tiles (#2D332F → #262C2A).
+          ? const [Color(0xFF2D332F), Color(0xFF282E2B), Color(0xFF252B28)]
+          : [Colors.white.withValues(alpha: 0.95), Colors.white.withValues(alpha: 0.78), Colors.white.withValues(alpha: 0.66)],
+      stops: const [0, 0.45, 1],
+    ),
+    boxShadow: [
+      BoxShadow(color: isDark ? const Color(0xFF3B423E) : Colors.white, spreadRadius: 1),
+      if (!isDark)
+        BoxShadow(color: const Color(0xFF1E5032).withValues(alpha: 0.07), blurRadius: 24, offset: const Offset(0, 8)),
+    ],
+  );
+
+  /// A smaller glass square inside a glass card (a group's picture).
+  static BoxDecoration glassInset({double radius = 16}) => BoxDecoration(
+    borderRadius: BorderRadius.circular(radius),
+    color: isDark ? const Color(0xFF353C38) : Colors.white.withValues(alpha: 0.85),
+    boxShadow: [
+      BoxShadow(color: isDark ? const Color(0xFF454C48) : Colors.white, spreadRadius: 1),
+    ],
+  );
+
+  /// Text fields on the glass pages.
+  static Color get glassField => isDark ? const Color(0xFF242A27) : Colors.white.withValues(alpha: 0.88);
+
+  /// A transaction row inside a day's glass card.
+  static Color get glassRow => isDark ? const Color(0xFF272D2A) : Colors.white.withValues(alpha: 0.8);
+
+  /// A bar's empty track (the mockup's #3D4341 in the dark theme).
+  static Color get glassTrack => isDark ? const Color(0xFF3D4341) : const Color(0xFFE3E8E5);
+
+  /// The bright green of the glassy look (chips, bars).
+  static Color get glassGreen => isDark ? const Color(0xFF5EE08A) : const Color(0xFF2E9B57);
+
+  /// The selected pill and main buttons: glossy green with a soft green glow.
+  static List<BoxShadow> get greenGlow => [
+    BoxShadow(color: const Color(0xFF2F8F4E).withValues(alpha: 0.45), blurRadius: 14, offset: const Offset(0, 4)),
+  ];
+
+  /// The selected period pill: glossy, but dark enough for white text.
+  static const selectedGloss = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF6FD08B), Color(0xFF2F8F4E)],
+  );
 
   static ThemeData get lightTheme => _build(Brightness.light);
   static ThemeData get darkTheme => _build(Brightness.dark);

@@ -19,7 +19,8 @@ class SettingsPage extends GetView<SettingsController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: Colors
+          .transparent, // the home screen's glass background shows through
       body: SafeArea(
         child: Obx(
           () => SingleChildScrollView(
@@ -90,19 +91,7 @@ class SettingsPage extends GetView<SettingsController> {
                       const _SectionTitle(title: 'INFORMATION & SUPPORT'),
                       const SizedBox(height: 12),
                       Container(
-                        decoration: BoxDecoration(
-                          color: AppTheme.white,
-                          borderRadius: BorderRadius.circular(
-                            AppConstants.defaultBorderRadius,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.04),
-                              blurRadius: 6,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
+                        decoration: AppTheme.glass(radius: 22),
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppConstants.defaultPadding,
                         ),
@@ -118,7 +107,10 @@ class SettingsPage extends GetView<SettingsController> {
                               icon: Icons.lightbulb_outline_rounded,
                               onTap: () async {
                                 await Get.find<TipsService>().showAllAgain();
-                                customSnackBar(text: 'Nestiy’s tips are back on every screen.');
+                                customSnackBar(
+                                  text:
+                                      'Nestiy’s tips are back on every screen.',
+                                );
                               },
                             ),
                             SettingsActionTile(
@@ -201,74 +193,67 @@ class _PersonalIdentityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppTheme.white,
-      borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
-      child: InkWell(
+    return DecoratedBox(
+      decoration: AppTheme.glass(radius: 22),
+      child: Material(
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
-        onTap: onTap,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(AppConstants.defaultPadding),
-          decoration: BoxDecoration(
-            color: AppTheme.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: isLoading
-                    ? const SizedBox(
-                        height: 52,
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
+          onTap: onTap,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppConstants.defaultPadding),
+            decoration: AppTheme.glass(radius: 22),
+            child: Row(
+              children: [
+                Expanded(
+                  child: isLoading
+                      ? const SizedBox(
+                          height: 52,
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              name,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.textColor,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              email,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppTheme.greyColor,
+                              ),
+                            ),
+                          ],
                         ),
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            name,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.textColor,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            email,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: AppTheme.greyColor,
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
-              const SizedBox(width: 12),
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(26),
                 ),
-                child: const Icon(
-                  Icons.edit_rounded,
-                  size: 24,
-                  color: AppTheme.primaryColor,
+                const SizedBox(width: 12),
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(26),
+                  ),
+                  child: const Icon(
+                    Icons.edit_rounded,
+                    size: 24,
+                    color: AppTheme.primaryColor,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -291,17 +276,7 @@ class _ThemeChooser extends StatelessWidget {
     final themes = Get.find<ThemeService>();
     return Container(
       padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: AppTheme.white,
-        borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppTheme.glass(radius: 22),
       child: Obx(
         () => Row(
           children: [
@@ -322,7 +297,12 @@ class _ThemeChooser extends StatelessWidget {
 }
 
 class _ThemeOption extends StatelessWidget {
-  const _ThemeOption({required this.label, required this.icon, required this.selected, required this.onTap});
+  const _ThemeOption({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final IconData icon;
@@ -341,12 +321,18 @@ class _ThemeOption extends StatelessWidget {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? AppTheme.primaryColor.withValues(alpha: 0.16) : Colors.transparent,
+            color: selected
+                ? AppTheme.primaryColor.withValues(alpha: 0.16)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Column(
             children: [
-              Icon(icon, size: 22, color: selected ? AppTheme.primaryColor : AppTheme.greyColor),
+              Icon(
+                icon,
+                size: 22,
+                color: selected ? AppTheme.primaryColor : AppTheme.greyColor,
+              ),
               const SizedBox(height: 4),
               Text(
                 label,
@@ -371,56 +357,77 @@ class _FamilyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final family = Get.find<FamilyService>();
-    return Material(
-      color: AppTheme.white,
-      borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
-      child: InkWell(
+    return DecoratedBox(
+      decoration: AppTheme.glass(radius: 22),
+      child: Material(
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
-        onTap: () => Get.toNamed(Routes.FAMILY),
-        child: Padding(
-          padding: const EdgeInsets.all(AppConstants.defaultPadding),
-          child: Obx(() {
-            final s = family.status.value;
-            final String title;
-            final String subtitle;
-            switch (s?.role) {
-              case 'owner':
-                title = 'Your family';
-                subtitle = '${s!.members.length} ${s.members.length == 1 ? 'person shares' : 'people share'} your grocery list';
-              case 'admin':
-              case 'member':
-                title = '${s!.owner?.displayName ?? 'A'}’s family';
-                subtitle = 'You’re ${s.role == 'admin' ? 'an admin' : 'a member'}';
-              default:
-                title = 'Share with your family';
-                subtitle = 'Invite family members, or join a family';
-            }
-            return Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(21),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
+          onTap: () => Get.toNamed(Routes.FAMILY),
+          child: Padding(
+            padding: const EdgeInsets.all(AppConstants.defaultPadding),
+            child: Obx(() {
+              final s = family.status.value;
+              final String title;
+              final String subtitle;
+              switch (s?.role) {
+                case 'owner':
+                  title = 'Your family';
+                  subtitle =
+                      '${s!.members.length} ${s.members.length == 1 ? 'person shares' : 'people share'} your grocery list';
+                case 'admin':
+                case 'member':
+                  title = '${s!.owner?.displayName ?? 'A'}’s family';
+                  subtitle =
+                      'You’re ${s.role == 'admin' ? 'an admin' : 'a member'}';
+                default:
+                  title = 'Share with your family';
+                  subtitle = 'Invite family members, or join a family';
+              }
+              return Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(21),
+                    ),
+                    child: const Icon(
+                      Icons.family_restroom_rounded,
+                      color: AppTheme.primaryColor,
+                    ),
                   ),
-                  child: const Icon(Icons.family_restroom_rounded, color: AppTheme.primaryColor),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textColor)),
-                      const SizedBox(height: 2),
-                      Text(subtitle, style: TextStyle(fontSize: 13, color: AppTheme.greyColor)),
-                    ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.textColor,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppTheme.greyColor,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Icon(Icons.chevron_right_rounded, color: AppTheme.greyTint1),
-              ],
-            );
-          }),
+                  Icon(Icons.chevron_right_rounded, color: AppTheme.greyTint1),
+                ],
+              );
+            }),
+          ),
         ),
       ),
     );

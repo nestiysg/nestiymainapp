@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../theme/app_theme.dart';
+import '../../../../shared/widgets/glass_background.dart';
 
 /// The layout of the sign-in screens: one plain background, content centred
 /// up to a comfortable width, and scrolling when the keyboard or a small
@@ -20,7 +21,7 @@ class AuthScaffold extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: appBar,
-        body: SafeArea(
+        body: GlassBackground(child: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -44,7 +45,7 @@ class AuthScaffold extends StatelessWidget {
               ),
             ),
           ),
-        ),
+        )),
       ),
     );
   }

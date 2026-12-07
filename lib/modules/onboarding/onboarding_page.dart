@@ -5,6 +5,7 @@ import '../../shared/services/tips_service.dart';
 import '../../shared/widgets/nestiy.dart';
 import '../../theme/app_theme.dart';
 import '../../shared/widgets/custom_button.dart';
+import '../../shared/widgets/glass_background.dart';
 
 class _Slide {
   const _Slide(this.pose, this.title, this.message);
@@ -75,7 +76,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       },
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
-        body: Container(
+        body: GlassBackground(child: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
@@ -158,7 +159,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
               ],
             ),
           ),
-        ),
+        )),
       ),
     );
   }

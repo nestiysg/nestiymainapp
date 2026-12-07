@@ -15,14 +15,20 @@ by grocery.php / family.php (402 `plan_limit`). Only then does the app show a no
 reached, plus one plain-text line, exactly "Manage your account at nestiy.com"
 (`membershipNoticeAccountLine`; owner, 1 Dec 2026, the same in every Nestiy app): not tappable, not a
 link. Never the server's own message, and no buy, upgrade, Pro, plan, price, membership or trial words.
-`test/membership_notice_test.dart` checks the line is there (plain text) and no sales words appear. The look follows My Wallet (gradient
-buttons, `AddFab`, a thin line above the tabs).
+`test/membership_notice_test.dart` checks the line is there (plain text) and no sales words appear. The look is the **Glass theme** (owner, 7 Dec 2026), the
+Nestiy benchmark from My Wallet (`nestiysg/mywallet` docs/glass-theme/README.md), values copied
+exactly: `AppTheme.glass(radius:)` cards (22 tiles, 24 big cards, 20 rows; the edge is a 1 px
+outline shadow, never a Border on fixed tiles), `GlassBackground` behind every page (the tabs get it
+from HomePage), the floating frosted `GlassTabBar` (content scrolls behind it, `extendBody`),
+`AppTheme.glassField` for fields, `GlassSegmented`/`GlassProgress` when a choice bar or bar is
+needed. Sheets and dialogs stay solid. Main buttons and `AddFab` keep My Wallet's green gradient.
 
 Character: drawn with the **Eggi** art (owner's decision, Nov 2026, as the website):
 `assets/eggi/<pose>.webp`, 512 px copies of `brand/eggi/webp` in the website repo, shown through
 `NestiyImage` (`NestiyPose`). **Its name in every text is Nestiy** (owner, 29 Nov 2026: "The character
 name should be Nestiy. Not Eggi"): "Tip from Nestiy", "Hi, I'm Nestiy!", store captions. Never write
-"Eggi" in the app or its store texts. The earlier
+"Eggi" in the app or its store texts. `test/character_name_test.dart` fails on Eggi/Fairy or "Nestiy App"
+in any app text and checks the app names (iPhone display + bundle name, Android label: My Grocery). The earlier
 character's images stay in `assets/nestiy/` (never delete a character's files) but aren't bundled.
 
 Receipt scan and run-out reminders (website v113): `lib/modules/receipt/` sends a receipt photo to
@@ -39,7 +45,8 @@ everywhere (`NestiyImage.standardSize`; the 512 px webp files share one face siz
 or set by owner/admins in `usage_sheet.dart`) and `isRunningOut`; running-out items are on the
 shopping list (`ItemModel.isNeeded`) and the server's daily job sends "Running out soon".
 The Dashboard shows the last 30 days of how much of the list was stocked (`stock_trend_chart.dart`,
-grocery.php `stock_history`): a glowing light-green curve on a dark grid, as the owner's example.
+grocery.php `stock_history`): a glowing light-green curve straight on the Groceries glass card (Glass
+theme: no separate panel).
 In the same graph (owner: "merge two graphs into one"), sky-blue bars of the items stocked each day
 (`StockDay.restocked`, website v147) with a legend; the total /
 needed numbers under the graph were removed (owner, Dec 2026). Items show "Last stocked …"

@@ -26,7 +26,7 @@ class GroupsPage extends GetView<GroupsController> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: AppTheme.backgroundColor,
+        backgroundColor: Colors.transparent, // the home screen's glass background shows through
         body: SafeArea(
           child: RefreshIndicator(
             onRefresh: controller.refresh,
@@ -94,7 +94,7 @@ class GroupsPage extends GetView<GroupsController> {
                       controller: controller.searchController,
                       hint: 'Search groups...',
                       prefixIcon: Icon(Icons.search, color: AppTheme.greyTint1),
-                      fillColor: AppTheme.white,
+                      fillColor: AppTheme.glassField,
                     ),
                   ),
 

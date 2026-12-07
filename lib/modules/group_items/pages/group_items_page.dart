@@ -10,6 +10,7 @@ import '../widgets/group_item_card.dart';
 import '../widgets/group_items_empty_state.dart';
 import '../../../shared/widgets/nestiy.dart';
 import '../../../shared/services/family_service.dart';
+import '../../../shared/widgets/glass_background.dart';
 
 class GroupItemsPage extends GetView<GroupItemsController> {
   const GroupItemsPage({super.key});
@@ -110,7 +111,7 @@ class GroupItemsPage extends GetView<GroupItemsController> {
               ? const SizedBox.shrink()
               : AddFab(onPressed: controller.onAddItemTap, tooltip: 'Add item'),
         ),
-        body: Column(
+        body: GlassBackground(child: Column(
           children: [
             // ── Search Bar ──────────────────────────────────────
             Padding(
@@ -125,7 +126,7 @@ class GroupItemsPage extends GetView<GroupItemsController> {
                 onFieldSubmitted: (_) => controller.onSearchTap(),
                 onChanged: (_) => controller.onSearchTap(),
                 filled: true,
-                fillColor: AppTheme.white,
+                fillColor: AppTheme.glassField,
                 borderColor: AppTheme.dividerColor,
                 borderRadius: BorderRadius.circular(8),
                 contentPadding: const EdgeInsets.symmetric(
@@ -145,8 +146,7 @@ class GroupItemsPage extends GetView<GroupItemsController> {
 
             // ── Column Headers ──────────────────────────────────
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              color: AppTheme.white,
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
               child: Row(
                 children: [
                   Expanded(
@@ -273,14 +273,13 @@ class GroupItemsPage extends GetView<GroupItemsController> {
                         ),
                       );
                     },
-                    separatorBuilder: (context, index) =>
-                        Divider(height: 1, color: AppTheme.dividerColor),
+                    separatorBuilder: (context, index) => const SizedBox.shrink(),
                   ),
                 );
               }),
             ),
           ],
-        ),
+        )),
       ),
     );
   }

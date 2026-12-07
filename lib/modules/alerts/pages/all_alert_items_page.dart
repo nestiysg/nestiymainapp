@@ -6,6 +6,7 @@ import '../../../theme/app_theme.dart';
 import '../../group_items/widgets/group_item_card.dart';
 import '../../group_items/widgets/group_items_empty_state.dart';
 import '../controllers/alerts_controller.dart';
+import '../../../shared/widgets/glass_background.dart';
 
 class AllAlertItemsPage extends GetView<AlertsController> {
   const AllAlertItemsPage({super.key});
@@ -15,7 +16,7 @@ class AllAlertItemsPage extends GetView<AlertsController> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: CustomAppBar(leadingIcon: Icons.arrow_back, title: 'All Alerts', leadingOnTap: () => Get.back()),
-      body: Obx(() {
+      body: GlassBackground(child: Obx(() {
         final alertItems = controller.allAlertItems;
 
         if (controller.isAlertsLoading.value && alertItems.isEmpty) {
@@ -30,16 +31,14 @@ class AllAlertItemsPage extends GetView<AlertsController> {
           children: [
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-              color: AppTheme.white,
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
               child: Text(
                 '${alertItems.length} alert items',
                 style: TextStyle(fontSize: 13, color: AppTheme.greyColor, fontWeight: FontWeight.w600),
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              color: AppTheme.white,
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
               child: Row(
                 children: [
                   Expanded(
@@ -86,13 +85,13 @@ class AllAlertItemsPage extends GetView<AlertsController> {
                       onDetailsTap: () => controller.onItemCardTap(item),
                     );
                   },
-                  separatorBuilder: (context, index) => Divider(height: 1, color: AppTheme.dividerColor),
+                  separatorBuilder: (context, index) => const SizedBox.shrink(),
                 ),
               ),
             ),
           ],
         );
-      }),
+      })),
     );
   }
 }

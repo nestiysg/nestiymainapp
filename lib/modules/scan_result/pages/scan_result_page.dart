@@ -10,6 +10,7 @@ import '../controllers/scan_result_controller.dart';
 import '../../../shared/widgets/item_photo.dart';
 import '../../items/models/item_model.dart';
 import '../../../shared/services/family_service.dart';
+import '../../../shared/widgets/glass_background.dart';
 
 class ScanResultPage extends GetView<ScanResultController> {
   const ScanResultPage({super.key});
@@ -23,322 +24,322 @@ class ScanResultPage extends GetView<ScanResultController> {
         leadingIcon: Icons.arrow_back,
         leadingOnTap: () => Get.back(),
       ),
-      body: GetBuilder<ScanResultController>(
-        builder: (_) {
-          if (controller.isInitializing) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: GlassBackground(
+        child: GetBuilder<ScanResultController>(
+          builder: (_) {
+            if (controller.isInitializing) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-          if (!controller.hasScannedItem) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.inventory_2_outlined,
-                      size: 56,
-                      color: AppTheme.greyColor,
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Product not found',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
+            if (!controller.hasScannedItem) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.inventory_2_outlined,
+                        size: 56,
+                        color: AppTheme.greyColor,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Product not found',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'The item from this notification is unavailable.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppTheme.greyColor,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      CustomButton(
+                        onPressed: controller.done,
+                        label: 'Done',
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  if (!controller.isFromNotification)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.successChip,
+                        border: Border.all(color: AppTheme.successBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: const BoxDecoration(
+                              color: AppTheme.primaryColor,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.check_rounded,
+                              color: Colors.white,
+                              size: 24,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Scan Successful',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppTheme.successStrong,
+                                  ),
+                                ),
+                                Text(
+                                  'Item matched in inventory',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: AppTheme.successStrong,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'The item from this notification is unavailable.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 14, color: AppTheme.greyColor),
-                    ),
-                    const SizedBox(height: 20),
-                    CustomButton(
-                      onPressed: controller.done,
-                      label: 'Done',
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          return SingleChildScrollView(
-            child: Column(
-              children: [
-                if (!controller.isFromNotification)
-                  Container(
+                  Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
+                      horizontal: 24,
+                      vertical: 20,
                     ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.successChip,
-                      border: Border.all(color: AppTheme.successBorder),
-                    ),
-                    child: Row(
+                    child: Column(
                       children: [
                         Container(
-                          width: 40,
-                          height: 40,
-                          decoration: const BoxDecoration(
-                            color: AppTheme.primaryColor,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.check_rounded,
-                            color: Colors.white,
-                            size: 24,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
+                          decoration: AppTheme.glass(radius: 24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Scan Successful',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppTheme.successStrong,
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  top: 20,
+                                  left: 20,
+                                  right: 20,
+                                  bottom: 16,
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    _ItemThumbnail(
+                                      item: controller.scannedItem,
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            controller.scannedItem.name,
+                                            style: const TextStyle(
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    _StatusBadge(
+                                      available:
+                                          controller.scannedItem.isAvailable,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              Text(
-                                'Item matched in inventory',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: AppTheme.successStrong,
+                              Divider(color: AppTheme.dividerColor, height: 0),
+                              Container(
+                                height: 84,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'GROUP',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
+                                              color: AppTheme.greyColor,
+                                              letterSpacing: 0.5,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            controller.scannedItem.groupName
+                                                        ?.trim()
+                                                        .isNotEmpty ==
+                                                    true
+                                                ? controller
+                                                      .scannedItem
+                                                      .groupName!
+                                                : '—',
+                                            style: const TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Container(
+                                      width: 32,
+                                      alignment: Alignment.center,
+                                      child: Container(
+                                        width: 1,
+                                        color: AppTheme.dividerColor,
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'STATUS',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
+                                              color: AppTheme.greyColor,
+                                              letterSpacing: 0.5,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Obx(
+                                            () => AvailabilityToggle(
+                                              available: controller
+                                                  .scannedItem
+                                                  .isAvailable,
+                                              compact: true,
+                                              onChanged:
+                                                  controller.isLoading.value
+                                                  ? null
+                                                  : controller.setAvailable,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Divider(color: AppTheme.dividerColor, height: 0),
+                              const SizedBox(height: 16),
+
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 20,
+                                  right: 20,
+                                  bottom: 20,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      'Last updated',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: AppTheme.greyColor,
+                                      ),
+                                    ),
+                                    Text(
+                                      DateFormat('MMM d, yyyy, h:mm a').format(
+                                        controller.scannedItem.updatedAt,
+                                      ),
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppTheme.greyColor,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           ),
                         ),
+                        const SizedBox(height: 24),
+                        Obx(
+                          () => CustomButton(
+                            onPressed: controller.isLoading.value
+                                ? null
+                                : () => controller.setAvailable(
+                                    !controller.scannedItem.isAvailable,
+                                  ),
+                            isLoading: controller.isLoading.value,
+                            isDisabled: controller.isLoading.value,
+                            label: controller.scannedItem.isAvailable
+                                ? 'Mark as not available'
+                                : 'Mark as available',
+                            prefixIcon: Icon(
+                              controller.scannedItem.isAvailable
+                                  ? Icons.remove_circle_outline_rounded
+                                  : Icons.check_circle_rounded,
+                              size: 20,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        if (Get.find<FamilyService>().canEdit)
+                          CustomButton(
+                            onPressed: controller.editItem,
+                            variant: ButtonVariant.secondary,
+                            label: 'Edit Item',
+                            prefixIcon: const Icon(
+                              Icons.edit_outlined,
+                              size: 20,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        const SizedBox(height: 20),
                       ],
                     ),
                   ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 20,
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: AppTheme.white,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: 20,
-                                left: 20,
-                                right: 20,
-                                bottom: 16,
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  _ItemThumbnail(item: controller.scannedItem),
-                                  const SizedBox(width: 14),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          controller.scannedItem.name,
-                                          style: const TextStyle(
-                                            fontSize: 20,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  _StatusBadge(
-                                    available:
-                                        controller.scannedItem.isAvailable,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Divider(color: AppTheme.dividerColor, height: 0),
-                            Container(
-                              height: 84,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'GROUP',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w500,
-                                            color: AppTheme.greyColor,
-                                            letterSpacing: 0.5,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          controller.scannedItem.groupName
-                                                      ?.trim()
-                                                      .isNotEmpty ==
-                                                  true
-                                              ? controller
-                                                    .scannedItem
-                                                    .groupName!
-                                              : '—',
-                                          style: const TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Container(
-                                    width: 32,
-                                    alignment: Alignment.center,
-                                    child: Container(
-                                      width: 1,
-                                      color: AppTheme.dividerColor,
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'STATUS',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w500,
-                                            color: AppTheme.greyColor,
-                                            letterSpacing: 0.5,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Obx(
-                                          () => AvailabilityToggle(
-                                            available: controller
-                                                .scannedItem
-                                                .isAvailable,
-                                            compact: true,
-                                            onChanged:
-                                                controller.isLoading.value
-                                                ? null
-                                                : controller.setAvailable,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Divider(color: AppTheme.dividerColor, height: 0),
-                            const SizedBox(height: 16),
-
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                left: 20,
-                                right: 20,
-                                bottom: 20,
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    'Last updated',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: AppTheme.greyColor,
-                                    ),
-                                  ),
-                                  Text(
-                                    DateFormat(
-                                      'MMM d, yyyy, h:mm a',
-                                    ).format(controller.scannedItem.updatedAt),
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppTheme.greyColor,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      Obx(
-                        () => CustomButton(
-                          onPressed: controller.isLoading.value
-                              ? null
-                              : () => controller.setAvailable(
-                                  !controller.scannedItem.isAvailable,
-                                ),
-                          isLoading: controller.isLoading.value,
-                          isDisabled: controller.isLoading.value,
-                          label: controller.scannedItem.isAvailable
-                              ? 'Mark as not available'
-                              : 'Mark as available',
-                          prefixIcon: Icon(
-                            controller.scannedItem.isAvailable
-                                ? Icons.remove_circle_outline_rounded
-                                : Icons.check_circle_rounded,
-                            size: 20,
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      if (Get.find<FamilyService>().canEdit)
-                        CustomButton(
-                          onPressed: controller.editItem,
-                          variant: ButtonVariant.secondary,
-                          label: 'Edit Item',
-                          prefixIcon: const Icon(Icons.edit_outlined, size: 20),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      const SizedBox(height: 20),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

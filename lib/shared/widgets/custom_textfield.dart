@@ -216,7 +216,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
             // Fill
             filled: widget.filled,
-            fillColor: widget.fillColor ?? AppTheme.white,
+            fillColor: widget.fillColor ?? AppTheme.glassField,
 
             // Content padding
             contentPadding:

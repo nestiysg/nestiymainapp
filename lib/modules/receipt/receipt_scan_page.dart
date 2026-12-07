@@ -14,6 +14,7 @@ import '../../shared/widgets/nestiy.dart';
 import '../../theme/app_theme.dart';
 import '../groups/models/group_model.dart';
 import '../membership/membership_notice.dart';
+import '../../shared/widgets/glass_background.dart';
 
 /// After shopping: a photo of the receipt, Nestiy (Gemini on nestiy.com) finds the family's items on
 /// it, the person checks the list and the quantities, and only after they confirm is the stock
@@ -281,7 +282,7 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: CustomAppBar(leadingIcon: Icons.arrow_back, title: 'Scan a receipt', leadingOnTap: () => Get.back()),
-      body: SafeArea(
+      body: GlassBackground(child: SafeArea(
         child: switch (_step) {
           _Step.start => _start(),
           _Step.reading => const Center(
@@ -294,7 +295,7 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
           ),
           _Step.review || _Step.saving => _review(),
         },
-      ),
+      )),
     );
   }
 
@@ -419,11 +420,17 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
     ),
   );
 
-  BoxDecoration _tileBox(bool on) => BoxDecoration(
-    color: AppTheme.white,
-    borderRadius: BorderRadius.circular(16),
-    border: Border.all(color: on ? AppTheme.primaryColor.withValues(alpha: 0.45) : AppTheme.dividerColor),
-  );
+  /// A glass card; a ticked one gets a green 1 px edge (drawn as an outline, like the glass edge).
+  BoxDecoration _tileBox(bool on) {
+    final glass = AppTheme.glass(radius: 20);
+    if (!on) return glass;
+    return glass.copyWith(
+      boxShadow: [
+        BoxShadow(color: AppTheme.primaryColor.withValues(alpha: 0.6), spreadRadius: 1),
+        ...glass.boxShadow!.skip(1),
+      ],
+    );
+  }
 
   Widget _matchTile(ReceiptMatch m, bool saving) {
     final on = _picked.contains(m.itemId);

@@ -10,6 +10,7 @@ import '../../theme/app_theme.dart';
 import '../auth/services/auth_service.dart';
 import 'family_controller.dart';
 import '../../shared/widgets/custom_button.dart';
+import '../../shared/widgets/glass_background.dart';
 
 const _roleInfo = {
   'admin': (
@@ -37,31 +38,33 @@ class FamilyPage extends GetView<FamilyController> {
           leadingOnTap: () => Get.back(),
         ),
       ),
-      body: Obx(() {
-        final s = controller.status.value;
-        if (controller.isLoading.value && s == null) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (s == null) {
-          return NestiyMessage(
-            pose: NestiyPose.oops,
-            title: 'Couldn’t load your family',
-            message: 'Please check your connection and try again.',
-            actionLabel: 'Try again',
-            onAction: controller.load,
+      body: GlassBackground(
+        child: Obx(() {
+          final s = controller.status.value;
+          if (controller.isLoading.value && s == null) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (s == null) {
+            return NestiyMessage(
+              pose: NestiyPose.oops,
+              title: 'Couldn’t load your family',
+              message: 'Please check your connection and try again.',
+              actionLabel: 'Try again',
+              onAction: controller.load,
+            );
+          }
+          return RefreshIndicator(
+            onRefresh: controller.load,
+            color: AppTheme.primaryColor,
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 32),
+              children: s.isOwner
+                  ? _ownerView(context, s)
+                  : _memberView(context, s),
+            ),
           );
-        }
-        return RefreshIndicator(
-          onRefresh: controller.load,
-          color: AppTheme.primaryColor,
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: 32),
-            children: s.isOwner
-                ? _ownerView(context, s)
-                : _memberView(context, s),
-          ),
-        );
-      }),
+        }),
+      ),
     );
   }
 
@@ -506,18 +509,21 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 16),
-    child: Material(
-      color: AppTheme.white,
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0)
-              Divider(height: 1, indent: 64, color: AppTheme.dividerColor),
-            children[i],
+    child: DecoratedBox(
+      decoration: AppTheme.glass(radius: 22),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0)
+                Divider(height: 1, indent: 64, color: AppTheme.dividerColor),
+              children[i],
+            ],
           ],
-        ],
+        ),
       ),
     ),
   );

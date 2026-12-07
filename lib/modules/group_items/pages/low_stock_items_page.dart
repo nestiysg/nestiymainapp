@@ -6,6 +6,7 @@ import '../../../theme/app_theme.dart';
 import '../controllers/group_items_controller.dart';
 import '../widgets/group_item_card.dart';
 import '../widgets/group_items_empty_state.dart';
+import '../../../shared/widgets/glass_background.dart';
 
 class LowStockItemsPage extends GetView<GroupItemsController> {
   const LowStockItemsPage({super.key});
@@ -15,7 +16,7 @@ class LowStockItemsPage extends GetView<GroupItemsController> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: CustomAppBar(leadingIcon: Icons.arrow_back, title: 'Items to Buy', leadingOnTap: () => Get.back()),
-      body: Obx(() {
+      body: GlassBackground(child: Obx(() {
         final lowStockItems = controller.lowStockItems;
 
         if (controller.isLoading.value) {
@@ -30,16 +31,14 @@ class LowStockItemsPage extends GetView<GroupItemsController> {
           children: [
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-              color: AppTheme.white,
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
               child: Text(
                 '${lowStockItems.length} items to buy in ${controller.groupName}',
                 style: TextStyle(fontSize: 13, color: AppTheme.greyColor, fontWeight: FontWeight.w600),
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              color: AppTheme.white,
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
               child: Row(
                 children: [
                   Expanded(
@@ -74,13 +73,13 @@ class LowStockItemsPage extends GetView<GroupItemsController> {
                       onDetailsTap: () => controller.onItemCardTap(item),
                     );
                   },
-                  separatorBuilder: (context, index) => Divider(height: 1, color: AppTheme.dividerColor),
+                  separatorBuilder: (context, index) => const SizedBox.shrink(),
                 ),
               ),
             ),
           ],
         );
-      }),
+      })),
     );
   }
 }

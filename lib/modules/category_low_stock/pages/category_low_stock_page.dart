@@ -8,6 +8,7 @@ import '../../../theme/app_theme.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../controllers/category_low_stock_controller.dart';
 import '../../../routes/app_routes.dart';
+import '../../../shared/widgets/glass_background.dart';
 
 class CategoryLowStockPage extends GetView<CategoryLowStockController> {
   static final GlobalKey _shareKey = GlobalKey();
@@ -27,7 +28,7 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
           if (changed == true) controller.fetchGroups();
         }),
       ),
-      body: Column(
+      body: GlassBackground(child: Column(
         children: [
           // Group search modal trigger
           Padding(
@@ -276,7 +277,7 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
             }),
           ),
         ],
-      ),
+      )),
     );
   }
 }

@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+
+import '../../theme/app_theme.dart';
 import 'controllers/splash_controller.dart';
 
+/// A loading screen with the official logo and the app's name, My Grocery.
+/// (The app opens on the phone's own launch screen, which shows the logo.)
 class SplashPage extends GetView<SplashController> {
   const SplashPage({super.key});
 
@@ -12,14 +17,14 @@ class SplashPage extends GetView<SplashController> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.flutter_dash, size: 80, color: Colors.blue),
+            SvgPicture.asset('assets/images/logo.svg', height: 80),
             const SizedBox(height: 24),
-            const Text(
-              'Nestiy App',
-              style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+            Text(
+              'My Grocery',
+              style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: AppTheme.textColor),
             ),
             const SizedBox(height: 24),
-            CircularProgressIndicator(color: Colors.blue.shade300),
+            const CircularProgressIndicator(color: AppTheme.primaryColor),
           ],
         ),
       ),

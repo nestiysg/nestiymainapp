@@ -8,6 +8,7 @@ import '../../../shared/widgets/custom_textfield.dart';
 import '../../../theme/theme.dart';
 import '../controllers/delete_account_controller.dart';
 import '../widgets/delete_account_warning_card.dart';
+import '../../../shared/widgets/glass_background.dart';
 
 class DeleteAccountPage extends GetView<DeleteAccountController> {
   const DeleteAccountPage({super.key});
@@ -20,7 +21,7 @@ class DeleteAccountPage extends GetView<DeleteAccountController> {
         leadingIcon: Icons.arrow_back_rounded,
         leadingOnTap: () => Get.back(),
       ),
-      body: SingleChildScrollView(
+      body: GlassBackground(child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(
           horizontal: AppConstants.defaultPadding,
           vertical: 20,
@@ -129,7 +130,7 @@ class DeleteAccountPage extends GetView<DeleteAccountController> {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

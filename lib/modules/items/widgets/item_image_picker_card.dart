@@ -102,11 +102,7 @@ class ItemImagePickerCard extends StatelessWidget {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppTheme.white,
-          borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
-          border: Border.all(color: AppTheme.dividerColor),
-        ),
+        decoration: AppTheme.glass(radius: 22),
         child: _hasImage ? _buildPreview(context) : _buildEmptyState(),
       ),
     );
