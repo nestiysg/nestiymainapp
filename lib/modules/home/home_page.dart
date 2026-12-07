@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../shared/widgets/glass_background.dart';
+import '../../theme/app_theme.dart';
 import '../../shared/widgets/glass_tab_bar.dart';
 import '../dashboard/pages/dashboard_page.dart';
 import '../groups/pages/groups_page.dart';
@@ -50,7 +51,7 @@ class HomePage extends GetView<NavController> {
       // frosted tab bar with the content scrolling behind it.
       return Scaffold(
         extendBody: true,
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppTheme.backgroundColor,
         body: GlassBackground(
           child: KeyedSubtree(
             key: ValueKey(selectedIndex),

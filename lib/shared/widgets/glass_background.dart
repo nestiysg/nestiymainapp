@@ -16,6 +16,9 @@ class GlassBackground extends StatelessWidget {
     final side = AppTheme.isDark ? const Color(0xFF34403A).withValues(alpha: 0.30) : const Color(0xFFE6EEE9);
     return Stack(
       children: [
+        // The page colour itself, always (a BoxDecoration ignores its colour once it has a
+        // gradient, so without this a transparent page behind showed black, Dec 2026).
+        Positioned.fill(child: ColoredBox(color: AppTheme.backgroundColor)),
         Positioned.fill(
           child: IgnorePointer(
             child: DecoratedBox(
