@@ -116,7 +116,7 @@ class NestiyTip extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppTheme.soft(AppTheme.primaryColor, 0.10),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.25)),
+            border: GlassRim(dark: AppTheme.isDark), // Glass theme: tinted notice, glass rim
           ),
           padding: const EdgeInsets.fromLTRB(6, 8, 4, 10),
           child: Row(

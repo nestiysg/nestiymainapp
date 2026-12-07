@@ -282,20 +282,22 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: CustomAppBar(leadingIcon: Icons.arrow_back, title: 'Scan a receipt', leadingOnTap: () => Get.back()),
-      body: GlassBackground(child: SafeArea(
-        child: switch (_step) {
-          _Step.start => _start(),
-          _Step.reading => const Center(
-            child: NestiyMessage(
-              pose: NestiyPose.thinking,
-              title: 'Reading your receipt…',
-              message: 'Nestiy is matching what you bought to your items.',
-              loading: true,
+      body: GlassBackground(
+        child: SafeArea(
+          child: switch (_step) {
+            _Step.start => _start(),
+            _Step.reading => const Center(
+              child: NestiyMessage(
+                pose: NestiyPose.thinking,
+                title: 'Reading your receipt…',
+                message: 'Nestiy is matching what you bought to your items.',
+                loading: true,
+              ),
             ),
-          ),
-          _Step.review || _Step.saving => _review(),
-        },
-      )),
+            _Step.review || _Step.saving => _review(),
+          },
+        ),
+      ),
     );
   }
 
@@ -420,16 +422,11 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
     ),
   );
 
-  /// A glass card; a ticked one gets a green 1 px edge (drawn as an outline, like the glass edge).
+  /// A glass card; a ticked one gets a soft green outline around its rim (no blur, no layout room).
   BoxDecoration _tileBox(bool on) {
     final glass = AppTheme.glass(radius: 20);
     if (!on) return glass;
-    return glass.copyWith(
-      boxShadow: [
-        BoxShadow(color: AppTheme.primaryColor.withValues(alpha: 0.6), spreadRadius: 1),
-        ...glass.boxShadow!.skip(1),
-      ],
-    );
+    return glass.copyWith(boxShadow: [BoxShadow(color: AppTheme.primaryColor.withValues(alpha: 0.55), spreadRadius: 1.5)]);
   }
 
   Widget _matchTile(ReceiptMatch m, bool saving) {

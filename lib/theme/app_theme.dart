@@ -96,11 +96,10 @@ class AppTheme {
   static Color get greenText => _pick(0xFF5A915F, 0xFF7CC383);
 
   /// A pale tint of [color] for highlight boxes, readable in both themes.
-  static Color soft(Color color, [double lightAlpha = 0.12]) =>
-      color.withValues(alpha: isDark ? lightAlpha + 0.10 : lightAlpha);
+  static Color soft(Color color, [double lightAlpha = 0.12]) => color.withValues(alpha: isDark ? lightAlpha + 0.10 : lightAlpha);
 
   // ── Glass theme (Dec 2026): the Nestiy benchmark from My Wallet, values copied exactly
-  //    (nestiysg/mywallet docs/glass-theme/README.md). ─────────────────────────────
+  //    (nestiysg/mywallet docs/glass-theme/README.md, final: fa0a8f3). ─────────────────────────────
 
   /// The glassy card (owner, Dec 2026, as in the approved mockup): see-through
   /// glass (a brighter sheen at the top left fading down), a 1 px bright edge
@@ -108,29 +107,20 @@ class AppTheme {
   /// a soft shadow. No blur, so it costs nothing to draw.
   static BoxDecoration glass({double radius = 16}) => BoxDecoration(
     borderRadius: BorderRadius.circular(radius),
-    gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: isDark
-          // The approved mockup's dark tiles (#2D332F → #262C2A).
-          ? const [Color(0xFF2D332F), Color(0xFF282E2B), Color(0xFF252B28)]
-          : [Colors.white.withValues(alpha: 0.95), Colors.white.withValues(alpha: 0.78), Colors.white.withValues(alpha: 0.66)],
-      stops: const [0, 0.45, 1],
-    ),
-    boxShadow: [
-      BoxShadow(color: isDark ? const Color(0xFF3B423E) : Colors.white, spreadRadius: 1),
-      if (!isDark)
-        BoxShadow(color: const Color(0xFF1E5032).withValues(alpha: 0.07), blurRadius: 24, offset: const Offset(0, 8)),
-    ],
+    // Thick glass (owner, Dec 2026, as in the mockup): the tile is one plain
+    // colour; the thickness is in the rim (GlassRim): light along the top and
+    // its corners, fainter down the sides, catching light again at the bottom,
+    // with a soft inner highlight just under the top edge.
+    color: isDark ? const Color(0xFF282E2B) : const Color(0xFFFBFCFB),
+    // No shadow (owner): the rim alone gives the glass its thickness.
+    border: GlassRim(dark: isDark),
   );
 
   /// A smaller glass square inside a glass card (a group's picture).
   static BoxDecoration glassInset({double radius = 16}) => BoxDecoration(
     borderRadius: BorderRadius.circular(radius),
     color: isDark ? const Color(0xFF353C38) : Colors.white.withValues(alpha: 0.85),
-    boxShadow: [
-      BoxShadow(color: isDark ? const Color(0xFF454C48) : Colors.white, spreadRadius: 1),
-    ],
+    boxShadow: [BoxShadow(color: isDark ? const Color(0xFF454C48) : Colors.white, spreadRadius: 1)],
   );
 
   /// Text fields on the glass pages.
@@ -170,8 +160,7 @@ class AppTheme {
     final divider = dark ? _darkDivider : _lightDivider;
     final fill = dark ? _darkGreyTint2 : Colors.grey.shade100;
 
-    TextStyle style(double size, FontWeight weight, Color color) =>
-        TextStyle(fontSize: size, fontWeight: weight, color: color);
+    TextStyle style(double size, FontWeight weight, Color color) => TextStyle(fontSize: size, fontWeight: weight, color: color);
 
     return ThemeData(
       fontFamily: 'Manrope',
@@ -236,8 +225,14 @@ class AppTheme {
         filled: true,
         fillColor: fill,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: divider)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: divider)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: divider),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: divider),
+        ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: primaryColor, width: 2),
@@ -274,6 +269,73 @@ class AppTheme {
         labelLarge: style(14, FontWeight.w600, text),
         labelSmall: style(12, FontWeight.w500, greyTint1),
       ),
+    );
+  }
+}
+
+/// The glass tile's rim: a light edge graded along the tile (brightest at the
+/// top), plus an inner highlight under the top edge. Takes no layout room
+/// (its dimensions are zero), so fixed-height tiles keep their size.
+class GlassRim extends BoxBorder {
+  const GlassRim({required this.dark});
+
+  final bool dark;
+
+  @override
+  BorderSide get top => BorderSide.none;
+
+  @override
+  BorderSide get bottom => BorderSide.none;
+
+  @override
+  bool get isUniform => true;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection, BoxShape shape = BoxShape.rectangle, BorderRadius? borderRadius}) {
+    final radius = borderRadius ?? BorderRadius.zero;
+    Color w(double a) => (dark ? const Color(0xFFE8F0EA) : Colors.white).withValues(alpha: a);
+    // The rim: 1.6 px, brightest at the top, fainter down the sides, lighter again at the bottom.
+    final outer = radius.toRRect(rect).deflate(0.8);
+    canvas.drawRRect(
+      outer,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: dark ? [w(0.34), w(0.14), w(0.08), w(0.16)] : [w(1), w(0.95), w(0.85), w(1)],
+          stops: const [0, 0.25, 0.7, 1],
+        ).createShader(rect),
+    );
+    // In the light theme, a fine darker line just outside the white rim, so it shows on the pale page.
+    if (!dark) {
+      canvas.drawRRect(
+        radius.toRRect(rect).inflate(0.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = const Color(0xFF1E5032).withValues(alpha: 0.08),
+      );
+    }
+    // The inner highlight: a soft line just under the top edge, fading out by a fifth of the way down.
+    canvas.drawRRect(
+      radius.toRRect(rect).deflate(2.2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [w(dark ? 0.16 : 0.9), w(0)],
+          stops: const [0, 0.22],
+        ).createShader(rect),
     );
   }
 }

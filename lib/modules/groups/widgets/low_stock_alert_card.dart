@@ -26,7 +26,10 @@ class LowStockAlertCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppTheme.warningCream,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(22),
+        border: GlassRim(
+          dark: AppTheme.isDark,
+        ), // Glass theme: tinted notice, glass rim
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

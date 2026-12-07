@@ -30,12 +30,10 @@ class _GlassSegmentedState extends State<GlassSegmented> {
     const radius = 16.0;
     return Container(
       height: widget.height,
+      // The glass rim on top (foreground), so the blur below doesn't cover it.
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(radius), border: GlassRim(dark: dark)),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: [
-          BoxShadow(color: dark ? const Color(0xFF3B423E) : Colors.white, spreadRadius: 1),
-          if (!dark) BoxShadow(color: const Color(0xFF1E5032).withValues(alpha: 0.07), blurRadius: 18, offset: const Offset(0, 6)),
-        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),

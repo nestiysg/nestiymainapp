@@ -17,8 +17,11 @@ reached, plus one plain-text line, exactly "Manage your account at nestiy.com"
 link. Never the server's own message, and no buy, upgrade, Pro, plan, price, membership or trial words.
 `test/membership_notice_test.dart` checks the line is there (plain text) and no sales words appear. The look is the **Glass theme** (owner, 7 Dec 2026), the
 Nestiy benchmark from My Wallet (`nestiysg/mywallet` docs/glass-theme/README.md), values copied
-exactly: `AppTheme.glass(radius:)` cards (22 tiles, 24 big cards, 20 rows; the edge is a 1 px
-outline shadow, never a Border on fixed tiles), `GlassBackground` behind every page (the tabs get it
+exactly (final, My Wallet build 38 / fa0a8f3): `AppTheme.glass(radius:)` = one plain colour
+(#FBFCFB / #282E2B) with `GlassRim` (a zero-size BoxBorder: graded rim + inner highlight), no
+shadows anywhere except the selected green (radius 22 tiles, 24 big cards, 20 rows); a list's rows
+sit together in ONE glass card with thin dividers; tinted notices keep their tint with `GlassRim`;
+glass goes on a Container/DecoratedBox, never an `Ink` (it would paint under the background); `GlassBackground` behind every page (the tabs get it
 from HomePage), the floating frosted `GlassTabBar` (content scrolls behind it, `extendBody`),
 `AppTheme.glassField` for fields, `GlassSegmented`/`GlassProgress` when a choice bar or bar is
 needed. Sheets and dialogs stay solid. Main buttons and `AddFab` keep My Wallet's green gradient.

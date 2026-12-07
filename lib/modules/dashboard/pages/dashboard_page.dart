@@ -174,32 +174,40 @@ class _NestiyGreeting extends GetView<DashboardController> {
         message = 'Everything is stocked. Nice work!';
         pose = NestiyPose.wink;
       }
-      return Material(
-        color: AppTheme.soft(AppTheme.primaryColor, 0.10),
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
+      return DecoratedBox(
+        // Glass theme: a tinted notice with the glass rim on top.
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(4, 6, 16, 6),
-            child: Row(
-              children: [
-                NestiyImage(pose, float: true),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name.isEmpty ? '$_greeting!' : '$_greeting, $name!',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textColor),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(message, style: TextStyle(fontSize: 13, height: 1.4, color: AppTheme.greyColor)),
-                    ],
+          border: GlassRim(dark: AppTheme.isDark),
+        ),
+        child: Material(
+          color: AppTheme.soft(AppTheme.primaryColor, 0.10),
+          borderRadius: BorderRadius.circular(20),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(4, 6, 16, 6),
+              child: Row(
+                children: [
+                  NestiyImage(pose, float: true),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name.isEmpty ? '$_greeting!' : '$_greeting, $name!',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textColor),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(message, style: TextStyle(fontSize: 13, height: 1.4, color: AppTheme.greyColor)),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -217,45 +225,49 @@ class _ReceiptCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(22),
-      child: InkWell(
-        key: const ValueKey('dashboard-receipt'),
+    // The glass is on a DecoratedBox, never an Ink: an Ink paints on the page's Material, under
+    // the glass background, and disappears (Glass theme rule 7).
+    return DecoratedBox(
+      decoration: AppTheme.glass(radius: 22),
+      child: Material(
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(22),
-        onTap: () => Get.toNamed(Routes.RECEIPT_SCAN),
-        child: Ink(
-          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-          decoration: AppTheme.glass(radius: 22),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: AppTheme.primaryColor.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
-                child: const Icon(Icons.receipt_long_rounded, color: AppTheme.primaryColor),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      firstItems ? 'Start from a receipt' : 'Back from shopping?',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textColor),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      firstItems
-                          ? 'Scan a shopping receipt and Nestiy adds what you bought to your list.'
-                          : 'Scan your receipt and Nestiy updates your list.',
-                      style: TextStyle(fontSize: 12, color: AppTheme.greyColor),
-                    ),
-                  ],
+        child: InkWell(
+          key: const ValueKey('dashboard-receipt'),
+          borderRadius: BorderRadius.circular(22),
+          onTap: () => Get.toNamed(Routes.RECEIPT_SCAN),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(color: AppTheme.primaryColor.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+                  child: const Icon(Icons.receipt_long_rounded, color: AppTheme.primaryColor),
                 ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: AppTheme.greyColor),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        firstItems ? 'Start from a receipt' : 'Back from shopping?',
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textColor),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        firstItems
+                            ? 'Scan a shopping receipt and Nestiy adds what you bought to your list.'
+                            : 'Scan your receipt and Nestiy updates your list.',
+                        style: TextStyle(fontSize: 12, color: AppTheme.greyColor),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: AppTheme.greyColor),
+              ],
+            ),
           ),
         ),
       ),

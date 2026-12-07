@@ -30,16 +30,12 @@ class GroupItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final out = !item.isAvailable;
-    // Glass theme: each item is a glass card; one that isn't available gets a faint red wash.
+    // Glass theme (final): a row inside the list's one glass card (the page draws the card and
+    // the dividers); one that isn't available gets a faint red wash.
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-      decoration: AppTheme.glass(radius: 20),
+      color: out ? AppTheme.errorColor.withValues(alpha: 0.05) : null,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: out ? AppTheme.errorColor.withValues(alpha: 0.05) : null,
-        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
