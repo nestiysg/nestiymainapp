@@ -47,10 +47,46 @@
               "client_type": 3
             },
             {
-              "client_id": "482392428890-h7l1sv5142km8bhmul0oomqrrg1nhgja.apps.googleusercontent.com",
+              "client_id": "482392428890-3ag8q5t6e31imk78pnfpeh4jmtcia9i4.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.nestiy.app"
+                "bundle_id": "com.nestiy.myoffice"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:482392428890:android:7772ac899755cd61f1a363",
+        "android_client_info": {
+          "package_name": "com.nestiy.mygrocery"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "482392428890-n358j9emt3chvd4n9emi4vdmf3viubie.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNV3Ru_vM2IDPb_WJ4o0-lxzisUWDJAHY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "482392428890-n358j9emt3chvd4n9emi4vdmf3viubie.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "482392428890-3ag8q5t6e31imk78pnfpeh4jmtcia9i4.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.nestiy.myoffice"
               }
             }
           ]

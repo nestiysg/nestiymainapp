@@ -1,5 +1,22 @@
 # My Grocery by Nestiy: Google Play guide (new version, new name)
 
+> **December 2026: Android is a NEW Play app, `com.nestiy.mygrocery`** (owner's decision, 16 Dec 2026).
+> The old "Nestiy" listing (`com.nestiy.app`) stays as it is (unpublish it once the new app is live).
+> For the new app:
+> 1. Play Console → **Create app**: name **My Grocery by Nestiy**, default language English, App, Free,
+>    tick the declarations.
+> 2. **Test and release → Production** (or Internal testing first) → **Create new release** → upload the
+>    `my-grocery-<version>-<code>.aab` from GitHub (Actions → Android App Bundle → the run → Artifacts).
+>    On the first upload choose **Use Google-generated key** (Play App Signing). Google takes our upload
+>    key (SHA-1 `03:E0:2B:69…`) as this app's upload key, so later uploads just work.
+> 3. Fill in the store listing, App content and Data safety with the answers below (Steps 4–5); they
+>    are the same for the new app. Images: `store/appstore/android/`, `android-tablet/`, `store/play/`.
+> 4. After the first upload: **App integrity → App signing** → copy the **App signing key certificate**
+>    SHA-1 → Firebase console → project **nestiy-6a9d7** → Project settings → Android app
+>    **com.nestiy.mygrocery** → **Add fingerprint**. That turns on Google sign-in on Android (no new build).
+> 5. Send for review. Steps 1–3 below (upload key reset etc.) were for the old listing and no longer apply.
+
+
 The app on Google Play keeps its package name **`com.nestiy.app`**, so this is an **update** of the
 existing app (the one called "Nestiy"): everyone who has it just gets the update, and its ratings and
 reviews stay. Version **2.0.0** renames it **My Grocery by Nestiy**, moves Finance to the separate

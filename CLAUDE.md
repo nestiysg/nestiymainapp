@@ -61,8 +61,12 @@ screens with sample data (`test/store_screenshots_test.dart` → `store/raw/`), 
 and Nestiy by `store/frame.py` → `store/appstore/{iphone,iphone-large,ipad}/`. The app stays on
 iPad (it was already on the App Store for iPad).
 
-Google Play: `store/PLAY_STORE_GUIDE.md` (an update of the existing `com.nestiy.app`, renamed My
-Grocery by Nestiy). `.github/workflows/android-aab.yml` builds the signed `.aab` (upload key in the
+Google Play: a **new app, package `com.nestiy.mygrocery`** (owner, 16 Dec 2026: the old "Nestiy"
+listing `com.nestiy.app` waited too long in review). The iPhone app stays `com.nestiy.app`. Firebase
+(nestiy-6a9d7) has the Android app `1:482392428890:android:7772ac899755cd61f1a363`
+(`google-services.json`, `firebase_options.dart`); after the first upload add Play's app signing SHA-1
+there for Google sign-in. Upload key: `my-grocery-upload.jks` (SHA-1 03:E0:2B:69…).
+`store/PLAY_STORE_GUIDE.md` has the steps. `.github/workflows/android-aab.yml` builds the signed `.aab` (upload key in the
 ANDROID_* secrets) for the owner to upload; images in `store/appstore/android/` (1080 × 2160) and
 `store/play/` (`store/feature_art.py`). Build it only when the owner asks.
 

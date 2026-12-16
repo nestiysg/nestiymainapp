@@ -26,10 +26,14 @@ void main() {
     expect(found, isEmpty);
   });
 
-  test('the iPhone and Android app names are My Grocery', () {
+  test('the iPhone and Android app names and the Android package', () {
     final plist = File('ios/Runner/Info.plist').readAsStringSync();
     expect(RegExp(r'<key>CFBundleDisplayName</key>\s*<string>My Grocery</string>').hasMatch(plist), isTrue);
     expect(RegExp(r'<key>CFBundleName</key>\s*<string>My Grocery</string>').hasMatch(plist), isTrue);
     expect(File('android/app/src/main/AndroidManifest.xml').readAsStringSync(), contains('android:label="My Grocery"'));
+    // Android is its own Play app, com.nestiy.mygrocery (Dec 2026), registered in Firebase.
+    expect(File('android/app/build.gradle.kts').readAsStringSync(), contains('applicationId = "com.nestiy.mygrocery"'));
+    expect(File('android/app/google-services.json').readAsStringSync(), contains('"package_name": "com.nestiy.mygrocery"'));
+    expect(File('lib/firebase_options.dart').readAsStringSync(), contains("1:482392428890:android:7772ac899755cd61f1a363"));
   });
 }
