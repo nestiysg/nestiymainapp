@@ -1,6 +1,7 @@
 // lib/modules/auth/controllers/login_controller.dart
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../api/api_client.dart';
 import '../../../routes/app_routes.dart';
@@ -73,8 +74,8 @@ class LoginController extends GetxController {
       if (await _authService.signInWithGoogle()) Get.offAllNamed(Routes.HOME);
     } on ApiException catch (e) {
       _showError(e.message);
-    } catch (_) {
-      _showError('Google sign-in failed. Please try again.');
+    } catch (e) {
+      _showError(googleSignInError(e));
     } finally {
       isGoogleLoading.value = false;
     }
@@ -100,4 +101,12 @@ class LoginController extends GetxController {
   void _showError(String message) {
     customSnackBar(text: message, type: SnackBarType.error);
   }
+}
+
+/// The message when Google sign-in fails: Google's own error code is added, so a setup problem
+/// (code 10: the app's package and signing fingerprint aren't registered) can be told apart from a
+/// network one (7) or a cancelled sign-in (12501).
+String googleSignInError(Object e) {
+  final code = e is PlatformException ? RegExp(r'\b(\d{1,5})\b').firstMatch('${e.message ?? ''} ${e.code}')?.group(1) : null;
+  return code == null ? 'Google sign-in failed. Please try again.' : 'Google sign-in failed (code $code). Please try again.';
 }
