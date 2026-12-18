@@ -66,6 +66,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "482392428890-0mahspfgm56jfk1j2oth3ruhderhm8ft.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nestiy.mygrocery",
+            "certificate_hash": "03e02b69c9deae97fe476e997bd93f53dd8aee46"
+          }
+        },
+        {
+          "client_id": "482392428890-sjrveimps8eaghu9ngjumn8030dvs92u.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nestiy.mygrocery",
+            "certificate_hash": "e02bf07f827dce39a7f9737d206ebc2b77a5c7fc"
+          }
+        },
+        {
           "client_id": "482392428890-n358j9emt3chvd4n9emi4vdmf3viubie.apps.googleusercontent.com",
           "client_type": 3
         }
