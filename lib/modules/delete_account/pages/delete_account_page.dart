@@ -8,6 +8,7 @@ import '../../../shared/widgets/custom_textfield.dart';
 import '../../../theme/theme.dart';
 import '../controllers/delete_account_controller.dart';
 import '../widgets/delete_account_warning_card.dart';
+import '../../../shared/widgets/glass_background.dart';
 
 class DeleteAccountPage extends GetView<DeleteAccountController> {
   const DeleteAccountPage({super.key});
@@ -20,7 +21,7 @@ class DeleteAccountPage extends GetView<DeleteAccountController> {
         leadingIcon: Icons.arrow_back_rounded,
         leadingOnTap: () => Get.back(),
       ),
-      body: SingleChildScrollView(
+      body: GlassBackground(child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(
           horizontal: AppConstants.defaultPadding,
           vertical: 20,
@@ -45,18 +46,19 @@ class DeleteAccountPage extends GetView<DeleteAccountController> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Delete your account?',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
-                  color: Colors.black,
+                  color: AppTheme.textColor,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
-                'Enter your password to confirm. Only your Firebase Authentication account will be deleted.',
+                'Enter your password to confirm. Your Nestiy account and everything saved in it will be deleted, on the website too. '
+                'If you sign in with Google or Apple, you can leave the password empty.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
@@ -97,9 +99,9 @@ class DeleteAccountPage extends GetView<DeleteAccountController> {
                       controller: controller.passwordController,
                       obscureText: true,
                       textInputAction: TextInputAction.done,
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.lock_outline_rounded,
-                        color: Color(0xFF94A3B8),
+                        color: AppTheme.greyTint1,
                       ),
                       validator: controller.validatePassword,
                       onFieldSubmitted: (_) => controller.deleteAccount(),
@@ -128,7 +130,7 @@ class DeleteAccountPage extends GetView<DeleteAccountController> {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

@@ -1,265 +1,289 @@
 // lib/modules/auth/services/auth_service.dart
-
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'dart:math';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:crypto/crypto.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' as fb;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
-class AuthService {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
+import '../../../api/api_client.dart';
+import '../../../app/config.dart';
+import '../../../models/app_user.dart';
 
-  // ── Sign Up ──────────────────────────────────────────────
-  // Strategy: create the Auth user first, then write Firestore profile.
-  // If Firestore write fails, we do a best-effort rollback by deleting
-  // the newly created Auth account so the user can try again cleanly.
-  Future<void> signUp({
-    required String name,
-    required String email,
-    required String password,
-    required String country,
-  }) async {
-    UserCredential? credential;
+/// What happened when an old (Firebase) sign-in was handed over to nestiy.com.
+enum HandoffResult { none, signedIn, needsProof, failed }
 
+/// The signed-in Nestiy account. Same accounts as nestiy.com and Smart Office:
+/// sign-in goes through the website's `api/auth.php`, which returns a token.
+class AuthService extends GetxService {
+  AuthService(this.api);
+
+  final ApiClient api;
+  final _storage = const FlutterSecureStorage();
+  static const _tokenKey = 'nestiy_app_token';
+
+  final Rxn<AppUser> user = Rxn<AppUser>();
+
+  bool get signedIn => user.value != null;
+  bool get isAdmin => user.value?.role == 'admin';
+
+  /// Called after sign-in and before sign-out (push notifications register the phone).
+  final List<Future<void> Function()> _onSignIn = [];
+  final List<Future<void> Function()> _beforeSignOut = [];
+  void onSignIn(Future<void> Function() f) => _onSignIn.add(f);
+  void beforeSignOut(Future<void> Function() f) => _beforeSignOut.add(f);
+
+  GoogleSignIn? _google;
+  bool _checkingSession = false;
+
+  /* ---------------- start-up ---------------- */
+
+  /// Restores the saved sign-in, if the server still accepts it.
+  Future<void> restore() async {
+    api.onUnauthorized = _onUnauthorized;
+    String? saved;
     try {
-      // Step 1: Create Firebase Auth user
-      credential = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      saved = await _storage.read(key: _tokenKey);
+    } catch (_) {
+      saved = null;
+    }
+    if (saved == null) return;
+    api.token = saved;
+    try {
+      final res = await api.get('auth', 'me');
+      final u = res['user'];
+      if (u is Map) {
+        user.value = AppUser.fromJson(u.cast<String, dynamic>());
+        _runSignInHooks();
+      } else {
+        await _clear();
+      }
+    } on ApiException catch (e) {
+      // Offline: keep the token; screens show the connection problem and retry.
+      if (!e.offline) await _clear();
+    }
+  }
 
-      final uid = credential.user!.uid;
+  /// Someone updated from version 1 (Firebase) and is still signed in there.
+  bool get hasOldFirebaseSignIn => fb.FirebaseAuth.instance.currentUser != null;
 
-      // Step 2: Write Firestore profile document
-      await _firestore.collection('users').doc(uid).set({
-        'uid': uid,
-        'name': name,
-        'email': email,
-        'country': country,
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-        'isActive': true,
-        'role': 'user',
-        'authProvider': ['password'],
-      });
-    } on FirebaseAuthException {
-      // Auth failed – nothing to roll back, just rethrow
-      rethrow;
-    } catch (e) {
-      // Firestore failed after Auth succeeded – best-effort rollback
-      if (credential?.user != null) {
-        await credential!.user!.delete().catchError((_) {
-          // Silently ignore if delete also fails; surface original error
-        });
+  /// The one-time hand-off: the old Firebase sign-in is swapped for a nestiy.com
+  /// sign-in (nestiy.com also copies the latest app data then). When the email
+  /// matches an existing nestiy.com account and Firebase never confirmed it,
+  /// [password] (of that account) or the emailed [code] is needed first.
+  Future<HandoffResult> handOffFromFirebase({String? password, String? code}) async {
+    final fbUser = fb.FirebaseAuth.instance.currentUser;
+    if (fbUser == null) return HandoffResult.none;
+    final idToken = await fbUser.getIdToken(true);
+    if (idToken == null) throw ApiException('Your old sign-in has ended. Please sign in again.');
+    try {
+      final res = await api.post('auth', 'firebase', {
+        'idToken': idToken,
+        if (fbUser.displayName != null) 'name': fbUser.displayName,
+        if (password != null && password.isNotEmpty) 'password': password,
+        if (code != null && code.isNotEmpty) 'code': code,
+      }, const Duration(seconds: 90));
+      await _finish(res);
+      await fb.FirebaseAuth.instance.signOut();
+      return HandoffResult.signedIn;
+    } on ApiException catch (e) {
+      if (e.code == 'confirm_link') {
+        lastHandoffInfo = e.data;
+        return HandoffResult.needsProof;
+      }
+      if (e.status == 401) {
+        // The old sign-in can't be confirmed any more: sign in the usual way.
+        await fb.FirebaseAuth.instance.signOut();
       }
       rethrow;
     }
   }
 
-  // ── Sign In ──────────────────────────────────────────────
-  Future<void> signIn({required String email, required String password}) async {
-    await _auth.signInWithEmailAndPassword(email: email, password: password);
+  /// The server's answer to the last hand-off that needs proof (email, emailSent, error).
+  Map<String, dynamic>? lastHandoffInfo;
+
+  /// Stops the hand-off and signs out of the old app's account on this phone.
+  Future<void> dropOldFirebaseSignIn() => fb.FirebaseAuth.instance.signOut();
+
+  /* ---------------- signing in ---------------- */
+
+  Future<void> login(String email, String password) async {
+    final res = await api.post('auth', 'login', {'email': email.trim().toLowerCase(), 'password': password});
+    await _finish(res);
   }
 
-  // ── Sign In with Google ──────────────────────────────────
-  // Triggers the Google account picker, exchanges tokens for a Firebase
-  // credential, and signs the user in. Default Firebase behavior — if an
-  // account with the same email already exists under a different provider,
-  // Firebase resolves it according to the project's auth settings.
-  Future<UserCredential> signInWithGoogle() async {
-    // Step 1: trigger native Google sign-in UI
-    final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-    if (googleUser == null) {
-      // User dismissed the picker
-      throw FirebaseAuthException(
-        code: 'sign-in-cancelled',
-        message: 'Google sign-in was cancelled.',
-      );
+  Future<void> register({required String name, required String email, required String password, required String country}) async {
+    final res = await api.post('auth', 'register', {'email': email.trim().toLowerCase(), 'password': password, 'country': country});
+    await _finish(res);
+    if (name.trim().isNotEmpty) {
+      try {
+        await updateName(name.trim());
+      } catch (_) {
+        // The account exists; the name can be set later in Profile.
+      }
     }
+  }
 
-    // Step 2: obtain auth tokens
-    final GoogleSignInAuthentication googleAuth =
-        await googleUser.authentication;
-    final AuthCredential googleCredential = GoogleAuthProvider.credential(
-      accessToken: googleAuth.accessToken,
-      idToken: googleAuth.idToken,
+  /// Returns false if the person closed the Google sheet.
+  Future<bool> signInWithGoogle() async {
+    _google ??= GoogleSignIn(
+      scopes: const ['email', 'profile'],
+      clientId: Platform.isIOS ? AppConfig.googleIosClientId : null,
+      serverClientId: AppConfig.googleServerClientId,
     );
-
-    // Step 3: sign in to Firebase with the Google credential
-    UserCredential userCredential;
-    try {
-      userCredential = await _auth.signInWithCredential(googleCredential);
-    } on FirebaseAuthException {
-      // Clean up the Google session so the next attempt re-prompts
-      await _googleSignIn.signOut().catchError((_) => null);
-      rethrow;
-    }
-
-    // Step 4: ensure Firestore profile reflects google.com
-    await _syncGoogleProfile(userCredential.user!);
-
-    return userCredential;
+    final google = _google!;
+    await google.signOut().catchError((_) => null); // always show the account picker
+    final account = await google.signIn();
+    if (account == null) return false;
+    final idToken = (await account.authentication).idToken;
+    if (idToken == null) throw ApiException('Google did not return a sign-in token. Please try again.');
+    final res = await api.post('auth', 'google', {'credential': idToken});
+    await _finish(res);
+    return true;
   }
 
-  // ── Sign In with Apple ────────────────────────────────────
-  // iOS-only (gated in the UI, not here). A nonce is generated and its
-  // SHA-256 hash sent to Apple; the raw nonce is then passed back to
-  // Firebase so it can verify the identity token wasn't replayed.
-  Future<UserCredential> signInWithApple() async {
-    final rawNonce = _generateNonce();
-    final hashedNonce = sha256.convert(utf8.encode(rawNonce)).toString();
-
-    AuthorizationCredentialAppleID appleCredential;
+  /// Returns false if the person closed the Apple sheet.
+  Future<bool> signInWithApple() async {
+    final rawNonce = _nonce();
+    AuthorizationCredentialAppleID cred;
     try {
-      appleCredential = await SignInWithApple.getAppleIDCredential(
-        scopes: [
-          AppleIDAuthorizationScopes.email,
-          AppleIDAuthorizationScopes.fullName,
-        ],
-        nonce: hashedNonce,
+      cred = await SignInWithApple.getAppleIDCredential(
+        scopes: const [AppleIDAuthorizationScopes.email, AppleIDAuthorizationScopes.fullName],
+        nonce: sha256.convert(utf8.encode(rawNonce)).toString(),
       );
     } on SignInWithAppleAuthorizationException catch (e) {
-      if (e.code == AuthorizationErrorCode.canceled) {
-        // User dismissed the native sheet
-        throw FirebaseAuthException(
-          code: 'sign-in-cancelled',
-          message: 'Apple sign-in was cancelled.',
-        );
-      }
+      if (e.code == AuthorizationErrorCode.canceled) return false;
       rethrow;
     }
-
-    final idToken = appleCredential.identityToken;
-    if (idToken == null) {
-      throw FirebaseAuthException(
-        code: 'sign-in-failed',
-        message: 'Apple sign-in did not return an identity token.',
-      );
-    }
-
-    final oauthCredential = AppleAuthProvider.credentialWithIDToken(
-      idToken,
-      rawNonce,
-      AppleFullPersonName(
-        givenName: appleCredential.givenName,
-        familyName: appleCredential.familyName,
-      ),
-    );
-
-    final userCredential = await _auth.signInWithCredential(oauthCredential);
-
-    await _syncAppleProfile(
-      userCredential.user!,
-      givenName: appleCredential.givenName,
-      familyName: appleCredential.familyName,
-    );
-
-    return userCredential;
+    final token = cred.identityToken;
+    if (token == null) throw ApiException('Apple did not return a sign-in token. Please try again.');
+    // Apple shares the name only the first time someone signs in to the app.
+    final name = [cred.givenName, cred.familyName].whereType<String>().join(' ').trim();
+    final res = await api.post('auth', 'apple', {'identityToken': token, 'name': name, 'nonce': rawNonce});
+    await _finish(res);
+    return true;
   }
 
-  // ── Sign Out ─────────────────────────────────────────────
-  Future<void> signOut() async {
-    // Sign out of Google first so the next sign-in re-prompts for the account.
-    // Errors here are non-fatal — we still need to drop the Firebase session.
-    await _googleSignIn.signOut().catchError((_) => null);
-    await _auth.signOut();
+  /// Emails a link to choose a new password (the same answer whether or not the email has an account).
+  Future<String> forgotPassword(String email) async {
+    final res = await api.post('auth', 'forgot_password', {'email': email.trim().toLowerCase()});
+    return (res['message'] as String?) ?? 'Please check your inbox.';
   }
 
-  // ── Current User ─────────────────────────────────────────
-  User? get currentUser => _auth.currentUser;
+  /* ---------------- the account ---------------- */
 
-  bool get isSignedIn => _auth.currentUser != null;
-
-  // ── Helpers ──────────────────────────────────────────────
-  // Creates a Firestore profile on first Google sign-in, or merges the
-  // `google.com` provider into an existing profile.
-  Future<void> _syncGoogleProfile(User user) async {
-    final docRef = _firestore.collection('users').doc(user.uid);
-    final snapshot = await docRef.get();
-
-    if (!snapshot.exists) {
-      await docRef.set({
-        'uid': user.uid,
-        'name': user.displayName ?? '',
-        'email': user.email,
-        'photoUrl': user.photoURL,
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-        'isActive': true,
-        'role': 'user',
-        'authProvider': ['google.com'],
-      });
+  Future<void> refresh() async {
+    final res = await api.get('auth', 'me');
+    final u = res['user'];
+    if (u is Map) {
+      user.value = AppUser.fromJson(u.cast<String, dynamic>());
     } else {
-      await docRef.update({
-        'authProvider': FieldValue.arrayUnion(['google.com']),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      await _clear();
     }
   }
 
-  // Creates a Firestore profile on first Apple sign-in, or merges the
-  // `apple.com` provider into an existing profile. Apple only returns
-  // [givenName]/[familyName] on the very first authorization ever —
-  // there's no `user.displayName` fallback the way Google provides
-  // one — so they're captured here from that first response rather
-  // than read off the User object.
-  Future<void> _syncAppleProfile(
-    User user, {
-    String? givenName,
-    String? familyName,
-  }) async {
-    final docRef = _firestore.collection('users').doc(user.uid);
-    final snapshot = await docRef.get();
+  Future<void> updateName(String name) async => _setUser(await api.post('auth', 'update_name', {'name': name}));
 
-    final name = [givenName, familyName]
-        .where((part) => (part ?? '').trim().isNotEmpty)
-        .join(' ')
-        .trim();
+  Future<void> updateCountry(String country) async => _setUser(await api.post('auth', 'update_country', {'country': country}));
 
-    if (!snapshot.exists) {
-      await docRef.set({
-        'uid': user.uid,
-        'name': name.isNotEmpty ? name : (user.displayName ?? ''),
-        'email': user.email,
-        'photoUrl': user.photoURL,
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-        'isActive': true,
-        'role': 'user',
-        'authProvider': ['apple.com'],
-      });
-      return;
-    }
+  Future<void> updateEmail(String email, String password) async =>
+      _setUser(await api.post('auth', 'update_email', {'email': email.trim().toLowerCase(), 'password': password}));
 
-    final updates = <String, dynamic>{
-      'authProvider': FieldValue.arrayUnion(['apple.com']),
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-    // Only backfill the name if we actually got one this time and the
-    // existing profile doesn't have one yet — never clobber a name the
-    // user already has set.
-    final existingName = (snapshot.data()?['name'] as String? ?? '').trim();
-    if (name.isNotEmpty && existingName.isEmpty) {
-      updates['name'] = name;
-    }
-    await docRef.update(updates);
+  Future<void> changePassword(String current, String next) async {
+    final res = await api.post('auth', 'change_password', {'current': current, 'next': next});
+    // Changing the password signs out every device; the server sends this one a new token.
+    final t = res['token'] as String?;
+    if (t != null) await _saveToken(t);
+    _setUser(res);
   }
 
-  // A cryptographically random string sent to Apple (hashed) and later
-  // back to Firebase (raw) to verify the identity token round-trip
-  // wasn't replayed or intercepted.
-  String _generateNonce([int length = 32]) {
-    const charset =
-        '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
-    final random = Random.secure();
-    return List.generate(
-      length,
-      (_) => charset[random.nextInt(charset.length)],
-    ).join();
+  Future<void> logout() async {
+    for (final f in _beforeSignOut) {
+      try { await f(); } catch (_) {}
+    }
+    try {
+      await api.post('auth', 'logout');
+    } catch (_) {
+      // Signing out on this phone is what matters.
+    }
+    await _google?.signOut().catchError((_) => null);
+    await _clear();
+  }
+
+  /// Permanently deletes the account and everything saved in it (website too).
+  /// A password isn't needed for accounts that sign in with Google or Apple.
+  Future<void> deleteAccount({String? password}) async {
+    for (final f in _beforeSignOut) {
+      try { await f(); } catch (_) {}
+    }
+    await api.post('auth', 'delete_account', {'confirm': 'DELETE', if (password != null && password.isNotEmpty) 'password': password});
+    await _google?.signOut().catchError((_) => null);
+    await _clear();
+  }
+
+  /* ---------------- helpers ---------------- */
+
+  Future<void> _finish(Map<String, dynamic> res) async {
+    final t = res['token'] as String?;
+    if (t == null) throw ApiException('Sign-in failed: the server did not return a token. Please try again later.');
+    await _saveToken(t);
+    _setUser(res);
+    _runSignInHooks();
+  }
+
+  void _runSignInHooks() {
+    for (final f in _onSignIn) {
+      f().catchError((_) {});
+    }
+  }
+
+  void _setUser(Map<String, dynamic> res) {
+    final u = res['user'];
+    if (u is Map) user.value = AppUser.fromJson(u.cast<String, dynamic>());
+  }
+
+  Future<void> _saveToken(String t) async {
+    api.token = t;
+    try {
+      await _storage.write(key: _tokenKey, value: t);
+    } catch (_) {
+      // Keychain unavailable: stay signed in for this run only.
+    }
+  }
+
+  Future<void> _clear() async {
+    api.token = null;
+    user.value = null;
+    try {
+      await _storage.delete(key: _tokenKey);
+    } catch (_) {}
+  }
+
+  // A 401 can also mean "wrong current password", so ask the server whether the
+  // sign-in itself has ended before signing out.
+  Future<void> _onUnauthorized() async {
+    if (_checkingSession || api.token == null) return;
+    _checkingSession = true;
+    try {
+      final res = await api.get('auth', 'me');
+      if (res['user'] == null) {
+        await _clear();
+        Get.offAllNamed('/login');
+      }
+    } catch (_) {
+      // Leave things as they are; the next request will tell.
+    } finally {
+      _checkingSession = false;
+    }
+  }
+
+  String _nonce([int length = 32]) {
+    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
+    final r = Random.secure();
+    return List.generate(length, (_) => chars[r.nextInt(chars.length)]).join();
   }
 }

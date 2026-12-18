@@ -18,7 +18,7 @@ class GroupItemsSearchBar extends StatelessWidget {
       child: TextField(
         controller: controller,
         decoration: InputDecoration(
-          hintText: 'Search items by ID or Name',
+          hintText: 'Search items by name',
           hintStyle: TextStyle(color: AppTheme.greyTint1, fontSize: 15),
           prefixIcon: Icon(Icons.search_rounded, color: AppTheme.greyTint1),
           suffixIcon: Icon(

@@ -32,7 +32,7 @@ class StockBadge extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Text(
-            _hasLowStock ? '$lowStockCount Low Stock' : 'Good Stock',
+            _hasLowStock ? '$lowStockCount to buy' : 'All available',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,

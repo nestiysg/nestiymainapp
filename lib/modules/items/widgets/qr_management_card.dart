@@ -25,11 +25,7 @@ class QrManagementCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: AppTheme.white,
-        borderRadius: BorderRadius.circular(AppConstants.defaultBorderRadius),
-        border: Border.all(color: AppTheme.dividerColor),
-      ),
+      decoration: AppTheme.glass(radius: 22),
       child: Column(
         children: [
           // ── QR icon ───────────────────────────────────────────
@@ -57,7 +53,7 @@ class QrManagementCard extends StatelessWidget {
 
           // ── Description ───────────────────────────────────────
           Text(
-            'Share this QR code image for quick scanning\nand stock updates across devices.',
+            'Share this QR code image for quick scanning\non any device.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,

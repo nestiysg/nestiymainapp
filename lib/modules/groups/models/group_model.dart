@@ -1,7 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 class GroupModel {
-  final String id; // Firestore document ID
+  final String id; // ID on nestiy.com
   final String groupCode; // e.g. "NST-8829-XJ"
   final String name;
   final int totalItems;
@@ -21,25 +19,14 @@ class GroupModel {
     required this.updatedAt,
   });
 
-  Map<String, dynamic> toMap() => {
-    'groupCode': groupCode,
-    'name': name,
-    'nameLowercase': name.toLowerCase(),
-    'totalItems': totalItems,
-    'lowStockCount': lowStockCount,
-    'isActive': isActive,
-    'createdAt': Timestamp.fromDate(createdAt),
-    'updatedAt': Timestamp.fromDate(updatedAt),
-  };
-
-  factory GroupModel.fromMap(String id, Map<String, dynamic> map) => GroupModel(
-    id: id,
-    groupCode: map['groupCode'] as String,
-    name: map['name'] as String,
-    totalItems: (map['totalItems'] as num?)?.toInt() ?? 0,
-    lowStockCount: (map['lowStockCount'] as num?)?.toInt() ?? 0,
-    isActive: map['isActive'] as bool? ?? true,
-    createdAt: (map['createdAt'] as Timestamp).toDate(),
-    updatedAt: (map['updatedAt'] as Timestamp).toDate(),
+  /// From the nestiy.com API (grocery.php).
+  factory GroupModel.fromJson(Map<String, dynamic> j) => GroupModel(
+    id: j['id'] as String,
+    groupCode: (j['groupCode'] as String?) ?? '',
+    name: (j['name'] as String?) ?? '',
+    totalItems: (j['totalItems'] as num?)?.toInt() ?? 0,
+    lowStockCount: (j['lowStockCount'] as num?)?.toInt() ?? 0,
+    createdAt: DateTime.fromMillisecondsSinceEpoch((j['createdAt'] as num?)?.toInt() ?? 0),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch((j['updatedAt'] as num?)?.toInt() ?? 0),
   );
 }

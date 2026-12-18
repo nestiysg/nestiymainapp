@@ -6,19 +6,14 @@ class AppConstants {
   static const String baseUrl = 'https://api.example.com/v1';
   static const int apiTimeout = 30;
 
-  // Firestore Collections
-  static const String usersCollection = 'users';
-  static const String itemsCollection = 'items';
-  static const String groupsCollection = 'groups';
-
   // Local Storage Keys
   static const String authTokenKey = 'auth_token';
   static const String refreshTokenKey = 'refresh_token';
   static const String userKey = 'user_data';
 
   // App Configuration
-  static const String appName = 'Nestiy';
-  static const String appVersion = '1.0.0';
+  static const String appName = 'My Grocery';
+  static const String appVersion = '2.0.0';
 
   static const double defaultPadding = 16.0;
   static const double defaultBorderRadius = 8.0;

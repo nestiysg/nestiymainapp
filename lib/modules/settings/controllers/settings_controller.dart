@@ -1,5 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -8,9 +6,7 @@ import '../../../shared/widgets/custom_snackbar.dart';
 import '../../auth/services/auth_service.dart';
 
 class SettingsController extends GetxController {
-  final _firestore = FirebaseFirestore.instance;
-  final _auth = FirebaseAuth.instance;
-  final _authService = AuthService();
+  final _authService = Get.find<AuthService>();
 
   final displayName = 'User'.obs;
   final email = ''.obs;
@@ -27,39 +23,20 @@ class SettingsController extends GetxController {
   Future<void> loadProfile() async {
     isLoadingProfile.value = true;
     try {
-      final user = _auth.currentUser;
-      if (user == null) {
-        displayName.value = 'User';
-        email.value = '';
-        return;
-      }
-
-      displayName.value = (user.displayName?.trim().isNotEmpty ?? false)
-          ? user.displayName!.trim()
-          : 'User';
-      email.value = user.email ?? '';
-
-      final snapshot = await _firestore.collection('users').doc(user.uid).get();
-      final data = snapshot.data();
-      if (data == null) return;
-
-      final firestoreName = (data['name'] as String?)?.trim();
-      final firestoreEmail = (data['email'] as String?)?.trim();
-
-      if (firestoreName != null && firestoreName.isNotEmpty) {
-        displayName.value = firestoreName;
-      }
-      if (firestoreEmail != null && firestoreEmail.isNotEmpty) {
-        email.value = firestoreEmail;
-      }
+      _show();
+      await _authService.refresh();
+      _show();
     } catch (_) {
-      customSnackBar(
-        text: 'Unable to load profile details',
-        type: SnackBarType.error,
-      );
+      // Keep the details already on the phone.
     } finally {
       isLoadingProfile.value = false;
     }
+  }
+
+  void _show() {
+    final user = _authService.user.value;
+    displayName.value = user?.displayName ?? 'User';
+    email.value = user?.email ?? '';
   }
 
   Future<void> openPersonalIdentity() async {
@@ -121,7 +98,7 @@ class SettingsController extends GetxController {
   Future<void> signOut() async {
     isSigningOut.value = true;
     try {
-      await _authService.signOut();
+      await _authService.logout();
       Get.offAllNamed(Routes.LOGIN);
     } finally {
       isSigningOut.value = false;

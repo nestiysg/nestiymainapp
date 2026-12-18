@@ -25,12 +25,12 @@ class GoogleSignInButton extends StatelessWidget {
       isLoading: isLoading,
       onPressed: onPressed,
       backgroundColor: AppTheme.white,
-      foregroundColor: const Color(0xFF1F1F1F),
+      foregroundColor: AppTheme.textColor,
       borderColor: AppTheme.dividerColor,
-      textStyle: const TextStyle(
+      textStyle: TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w600,
-        color: Color(0xFF1F1F1F),
+        color: AppTheme.textColor,
       ),
       prefixIcon: SvgPicture.asset('assets/images/google.svg', height: 20),
       loadingColor: AppTheme.primaryColor,

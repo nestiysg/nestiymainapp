@@ -25,8 +25,11 @@ class LowStockAlertCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9F3EA),
-        borderRadius: BorderRadius.circular(12),
+        color: AppTheme.warningCream,
+        borderRadius: BorderRadius.circular(22),
+        border: GlassRim(
+          dark: AppTheme.isDark,
+        ), // Glass theme: tinted notice, glass rim
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,7 +58,7 @@ class LowStockAlertCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppTheme.white,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -69,11 +72,13 @@ class LowStockAlertCard extends StatelessWidget {
 
           // Title with count
           Text(
-            '$lowStockCount Items Low Stock',
-            style: const TextStyle(
+            lowStockCount == 1
+                ? '1 Item to Buy'
+                : '$lowStockCount Items to Buy',
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: Colors.black,
+              color: AppTheme.textColor,
             ),
           ),
 
@@ -133,7 +138,7 @@ class _LowStockItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.white,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -153,10 +158,10 @@ class _LowStockItem extends StatelessWidget {
               children: [
                 Text(
                   item.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Colors.black,
+                    color: AppTheme.textColor,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -167,23 +172,15 @@ class _LowStockItem extends StatelessWidget {
               ],
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${item.currentStock} ${item.unit.capitalizeFirst}',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.accentColor,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Min: ${item.lowStockLimit} ${item.unit.capitalizeFirst}',
-                style: TextStyle(fontSize: 11, color: AppTheme.greyColor),
-              ),
-            ],
+          Text(
+            item.isAvailable ? 'Running out soon' : 'Ran out, need to buy',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: item.isAvailable
+                  ? AppTheme.warningAccent
+                  : AppTheme.accentColor,
+            ),
           ),
         ],
       ),

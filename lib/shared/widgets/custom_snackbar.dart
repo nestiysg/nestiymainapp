@@ -22,7 +22,7 @@ customSnackBar({
         : AppTheme.infoColor.withValues(alpha: 0.9),
     messageText: Text(
       text,
-      style: ThemeData().textTheme.bodyMedium?.copyWith(color: AppTheme.white),
+      style: ThemeData().textTheme.bodyMedium?.copyWith(color: Colors.white),
     ),
     snackPosition: SnackPosition.TOP,
     margin: EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),

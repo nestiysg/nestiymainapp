@@ -15,6 +15,7 @@ import '../controllers/login_controller.dart';
 import '../controllers/sign_up_controller.dart';
 import 'widgets/apple_sign_in_button.dart';
 import 'widgets/google_sign_in_button.dart';
+import '../../../shared/widgets/glass_background.dart';
 
 class RegisterPage extends GetView<SignUpController> {
   const RegisterPage({super.key});
@@ -24,7 +25,7 @@ class RegisterPage extends GetView<SignUpController> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        body: SafeArea(
+        body: GlassBackground(child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(
               horizontal: AppConstants.defaultPadding,
@@ -37,7 +38,7 @@ class RegisterPage extends GetView<SignUpController> {
                 children: [
                   // ── Heading ──────────────────────────────
                   const Text(
-                    'Welcome to Nestiy',
+                    'Welcome to My Grocery',
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
@@ -160,7 +161,7 @@ class RegisterPage extends GetView<SignUpController> {
                                   fontSize: 15,
                                   color: country == null
                                       ? AppTheme.greyColor
-                                      : Colors.black,
+                                      : AppTheme.textColor,
                                 ),
                               ),
                             ),
@@ -307,8 +308,8 @@ class RegisterPage extends GetView<SignUpController> {
                   Center(
                     child: TextButton(
                       onPressed: () => Get.offNamed(Routes.LOGIN),
-                      child: RichText(
-                        text: TextSpan(
+                      child: Text.rich(
+                        TextSpan(
                           text: 'Already have an account? ',
                           style: TextStyle(
                             color: AppTheme.greyColor,
@@ -330,7 +331,7 @@ class RegisterPage extends GetView<SignUpController> {
               ),
             ),
           ),
-        ),
+        )),
       ),
     );
   }

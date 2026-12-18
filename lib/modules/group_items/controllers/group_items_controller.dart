@@ -1,27 +1,28 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../routes/app_routes.dart';
-import '../../../shared/constants/app_constants.dart';
+import '../../../api/grocery_api.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../shared/services/data_change_service.dart';
 import '../../items/models/item_model.dart';
-import '../widgets/group_item_card.dart';
+import '../../items/widgets/usage_sheet.dart';
+import '../../../shared/services/family_service.dart';
 
 enum _SearchField { name, code }
 
-class GroupItemsController extends GetxController {
-  final _firestore = FirebaseFirestore.instance;
+class GroupItemsController extends GetxController with LiveRefresh {
+  final _api = GroceryApi();
 
   // ── Pagination ──────────────────────────────────────────────
   static const int pageSize = 10;
-  DocumentSnapshot<Map<String, dynamic>>? _lastDoc;
+  int _offset = 0;
   String _activeSearchTerm = '';
   _SearchField _activeSearchField = _SearchField.name;
   final hasMore = true.obs;
   final isLoadingMore = false.obs;
+  // Each fresh load gets a number; an older answer arriving late is dropped.
+  int _load = 0;
 
   // ── State ────────────────────────────────────────────────────
   final isLoading = false.obs;
@@ -36,7 +37,6 @@ class GroupItemsController extends GetxController {
   // ── Route parameters ─────────────────────────────────────────
   late String groupId;
   late String groupName;
-  GroupItemCardField displayField = GroupItemCardField.quantity;
 
   @override
   void onInit() {
@@ -45,19 +45,20 @@ class GroupItemsController extends GetxController {
     // Decode the group name in case it was URL encoded (e.g., spaces become %20)
     groupName = Uri.decodeComponent(Get.parameters['groupName'] ?? 'Group');
 
-    final args = Get.arguments;
-    if (args is Map && args['displayField'] is GroupItemCardField) {
-      displayField = args['displayField'] as GroupItemCardField;
-    }
-
     if (groupId.isEmpty) {
-      customSnackBar(text: 'Group ID not found', type: SnackBarType.error);
+      customSnackBar(text: 'This group could not be opened.', type: SnackBarType.error);
       Get.back();
       return;
     }
 
-    fetchLowStockCount();
     fetchItems();
+    listenForChanges();
+  }
+
+  @override
+  Future<void> reloadQuietly() async {
+    await fetchItems(quiet: true);
+    await fetchLowStockItems(quiet: true);
   }
 
   @override
@@ -66,71 +67,37 @@ class GroupItemsController extends GetxController {
     super.onClose();
   }
 
-  String? get _uid => FirebaseAuth.instance.currentUser?.uid;
-
-  CollectionReference<Map<String, dynamic>> get _itemsRef => _firestore
-      .collection(AppConstants.usersCollection)
-      .doc(_uid)
-      .collection(AppConstants.itemsCollection);
-
-  Future<void> fetchItems({bool refresh = true}) async {
-    if (_uid == null || groupId.isEmpty) return;
-
+  /// refresh: load from the start (quiet: no spinner, keep the list until the new one arrives,
+  /// and as many items as are shown now); otherwise add the next page.
+  Future<void> fetchItems({bool refresh = true, bool quiet = false}) async {
+    if (groupId.isEmpty) return;
+    if (!refresh && isLoading.value) return;
+    final load = refresh ? ++_load : _load;
     try {
-      if (refresh) {
-        isLoading.value = true;
-        _lastDoc = null;
-        hasMore.value = true;
-        items.clear();
-      }
-
-      Query<Map<String, dynamic>> query = _itemsRef
-          .where('groupId', isEqualTo: groupId)
-          .where('isActive', isEqualTo: true);
-
-      if (_activeSearchTerm.isNotEmpty) {
-        if (_activeSearchField == _SearchField.name) {
-          query = query
-              .orderBy('nameLowercase')
-              .startAt([_activeSearchTerm])
-              .endAt(['$_activeSearchTerm\uf8ff']);
-        } else {
-          query = query
-              .orderBy('itemCode')
-              .startAt([_activeSearchTerm.toUpperCase()])
-              .endAt(['${_activeSearchTerm.toUpperCase()}\uf8ff']);
-        }
-      } else {
-        query = query.orderBy('nameLowercase');
-      }
-
-      if (_lastDoc != null) {
-        query = query.startAfterDocument(_lastDoc!);
-      }
-
-      final snapshot = await query.limit(pageSize).get();
-
-      final fetched = snapshot.docs
-          .map((doc) => ItemModel.fromMap(doc.id, doc.data()))
-          .toList();
-
+      if (refresh && (!quiet || items.isEmpty)) isLoading.value = true;
+      final offset = refresh ? 0 : _offset;
+      final limit = refresh && quiet && items.length > pageSize ? items.length : pageSize;
+      final fetched = await _api.items(
+        groupId: groupId,
+        q: _activeSearchTerm,
+        byCode: _activeSearchField == _SearchField.code,
+        offset: offset,
+        limit: limit,
+      );
+      if (load != _load) return; // a newer load started meanwhile
       if (refresh) {
         items.assignAll(fetched);
       } else {
-        items.addAll(fetched);
+        final shown = {for (final i in items) i.id};
+        items.addAll(fetched.where((i) => !shown.contains(i.id)));
       }
-
-      if (snapshot.docs.isNotEmpty) {
-        _lastDoc = snapshot.docs.last;
-      }
-
-      hasMore.value = fetched.length == pageSize;
+      _offset = offset + fetched.length;
+      hasMore.value = fetched.length == limit;
       await fetchLowStockCount();
     } catch (e) {
-      print(e);
-      customSnackBar(text: 'Failed to load items', type: SnackBarType.error);
+      if (!quiet && load == _load) customSnackBar(text: 'Failed to load items', type: SnackBarType.error);
     } finally {
-      isLoading.value = false;
+      if (load == _load) isLoading.value = false;
     }
   }
 
@@ -157,28 +124,18 @@ class GroupItemsController extends GetxController {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return _SearchField.name;
 
-    final looksLikeCode =
-        trimmed.startsWith('#') ||
-        trimmed.toUpperCase().startsWith('ITEM-') ||
-        trimmed.contains('-');
+    final looksLikeCode = trimmed.startsWith('#') || trimmed.toUpperCase().startsWith('ITEM-') || trimmed.contains('-');
 
     return looksLikeCode ? _SearchField.code : _SearchField.name;
   }
 
   Future<void> fetchLowStockCount() async {
-    if (_uid == null || groupId.isEmpty) return;
+    if (groupId.isEmpty) return;
 
     try {
-      final aggregate = await _itemsRef
-          .where('groupId', isEqualTo: groupId)
-          .where('isActive', isEqualTo: true)
-          .where('isLowStock', isEqualTo: true)
-          .count()
-          .get();
-
-      lowStockCount.value = aggregate.count ?? 0;
+      lowStockCount.value = (await _api.items(groupId: groupId, lowStockOnly: true)).length;
     } catch (_) {
-      // keep previous count if aggregation fails
+      // keep the previous count
     }
   }
 
@@ -198,165 +155,51 @@ class GroupItemsController extends GetxController {
     await fetchItems(refresh: true);
   }
 
-  Future<void> fetchLowStockItems() async {
-    if (_uid == null || groupId.isEmpty) return;
+  Future<void> fetchLowStockItems({bool quiet = false}) async {
+    if (groupId.isEmpty) return;
 
     try {
-      final snapshot = await _itemsRef
-          .where('groupId', isEqualTo: groupId)
-          .where('isActive', isEqualTo: true)
-          .where('isLowStock', isEqualTo: true)
-          .orderBy('nameLowercase')
-          .get();
-
-      final fetched = snapshot.docs
-          .map((doc) => ItemModel.fromMap(doc.id, doc.data()))
-          .toList();
-      lowStockItems.assignAll(fetched);
+      lowStockItems.assignAll(await _api.items(groupId: groupId, lowStockOnly: true));
     } catch (e) {
-      print(e);
-      customSnackBar(
-        text: 'Failed to load low stock items.',
-        type: SnackBarType.error,
-      );
+      if (!quiet) customSnackBar(text: 'Failed to load low stock items.', type: SnackBarType.error);
     }
   }
 
-  Future<void> updateItemQuantity({
-    required ItemModel item,
-    required int newQty,
-  }) async {
-    await _updateItemAmounts(item: item, currentStock: newQty);
-  }
-
-  Future<void> updateItemLimit({
-    required ItemModel item,
-    required int newLimit,
-  }) async {
-    await _updateItemAmounts(item: item, lowStockLimit: newLimit);
-  }
-
-  Future<void> _updateItemAmounts({
-    required ItemModel item,
-    int? currentStock,
-    int? lowStockLimit,
-  }) async {
-    if (_uid == null) return;
-
-    final nextQty = currentStock ?? item.currentStock;
-    final nextLimit = lowStockLimit ?? item.lowStockLimit;
-
-    if (nextQty < 0 || nextLimit < 0) {
-      customSnackBar(
-        text: 'Amount cannot be negative',
-        type: SnackBarType.error,
-      );
-      return;
-    }
-
-    final nextIsLowStock = nextQty < nextLimit;
-    final updatedAt = DateTime.now();
-
+  /// Available or not (the only stock state in the app). nestiy.com may then send "Running low".
+  Future<void> setAvailable(ItemModel item, bool available) async {
     try {
-      await _itemsRef.doc(item.id).update({
-        'currentStock': nextQty,
-        'lowStockLimit': nextLimit,
-        'isLowStock': nextIsLowStock,
-        'updatedAt': Timestamp.fromDate(updatedAt),
-      });
-
-      _syncLocalItem(
-        itemId: item.id,
-        currentStock: nextQty,
-        lowStockLimit: nextLimit,
-        isLowStock: nextIsLowStock,
-        updatedAt: updatedAt,
-      );
-
+      final saved = await _api.setAvailable(item, available, canEdit: Get.find<FamilyService>().canEdit);
+      replaceItem(saved);
       await fetchLowStockCount();
-
-      // Notify listeners that data has changed
       Get.find<DataChangeService>().notifyDataChanged();
     } catch (_) {
-      customSnackBar(
-        text: 'Failed to update item. Please try again.',
-        type: SnackBarType.error,
-      );
+      customSnackBar(text: 'Failed to update item. Please try again.', type: SnackBarType.error);
     }
   }
 
-  void _syncLocalItem({
-    required String itemId,
-    required int currentStock,
-    required int lowStockLimit,
-    required bool isLowStock,
-    required DateTime updatedAt,
-  }) {
-    final updatedVisibleItems = items
-        .map(
-          (item) => item.id == itemId
-              ? _copyItem(
-                  item,
-                  currentStock: currentStock,
-                  lowStockLimit: lowStockLimit,
-                  isLowStock: isLowStock,
-                  updatedAt: updatedAt,
-                )
-              : item,
-        )
-        .toList();
-
-    final updatedLowStockItems = lowStockItems
-        .map(
-          (item) => item.id == itemId
-              ? _copyItem(
-                  item,
-                  currentStock: currentStock,
-                  lowStockLimit: lowStockLimit,
-                  isLowStock: isLowStock,
-                  updatedAt: updatedAt,
-                )
-              : item,
-        )
-        .where((item) => item.isLowStock)
-        .toList();
-
-    items.assignAll(updatedVisibleItems);
-    lowStockItems.assignAll(updatedLowStockItems);
+  /// Puts the server's copy of an item in the lists (keeping the group name it was shown with).
+  void replaceItem(ItemModel saved) {
+    ItemModel keep(ItemModel old) => saved.copyWith(groupName: old.groupName, category: old.category);
+    items.assignAll([for (final i in items) i.id == saved.id ? keep(i) : i]);
+    lowStockItems.assignAll([
+      for (final i in lowStockItems)
+        if (i.id != saved.id) i else if (saved.isNeeded) keep(i),
+    ]);
   }
 
-  ItemModel _copyItem(
-    ItemModel source, {
-    int? currentStock,
-    int? lowStockLimit,
-    bool? isLowStock,
-    DateTime? updatedAt,
-  }) {
-    return ItemModel(
-      id: source.id,
-      itemCode: source.itemCode,
-      name: source.name,
-      category: source.category,
-      nameLowercase: source.nameLowercase,
-      groupId: source.groupId,
-      groupCode: source.groupCode,
-      currentStock: currentStock ?? source.currentStock,
-      lowStockLimit: lowStockLimit ?? source.lowStockLimit,
-      isLowStock: isLowStock ?? source.isLowStock,
-      unit: source.unit,
-      qrCode: source.qrCode,
-      imageUrl: source.imageUrl,
-      isActive: source.isActive,
-      createdAt: source.createdAt,
-      updatedAt: updatedAt ?? source.updatedAt,
-    );
+  /// How long the item lasts: shows it, and lets the owner or an admin change it.
+  Future<void> onUsageTap(ItemModel item) async {
+    final saved = await showUsageSheet(item);
+    if (saved != null) {
+      replaceItem(saved);
+      await fetchLowStockCount();
+      Get.find<DataChangeService>().notifyDataChanged();
+    }
   }
 
   void onItemCardTap(ItemModel item) {
     Get.toNamed(Routes.ADD_ITEM, arguments: item)?.then((result) {
-      if (result == true) {
-        fetchItems();
-      }
+      if (result == true) fetchItems(quiet: true);
     });
   }
 
@@ -366,25 +209,18 @@ class GroupItemsController extends GetxController {
   }
 
   void onAddItemTap() {
-    Get.toNamed(
-      Routes.ADD_ITEM,
-      arguments: {'groupId': groupId, 'groupName': groupName},
-    )?.then((result) {
-      if (result == true) {
-        fetchItems(refresh: true);
-      }
+    Get.toNamed(Routes.ADD_ITEM, arguments: {'groupId': groupId, 'groupName': groupName})?.then((result) {
+      if (result == true) fetchItems(quiet: true);
     });
   }
 
   Future<void> deleteItem(ItemModel item) async {
     try {
-      await _itemsRef.doc(item.id).delete();
+      await _api.deleteItem(item.id);
       items.removeWhere((i) => i.id == item.id);
-      customSnackBar(
-        text: 'Item deleted successfully.',
-        type: SnackBarType.success,
-      );
+      customSnackBar(text: 'Item deleted successfully.', type: SnackBarType.success);
       await fetchLowStockCount();
+      Get.find<DataChangeService>().notifyDataChanged();
     } catch (e) {
       customSnackBar(text: 'Failed to delete item.', type: SnackBarType.error);
     }

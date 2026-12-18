@@ -51,7 +51,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCNV3Ru_vM2IDPb_WJ4o0-lxzisUWDJAHY',
-    appId: '1:482392428890:android:e3f5839afd37a309f1a363',
+    appId: '1:482392428890:android:7772ac899755cd61f1a363', // com.nestiy.mygrocery (new Play app, Dec 2026)
     messagingSenderId: '482392428890',
     projectId: 'nestiy-6a9d7',
     storageBucket: 'nestiy-6a9d7.firebasestorage.app',

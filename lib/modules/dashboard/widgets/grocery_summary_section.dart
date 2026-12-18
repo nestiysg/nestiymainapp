@@ -9,7 +9,7 @@ import 'grocery_summary_overview.dart';
 /// "Groceries" dashboard card — total items vs. out-of-stock, with a
 /// donut chart. Shares [DashboardController] with the Grocery tab's
 /// low-stock alert, so the numbers always stay in sync. No period
-/// filter and no top-group highlights, unlike the Finances card.
+/// filter and no top-group highlights.
 class GrocerySummarySection extends GetView<DashboardController> {
   const GrocerySummarySection({super.key, required this.onSeeAll});
 
@@ -25,23 +25,15 @@ class GrocerySummarySection extends GetView<DashboardController> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Groceries',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.black,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppTheme.textColor),
               ),
               GestureDetector(
                 onTap: onSeeAll,
                 child: Text(
                   'See All',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppTheme.primaryColor,
-                  ),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppTheme.primaryColor),
                 ),
               ),
             ],
@@ -49,23 +41,10 @@ class GrocerySummarySection extends GetView<DashboardController> {
         ),
         Container(
           padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
-          decoration: BoxDecoration(
-            color: AppTheme.white,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
+          decoration: AppTheme.glass(radius: 24),
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              GrocerySummaryOverview(),
-              GrocerySummaryOutOfStockList(),
-            ],
+            children: [GrocerySummaryOverview(), GrocerySummaryOutOfStockList()],
           ),
         ),
       ],

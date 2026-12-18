@@ -15,18 +15,12 @@ class GrocerySummaryShimmer extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
-              _ShimmerBox(width: 90, height: 20, radius: 6),
-              _ShimmerBox(width: 52, height: 14, radius: 6),
-            ],
+            children: const [_ShimmerBox(width: 90, height: 20, radius: 6), _ShimmerBox(width: 52, height: 14, radius: 6)],
           ),
         ),
         Container(
           padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: AppTheme.white,
-            borderRadius: BorderRadius.circular(24),
-          ),
+          decoration: BoxDecoration(color: AppTheme.white, borderRadius: BorderRadius.circular(24)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -64,11 +58,7 @@ class GrocerySummaryShimmer extends StatelessWidget {
 }
 
 class _ShimmerBox extends StatefulWidget {
-  const _ShimmerBox({
-    required this.width,
-    required this.height,
-    this.radius = 8,
-  });
+  const _ShimmerBox({required this.width, required this.height, this.radius = 8});
 
   final double width;
   final double height;
@@ -78,17 +68,13 @@ class _ShimmerBox extends StatefulWidget {
   State<_ShimmerBox> createState() => _ShimmerBoxState();
 }
 
-class _ShimmerBoxState extends State<_ShimmerBox>
-    with SingleTickerProviderStateMixin {
+class _ShimmerBoxState extends State<_ShimmerBox> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..repeat();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat();
   }
 
   @override
@@ -109,21 +95,14 @@ class _ShimmerBoxState extends State<_ShimmerBox>
           shaderCallback: (bounds) => LinearGradient(
             begin: Alignment(start, 0),
             end: Alignment(end, 0),
-            colors: const [
-              Color(0xFFEAEAEA),
-              Color(0xFFF5F5F5),
-              Color(0xFFEAEAEA),
-            ],
+            colors: [AppTheme.dividerColor, AppTheme.greyTint2, AppTheme.dividerColor],
             stops: const [0.1, 0.45, 0.9],
           ).createShader(bounds),
           blendMode: BlendMode.srcATop,
           child: Container(
             width: widget.width,
             height: widget.height,
-            decoration: BoxDecoration(
-              color: const Color(0xFFEAEAEA),
-              borderRadius: BorderRadius.circular(widget.radius),
-            ),
+            decoration: BoxDecoration(color: AppTheme.dividerColor, borderRadius: BorderRadius.circular(widget.radius)),
           ),
         );
       },

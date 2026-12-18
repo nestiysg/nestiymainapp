@@ -32,7 +32,7 @@ class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   final IconData? actionIcon;
   final Function? actionOnTap;
   // Optional second trailing icon, shown to the left of actionIcon —
-  // e.g. finance_items_list_page.dart uses actionIcon for "edit group"
+  // e.g. a list page uses actionIcon for "edit group"
   // and this for "recurring rules".
   final IconData? secondaryActionIcon;
   final Function? secondaryActionOnTap;
@@ -62,7 +62,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
               child: Text(
                 widget.title!,
                 style: Theme.of(context).textTheme.headlineMedium!.copyWith(
-                  color: Colors.black,
+                  color: AppTheme.textColor,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -82,7 +82,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
                   ),
                   child: InkWell(
                     onTap: () => widget.leadingOnTap!(),
-                    child: Icon(widget.leadingIcon!, color: Colors.black),
+                    child: Icon(widget.leadingIcon!, color: AppTheme.textColor),
                   ),
                 ),
               ],

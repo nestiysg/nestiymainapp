@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nestiy_mobile_app/modules/category_low_stock/widgets/category_low_stock_item_card.dart';
 import 'package:nestiy_mobile_app/shared/widgets/custom_button.dart';
+import '../../../api/photo_api.dart';
 import '../../group_items/widgets/group_items_empty_state.dart';
 import '../../../theme/app_theme.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../controllers/category_low_stock_controller.dart';
+import '../../../routes/app_routes.dart';
+import '../../../shared/widgets/glass_background.dart';
 
 class CategoryLowStockPage extends GetView<CategoryLowStockController> {
   static final GlobalKey _shareKey = GlobalKey();
@@ -19,24 +22,38 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
         leadingIcon: Icons.arrow_back,
         title: 'Shopping List',
         leadingOnTap: () => Get.back(),
+        // Back from the shops: scan the receipt to restock what was bought.
+        actionIcon: Icons.receipt_long_rounded,
+        actionOnTap: () => Get.toNamed(Routes.RECEIPT_SCAN)?.then((changed) {
+          if (changed == true) controller.fetchGroups();
+        }),
       ),
-      body: Column(
+      body: GlassBackground(child: Column(
         children: [
           // Group search modal trigger
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Obx(
-              () => DropdownButtonFormField(
-                initialValue: controller.selectedGroup.value,
-                items: controller.groups
+              // by id, so the list can reload underneath without losing the choice
+              () => DropdownButtonFormField<String>(
+                key: ValueKey(controller.selectedGroup.value?.id),
+                initialValue:
+                    controller.choices.any(
+                      (g) => g.id == controller.selectedGroup.value?.id,
+                    )
+                    ? controller.selectedGroup.value?.id
+                    : null,
+                items: controller.choices
                     .map(
                       (group) => DropdownMenuItem(
-                        value: group,
+                        value: group.id,
                         child: Text(group.name),
                       ),
                     )
                     .toList(),
-                onChanged: (group) => controller.onGroupChanged(group),
+                onChanged: (id) => controller.onGroupChanged(
+                  controller.choices.firstWhereOrNull((g) => g.id == id),
+                ),
                 decoration: const InputDecoration(
                   labelText: 'Select Group',
                   border: OutlineInputBorder(),
@@ -74,15 +91,13 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
                       );
                     }
                     final item = items[index - 1];
-                    final needed = (item.lowStockLimit - item.currentStock)
-                        .clamp(0, 999);
                     return ListTile(
                       title: Text(
                         item.name,
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       trailing: Text(
-                        'Needed: $needed',
+                        item.isAvailable ? 'Running out' : 'To buy',
                         style: const TextStyle(
                           color: AppTheme.primaryColor,
                           fontWeight: FontWeight.bold,
@@ -101,9 +116,10 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
             if (group == null || items.isEmpty) return const SizedBox.shrink();
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: ElevatedButton.icon(
-                icon: const Icon(Icons.share),
-                label: const Text('Export Shopping List'),
+              child: CustomButton(
+                label: 'Export Shopping List',
+                prefixIcon: const Icon(Icons.share),
+                height: 48,
                 onPressed: () async {
                   showDialog(
                     context: context,
@@ -174,7 +190,12 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
                                     bottom: 14,
                                   ),
                                   child: ExportShoppingListPreview(
-                                    groupName: group.name,
+                                    groupName:
+                                        group.id ==
+                                            CategoryLowStockController
+                                                .allGroupId
+                                        ? 'Shopping list'
+                                        : group.name,
                                     items: items,
                                     repaintKey: previewKey,
                                   ),
@@ -194,7 +215,12 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
                                           .exportShoppingListAsImage(
                                             context: context,
                                             previewKey: previewKey,
-                                            groupName: group.name,
+                                            groupName:
+                                                group.id ==
+                                                    CategoryLowStockController
+                                                        .allGroupId
+                                                ? 'Shopping list'
+                                                : group.name,
                                           );
                                     },
                                   ),
@@ -207,9 +233,6 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
                     },
                   );
                 },
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                ),
               ),
             );
           }),
@@ -238,7 +261,10 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
                 return const Center(child: CircularProgressIndicator());
               }
               if (items.isEmpty) {
-                return const GroupItemsEmptyState(isSearchFiltered: false);
+                return const GroupItemsEmptyState(
+                  isSearchFiltered: false,
+                  allStocked: true,
+                );
               }
               return ListView.builder(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -251,7 +277,7 @@ class CategoryLowStockPage extends GetView<CategoryLowStockController> {
             }),
           ),
         ],
-      ),
+      )),
     );
   }
 }
@@ -291,11 +317,7 @@ class ExportShoppingListPreview extends StatelessWidget {
             ),
             ...items.asMap().entries.map((entry) {
               final item = entry.value;
-              final needed = (item.lowStockLimit - item.currentStock).clamp(
-                0,
-                999,
-              );
-              final imageUrl = item.imageUrl as String?;
+              final imageUrl = item.listImageUrl as String?;
               return Column(
                 children: [
                   Padding(
@@ -314,7 +336,7 @@ class ExportShoppingListPreview extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          'Needed: $needed',
+                          item.isAvailable ? 'Running out' : 'To buy',
                           style: const TextStyle(
                             color: AppTheme.primaryColor,
                             fontWeight: FontWeight.bold,
@@ -325,10 +347,10 @@ class ExportShoppingListPreview extends StatelessWidget {
                     ),
                   ),
                   if (entry.key != items.length - 1)
-                    const Divider(
+                    Divider(
                       height: 18,
                       thickness: 1,
-                      color: Color(0xFFF0F0F0),
+                      color: AppTheme.greyTint2,
                     ),
                 ],
               );
@@ -360,6 +382,7 @@ class _ExportThumbnail extends StatelessWidget {
             ? Image.network(
                 imageUrl!,
                 fit: BoxFit.cover,
+                headers: PhotoApi.headers,
                 errorBuilder: (_, __, ___) => _placeholder(),
               )
             : _placeholder(),

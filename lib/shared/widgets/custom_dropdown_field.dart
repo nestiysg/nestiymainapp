@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/app_theme.dart';
 
 // ─────────────────────────────────────────────────────────────
 // CustomDropdownField<T>
@@ -90,10 +91,10 @@ class CustomDropdownField<T> extends StatelessWidget {
           Container(
             height: 52,
             decoration: BoxDecoration(
-              color: fillColor ?? Colors.white,
+              color: fillColor ?? AppTheme.glassField,
               borderRadius: radius,
               border: Border.all(
-                color: borderColor ?? Colors.grey.shade300,
+                color: borderColor ?? AppTheme.dividerColor,
                 width: borderWidth,
               ),
             ),
@@ -116,14 +117,14 @@ class CustomDropdownField<T> extends StatelessWidget {
             isExpanded: true,
             icon: Icon(
               Icons.keyboard_arrow_down_rounded,
-              color: Colors.grey.shade600,
+              color: AppTheme.greyColor,
             ),
             decoration: InputDecoration(
               filled: true,
-              fillColor: fillColor ?? Colors.white,
+              fillColor: fillColor ?? AppTheme.glassField,
               contentPadding: effectivePadding,
               hintText: hint,
-              hintStyle: hintStyle ?? TextStyle(color: Colors.grey.shade500),
+              hintStyle: hintStyle ?? TextStyle(color: AppTheme.greyTint1),
               // Borders
               border: OutlineInputBorder(borderRadius: radius),
               enabledBorder: OutlineInputBorder(
@@ -131,7 +132,7 @@ class CustomDropdownField<T> extends StatelessWidget {
                 borderSide: BorderSide(
                   color: hasExternalError
                       ? (errorBorderColor ?? theme.colorScheme.error)
-                      : (borderColor ?? Colors.grey.shade300),
+                      : (borderColor ?? AppTheme.dividerColor),
                   width: borderWidth,
                 ),
               ),
@@ -159,7 +160,7 @@ class CustomDropdownField<T> extends StatelessWidget {
               disabledBorder: OutlineInputBorder(
                 borderRadius: radius,
                 borderSide: BorderSide(
-                  color: Colors.grey.shade200,
+                  color: AppTheme.dividerColor,
                   width: borderWidth,
                 ),
               ),

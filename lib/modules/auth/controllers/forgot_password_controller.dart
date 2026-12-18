@@ -1,9 +1,10 @@
 // lib/modules/auth/controllers/forgot_password_controller.dart
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../api/api_client.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
+import '../services/auth_service.dart';
 
 class ForgotPasswordController extends GetxController {
   // ── Form ─────────────────────────────────────────────────
@@ -38,19 +39,13 @@ class ForgotPasswordController extends GetxController {
     try {
       isLoading.value = true;
 
-      await FirebaseAuth.instance.sendPasswordResetEmail(
-        email: emailController.text.trim(),
-      );
+      // nestiy.com emails a link that opens the website to choose a new password.
+      final message = await Get.find<AuthService>().forgotPassword(emailController.text.trim());
 
       Get.back();
-
-      customSnackBar(
-        text:
-            'Password reset email sent. Please check your inbox and spam folder.',
-        type: SnackBarType.success,
-      );
-    } on FirebaseAuthException catch (e) {
-      customSnackBar(text: _mapFirebaseError(e.code), type: SnackBarType.error);
+      customSnackBar(text: message, type: SnackBarType.success);
+    } on ApiException catch (e) {
+      customSnackBar(text: e.message, type: SnackBarType.error);
     } catch (_) {
       customSnackBar(
         text: 'Something went wrong. Please try again.',
@@ -58,21 +53,6 @@ class ForgotPasswordController extends GetxController {
       );
     } finally {
       isLoading.value = false;
-    }
-  }
-
-  // ── Helpers ───────────────────────────────────────────────
-  String _mapFirebaseError(String code) {
-    switch (code) {
-      case 'user-not-found':
-      case 'invalid-email':
-        return 'No account found with this email address.';
-      case 'network-request-failed':
-        return 'Network error. Please check your connection.';
-      case 'too-many-requests':
-        return 'Too many attempts. Please try again later.';
-      default:
-        return 'Failed to send reset email. Please try again.';
     }
   }
 }

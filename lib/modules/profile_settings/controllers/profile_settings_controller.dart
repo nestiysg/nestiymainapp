@@ -1,17 +1,16 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../api/api_client.dart';
 import '../../../routes/app_routes.dart';
 import '../../../shared/widgets/custom_button.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../shared/widgets/custom_textfield.dart';
 import '../../auth/services/auth_service.dart';
+import '../../../theme/app_theme.dart';
 
 class ProfileSettingsController extends GetxController {
-  final _firestore = FirebaseFirestore.instance;
-  final _authService = AuthService();
+  final _authService = Get.find<AuthService>();
 
   final nameController = TextEditingController();
   final emailController = TextEditingController();
@@ -22,8 +21,6 @@ class ProfileSettingsController extends GetxController {
   final isSigningOut = false.obs;
   final isReverifying = false.obs;
   final selectedCountryCode = RxnString();
-
-  User? get _currentUser => FirebaseAuth.instance.currentUser;
 
   @override
   void onInit() {
@@ -41,29 +38,22 @@ class ProfileSettingsController extends GetxController {
   }
 
   Future<void> _loadProfile() async {
-    final user = _currentUser;
-    if (user == null) return;
-
-    nameController.text = user.displayName ?? '';
-    emailController.text = user.email ?? '';
-
+    _show();
     try {
-      final doc = await _firestore.collection('users').doc(user.uid).get();
-      final data = doc.data();
-      if (data == null) return;
-
-      nameController.text = (data['name'] as String?)?.trim().isNotEmpty == true
-          ? (data['name'] as String)
-          : nameController.text;
-      emailController.text =
-          (data['email'] as String?)?.trim().isNotEmpty == true
-          ? (data['email'] as String)
-          : emailController.text;
-      selectedCountryCode.value = data['country'] as String?;
-      update();
+      await _authService.refresh();
+      _show();
     } catch (_) {
-      // Keep auth fallback values when Firestore read fails.
+      // Keep the details already on the phone.
     }
+  }
+
+  void _show() {
+    final user = _authService.user.value;
+    if (user == null) return;
+    nameController.text = user.name;
+    emailController.text = user.email;
+    selectedCountryCode.value = user.country.isEmpty ? null : user.country;
+    update();
   }
 
   void selectCountry(String countryCode) {
@@ -96,7 +86,7 @@ class ProfileSettingsController extends GetxController {
     return null;
   }
 
-  Future<void> updateProfile() async {
+  Future<void> updateProfile({String? currentPassword}) async {
     final nameError = validateName(nameController.text);
     final newPasswordError = validateNewPassword(newPasswordController.text);
     final confirmPasswordError = validateConfirmPassword(
@@ -116,7 +106,7 @@ class ProfileSettingsController extends GetxController {
       return;
     }
 
-    final user = _currentUser;
+    final user = _authService.user.value;
     if (user == null) {
       customSnackBar(text: 'Please login again.', type: SnackBarType.error);
       return;
@@ -125,26 +115,27 @@ class ProfileSettingsController extends GetxController {
     final trimmedName = nameController.text.trim();
     final newPassword = newPasswordController.text.trim();
 
+    // nestiy.com asks for the current password before setting a new one.
+    if (newPassword.isNotEmpty && currentPassword == null) {
+      _showReverifyDialog(
+        message: 'Enter your current password to set a new one.',
+        retryProfileUpdate: true,
+      );
+      return;
+    }
+
     isUpdating.value = true;
     try {
-      final updates = <String, dynamic>{
-        'name': trimmedName,
-        'updatedAt': FieldValue.serverTimestamp(),
-        if (selectedCountryCode.value != null)
-          'country': selectedCountryCode.value,
-      };
-
-      if (user.displayName != trimmedName) {
-        await user.updateDisplayName(trimmedName);
+      if (user.name != trimmedName) {
+        await _authService.updateName(trimmedName);
+      }
+      final country = selectedCountryCode.value;
+      if (country != null && country != user.country) {
+        await _authService.updateCountry(country);
       }
 
-      await _firestore
-          .collection('users')
-          .doc(user.uid)
-          .set(updates, SetOptions(merge: true));
-
       if (newPassword.isNotEmpty) {
-        await user.updatePassword(newPassword);
+        await _authService.changePassword(currentPassword!, newPassword);
       }
 
       newPasswordController.clear();
@@ -155,18 +146,8 @@ class ProfileSettingsController extends GetxController {
         type: SnackBarType.success,
       );
       update();
-    } on FirebaseAuthException catch (e) {
-      if (e.code == 'requires-recent-login') {
-        _showReverifyDialog(
-          message: 'Please login again to update your password.',
-          retryProfileUpdate: true,
-        );
-      } else {
-        customSnackBar(
-          text: e.message ?? 'Failed to update profile',
-          type: SnackBarType.error,
-        );
-      }
+    } on ApiException catch (e) {
+      customSnackBar(text: e.message, type: SnackBarType.error);
     } catch (_) {
       customSnackBar(
         text: 'Failed to update profile',
@@ -180,7 +161,7 @@ class ProfileSettingsController extends GetxController {
   Future<void> logout() async {
     isSigningOut.value = true;
     try {
-      await _authService.signOut();
+      await _authService.logout();
       Get.offAllNamed(Routes.LOGIN);
     } finally {
       isSigningOut.value = false;
@@ -207,26 +188,26 @@ class ProfileSettingsController extends GetxController {
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEF3C7),
+                    color: AppTheme.cautionSurface,
                     borderRadius: BorderRadius.circular(26),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.lock_clock_outlined,
-                    color: Color(0xFFB45309),
+                    color: AppTheme.cautionText,
                   ),
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  'Re-verify Account',
+                  'Current Password',
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
-                    color: Color(0xFF64748B),
+                    color: AppTheme.greyColor,
                     height: 1.4,
                   ),
                 ),
@@ -237,9 +218,9 @@ class ProfileSettingsController extends GetxController {
                     headerText: 'Password',
                     hint: 'Enter your password',
                     obscureText: true,
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.lock_outline_rounded,
-                      color: Color(0xFF94A3B8),
+                      color: AppTheme.greyTint1,
                     ),
                     onChanged: (value) => password = value,
                     validator: (value) {
@@ -267,58 +248,18 @@ class ProfileSettingsController extends GetxController {
                               return;
                             }
 
-                            final user = _currentUser;
-                            final email = user?.email;
-                            if (user == null || email == null) {
+                            if (Get.isDialogOpen ?? false) {
                               Get.back();
-                              customSnackBar(
-                                text: 'Please login again.',
-                                type: SnackBarType.error,
-                              );
-                              return;
                             }
-
-                            isReverifying.value = true;
-                            try {
-                              final credential = EmailAuthProvider.credential(
-                                email: email,
-                                password: password.trim(),
+                            if (retryProfileUpdate) {
+                              await updateProfile(
+                                currentPassword: password.trim(),
                               );
-                              await user.reauthenticateWithCredential(
-                                credential,
-                              );
-
-                              if (Get.isDialogOpen ?? false) {
-                                Get.back();
-                              }
-
-                              customSnackBar(
-                                text: 'Verification successful',
-                                type: SnackBarType.success,
-                              );
-
-                              if (retryProfileUpdate) {
-                                await updateProfile();
-                              }
-                            } on FirebaseAuthException catch (e) {
-                              customSnackBar(
-                                text: e.code == 'wrong-password'
-                                    ? 'Incorrect password'
-                                    : (e.message ?? 'Verification failed'),
-                                type: SnackBarType.error,
-                              );
-                            } catch (_) {
-                              customSnackBar(
-                                text: 'Verification failed',
-                                type: SnackBarType.error,
-                              );
-                            } finally {
-                              isReverifying.value = false;
                             }
                           },
                     isLoading: isReverifying.value,
                     isDisabled: isReverifying.value,
-                    label: 'Verify',
+                    label: 'Continue',
                   ),
                 ),
               ],

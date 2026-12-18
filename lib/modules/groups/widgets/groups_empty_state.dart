@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/app_theme.dart';
+import '../../../shared/widgets/nestiy.dart';
 
 class GroupsEmptyState extends StatelessWidget {
   const GroupsEmptyState({super.key, required this.isFiltered});
@@ -9,32 +9,18 @@ class GroupsEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isFiltered ? Icons.search_off : Icons.folder_open_outlined,
-            size: 56,
-            color: AppTheme.greyTint1,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            isFiltered ? 'No groups match your search' : 'No groups yet',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.greyColor,
-            ),
-          ),
-          const SizedBox(height: 6),
-          if (!isFiltered)
-            Text(
-              'Tap the folder icon above to create your first group',
-              style: TextStyle(fontSize: 13, color: AppTheme.greyTint1),
-            ),
-        ],
-      ),
-    );
+    return isFiltered
+        ? const NestiyMessage(
+            pose: NestiyPose.thinking,
+            title: 'No groups match your search',
+            message: 'Try the start of the group name.',
+          )
+        : const NestiyMessage(
+            pose: NestiyPose.sleeping,
+            title: 'No groups yet',
+            message:
+                'Make a group for each place you keep things, like Fridge, Pantry or Bathroom. '
+                'Tap + at the top to create your first one.',
+          );
   }
 }

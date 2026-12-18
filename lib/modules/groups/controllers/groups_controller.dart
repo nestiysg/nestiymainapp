@@ -1,17 +1,16 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../shared/constants/app_constants.dart';
+import '../../../api/grocery_api.dart';
+import '../../../shared/services/data_change_service.dart';
 import '../../../shared/widgets/custom_snackbar.dart';
 import '../../../modules/home/controllers/nav_controller.dart';
 import '../models/group_model.dart';
 
-class GroupsController extends GetxController {
-  final _firestore = FirebaseFirestore.instance;
+class GroupsController extends GetxController with LiveRefresh {
+  final _api = GroceryApi();
 
   // ── State ────────────────────────────────────────────────────
   final isLoading = false.obs;
@@ -22,8 +21,10 @@ class GroupsController extends GetxController {
 
   // ── Pagination ───────────────────────────────────────────────
   static const int _pageSize = 15;
-  DocumentSnapshot? _lastDoc;
+  int _offset = 0;
   bool _hasMore = true;
+  // Each new load gets a number; an older answer arriving late is dropped, so lists never double.
+  int _load = 0;
 
   // ── Search debounce ──────────────────────────────────────────
   Timer? _debounce;
@@ -38,24 +39,17 @@ class GroupsController extends GetxController {
     searchController.addListener(_onSearchChanged);
     scrollController.addListener(_onScroll);
     fetchGroups();
+    listenForChanges();
 
-    // Refresh groups when tab is selected
+    // Up to date whenever the tab is opened
     try {
       final navController = Get.find<NavController>();
       ever(navController.currentIndex, (index) {
-        if (index == 1) {
-          _resetPagination();
-          fetchGroups();
-        }
+        if (index == 1) reloadQuietly();
       });
     } catch (_) {
       // NavController might not be available in all contexts
     }
-  }
-
-  void _resetPagination() {
-    _lastDoc = null;
-    _hasMore = true;
   }
 
   @override
@@ -78,147 +72,66 @@ class GroupsController extends GetxController {
     final atBottom =
         scrollController.position.pixels >=
         scrollController.position.maxScrollExtent - 200;
-    if (atBottom && !isLoadingMore.value && _hasMore) {
+    // (pull-to-refresh also scrolls: never load more while a fresh load is on its way)
+    if (atBottom && !isLoading.value && !isLoadingMore.value && _hasMore) {
       fetchGroups(loadMore: true);
     }
   }
 
-  String? get _uid => FirebaseAuth.instance.currentUser?.uid;
+  @override
+  Future<void> reloadQuietly() => fetchGroups(quiet: true);
 
-  CollectionReference<Map<String, dynamic>> get _groupsRef => _firestore
-      .collection(AppConstants.usersCollection)
-      .doc(_uid)
-      .collection(AppConstants.groupsCollection);
-
-  CollectionReference<Map<String, dynamic>> get _itemsRef => _firestore
-      .collection(AppConstants.usersCollection)
-      .doc(_uid)
-      .collection(AppConstants.itemsCollection);
-
-  /// Fetch item count for a group using Firebase aggregate count
-  Future<int> _fetchItemCount(String groupId) async {
-    try {
-      final aggregate = await _itemsRef
-          .where('groupId', isEqualTo: groupId)
-          .where('isActive', isEqualTo: true)
-          .count()
-          .get();
-      return aggregate.count ?? 0;
-    } catch (e) {
-      return 0;
+  /// Groups with their item and low-stock counts (nestiy.com works them out). A fresh load
+  /// replaces the list (quiet: no spinner, as many groups as are shown now); loadMore adds the
+  /// next page, skipping any group already shown.
+  Future<void> fetchGroups({bool loadMore = false, bool quiet = false}) async {
+    if (loadMore && (!_hasMore || isLoadingMore.value || isLoading.value)) {
+      return;
     }
-  }
-
-  /// Fetch low stock count for a group using Firebase aggregate count
-  Future<int> _fetchLowStockCount(String groupId) async {
+    final load = loadMore ? _load : ++_load;
     try {
-      final aggregate = await _itemsRef
-          .where('groupId', isEqualTo: groupId)
-          .where('isActive', isEqualTo: true)
-          .where('isLowStock', isEqualTo: true)
-          .count()
-          .get();
-      return aggregate.count ?? 0;
-    } catch (e) {
-      return 0;
-    }
-  }
-
-  Future<void> fetchGroups({bool loadMore = false}) async {
-    if (_uid == null) return;
-    if (loadMore && (!_hasMore || isLoadingMore.value)) return;
-
-    try {
-      loadMore ? isLoadingMore.value = true : isLoading.value = true;
-
-      if (!loadMore) {
-        _lastDoc = null;
-        _hasMore = true;
+      if (loadMore) {
+        isLoadingMore.value = true;
+      } else if (!quiet || groups.isEmpty) {
+        isLoading.value = true;
       }
-
-      final q = searchQuery.value.trim().toLowerCase();
-      Query<Map<String, dynamic>> query;
-
-      if (q.isNotEmpty) {
-        // Server-side prefix search on the stored nameLowercase field
-        query = _groupsRef
-            .where('isActive', isEqualTo: true)
-            .where('nameLowercase', isGreaterThanOrEqualTo: q)
-            .where('nameLowercase', isLessThanOrEqualTo: '$q\uf8ff')
-            .orderBy('nameLowercase')
-            .limit(_pageSize);
-      } else {
-        query = _groupsRef
-            .where('isActive', isEqualTo: true)
-            .orderBy('createdAt', descending: true)
-            .limit(_pageSize);
-      }
-
-      if (loadMore && _lastDoc != null) {
-        query = query.startAfterDocument(_lastDoc!);
-      }
-
-      final snapshot = await query.get();
-      final fetched = snapshot.docs
-          .map((doc) => GroupModel.fromMap(doc.id, doc.data()))
-          .toList();
-
-      loadMore ? groups.addAll(fetched) : groups.assignAll(fetched);
-
-      // Fetch counts in background without blocking UI
-      _fetchCountsInBackground(fetched);
-
-      _hasMore = fetched.length == _pageSize;
-      if (snapshot.docs.isNotEmpty) _lastDoc = snapshot.docs.last;
-    } catch (e) {
-      customSnackBar(
-        text: 'Failed to load groups. Please try again.',
-        type: SnackBarType.error,
+      final offset = loadMore ? _offset : 0;
+      final limit = loadMore
+          ? _pageSize
+          : (groups.length > _pageSize && quiet ? groups.length : _pageSize);
+      final fetched = await _api.groups(
+        q: searchQuery.value.trim().toLowerCase(),
+        offset: offset,
+        limit: limit,
       );
-    } finally {
-      isLoading.value = false;
-      isLoadingMore.value = false;
-    }
-  }
-
-  /// Fetch counts for groups in background and update them as they load
-  void _fetchCountsInBackground(List<GroupModel> groupsToLoad) {
-    for (final group in groupsToLoad) {
-      loadingGroupIds[group.id] = true;
-      _fetchAndUpdateGroupCounts(group.id);
-    }
-  }
-
-  /// Fetch and update counts for a single group
-  Future<void> _fetchAndUpdateGroupCounts(String groupId) async {
-    try {
-      final itemCount = await _fetchItemCount(groupId);
-      final lowStockCount = await _fetchLowStockCount(groupId);
-
-      // Find and update the group in the list
-      final index = groups.indexWhere((g) => g.id == groupId);
-      if (index != -1) {
-        final group = groups[index];
-        groups[index] = GroupModel(
-          id: group.id,
-          groupCode: group.groupCode,
-          name: group.name,
-          totalItems: itemCount,
-          lowStockCount: lowStockCount,
-          isActive: group.isActive,
-          createdAt: group.createdAt,
-          updatedAt: group.updatedAt,
+      if (load != _load) return; // a newer load started meanwhile
+      if (loadMore) {
+        final shown = {for (final g in groups) g.id};
+        groups.addAll(fetched.where((g) => !shown.contains(g.id)));
+      } else {
+        groups.assignAll(fetched);
+      }
+      _offset = offset + fetched.length;
+      _hasMore = fetched.length == limit;
+    } catch (e) {
+      if (!quiet && load == _load) {
+        customSnackBar(
+          text: 'Failed to load groups. Please try again.',
+          type: SnackBarType.error,
         );
       }
     } finally {
-      loadingGroupIds.remove(groupId);
+      if (load == _load) isLoading.value = false;
+      if (loadMore) isLoadingMore.value = false;
     }
   }
 
   Future<void> deleteGroup(String groupId) async {
     try {
-      await _groupsRef.doc(groupId).delete();
+      // nestiy.com removes the group's items (and their photos) with it.
+      await _api.deleteGroup(groupId);
       groups.removeWhere((g) => g.id == groupId);
+      Get.find<DataChangeService>().notifyDataChanged();
       customSnackBar(
         text: 'Group deleted successfully.',
         type: SnackBarType.success,
