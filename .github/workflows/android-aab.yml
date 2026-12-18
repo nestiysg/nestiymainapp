@@ -1,5 +1,6 @@
-# Builds My Grocery for Google Play: a signed Android App Bundle (.aab) to download from this
-# run's "Artifacts" and upload in Google Play Console (Test and release → Production or a testing
+# Builds My Grocery for Google Play: a signed Android App Bundle (.aab), plus the same app as a
+# signed APK for testing outside Play (BrowserStack, emulator, phone). Download them from this
+# run's "Artifacts"; upload the .aab in Google Play Console (Test and release → Production or a testing
 # track → Create new release). It never uploads anything to Google Play by itself, and it only
 # runs from the Actions tab ("Run workflow") or for a pushed android-* tag.
 #
@@ -115,6 +116,9 @@ jobs:
           flutter --version
           flutter pub get
           flutter build appbundle --release --build-name=${{ steps.version.outputs.name }} --build-number=${{ steps.version.outputs.code }}
+          # Also one installable APK, signed with the same upload key, for testing outside Play
+          # (BrowserStack App Live, an emulator, a phone). Google Play takes the .aab.
+          flutter build apk --release --build-name=${{ steps.version.outputs.name }} --build-number=${{ steps.version.outputs.code }}
 
       - name: Name the bundle
         id: out
@@ -125,12 +129,22 @@ jobs:
           mkdir -p dist
           cp build/app/outputs/bundle/release/app-release.aab "dist/$file"
           echo "file=$file" >> "$GITHUB_OUTPUT"
+          apk="${file%.aab}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/$apk"
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
           ls -la dist
 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.out.outputs.file }}
           path: dist/${{ steps.out.outputs.file }}
+          retention-days: 30
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.out.outputs.apk }}
+          path: dist/${{ steps.out.outputs.apk }}
           retention-days: 30
           if-no-files-found: error
 
